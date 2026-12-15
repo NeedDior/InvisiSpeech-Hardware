@@ -1,0 +1,696 @@
+{
+  "meta": {
+    "started": "2026-12-15 19:54:05",
+    "git": "3f578a8",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+    "models": [
+      "tiny.en",
+      "base.en"
+    ],
+    "speakers": [
+      23,
+      161,
+      330,
+      422,
+      577,
+      765
+    ],
+    "n_items": 600,
+    "conditions": {
+      "A_air_clean16k": {
+        "channel": null,
+        "preprocess": "none"
+      },
+      "B_air_firmware": {
+        "channel": {
+          "bc_lowpass_hz": null,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "voiced",
+          "snr_db": null,
+          "pdm_rms_dbfs": -36.0,
+          "firmware_gain": 10.0,
+          "wrap_predictor": true,
+          "packet_loss": 0.0,
+          "framed": false,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "full"
+      },
+      "C_bc1500_snr20": {
+        "channel": {
+          "bc_lowpass_hz": 1500.0,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "voiced",
+          "snr_db": 20.0,
+          "pdm_rms_dbfs": -36.0,
+          "firmware_gain": 10.0,
+          "wrap_predictor": true,
+          "packet_loss": 0.0,
+          "framed": false,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "full"
+      },
+      "C_bc1500_snr20_minpre": {
+        "channel": {
+          "bc_lowpass_hz": 1500.0,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "voiced",
+          "snr_db": 20.0,
+          "pdm_rms_dbfs": -36.0,
+          "firmware_gain": 10.0,
+          "wrap_predictor": true,
+          "packet_loss": 0.0,
+          "framed": false,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "minimal"
+      },
+      "D_bc800_snr10": {
+        "channel": {
+          "bc_lowpass_hz": 800,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "voiced",
+          "snr_db": 10,
+          "pdm_rms_dbfs": -36.0,
+          "firmware_gain": 10.0,
+          "wrap_predictor": true,
+          "packet_loss": 0.0,
+          "framed": false,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "full"
+      },
+      "D_bc800_snr10_minpre": {
+        "channel": {
+          "bc_lowpass_hz": 800,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "voiced",
+          "snr_db": 10,
+          "pdm_rms_dbfs": -36.0,
+          "firmware_gain": 10.0,
+          "wrap_predictor": true,
+          "packet_loss": 0.0,
+          "framed": false,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "minimal"
+      },
+      "E_unvoiced_bc1500": {
+        "channel": {
+          "bc_lowpass_hz": 1500.0,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "whisper",
+          "snr_db": 20.0,
+          "pdm_rms_dbfs": -36.0,
+          "firmware_gain": 10.0,
+          "wrap_predictor": true,
+          "packet_loss": 0.0,
+          "framed": false,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "full"
+      },
+      "F_unvoiced_bc800_snr10": {
+        "channel": {
+          "bc_lowpass_hz": 800,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "whisper",
+          "snr_db": 10,
+          "pdm_rms_dbfs": -36.0,
+          "firmware_gain": 10.0,
+          "wrap_predictor": true,
+          "packet_loss": 0.0,
+          "framed": false,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "full"
+      },
+      "G_bc1500_loss5_unframed": {
+        "channel": {
+          "bc_lowpass_hz": 1500.0,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "voiced",
+          "snr_db": 20.0,
+          "pdm_rms_dbfs": -36.0,
+          "firmware_gain": 10.0,
+          "wrap_predictor": true,
+          "packet_loss": 0.05,
+          "framed": false,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "full"
+      },
+      "G_bc1500_loss5_framed": {
+        "channel": {
+          "bc_lowpass_hz": 1500.0,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "voiced",
+          "snr_db": 20.0,
+          "pdm_rms_dbfs": -36.0,
+          "firmware_gain": 10.0,
+          "wrap_predictor": true,
+          "packet_loss": 0.05,
+          "framed": true,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "full"
+      },
+      "H_bc1500_hot_wrapbug": {
+        "channel": {
+          "bc_lowpass_hz": 1500.0,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "voiced",
+          "snr_db": 20.0,
+          "pdm_rms_dbfs": -26,
+          "firmware_gain": 10.0,
+          "wrap_predictor": true,
+          "packet_loss": 0.0,
+          "framed": false,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "full"
+      },
+      "H_bc1500_hot_nowrap": {
+        "channel": {
+          "bc_lowpass_hz": 1500.0,
+          "bc_lowpass_order": 4,
+          "bc_highpass_hz": 80.0,
+          "excitation": "voiced",
+          "snr_db": 20.0,
+          "pdm_rms_dbfs": -26,
+          "firmware_gain": 10.0,
+          "wrap_predictor": false,
+          "packet_loss": 0.0,
+          "framed": false,
+          "seed": 0,
+          "extra": {}
+        },
+        "preprocess": "full"
+      }
+    }
+  },
+  "summary": [
+    {
+      "model": "base.en",
+      "condition": "A_air_clean16k",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.9966666666666667,
+      "cmd_acc_ci": [
+        0.9866666666666667,
+        1.0
+      ],
+      "cmd_wer": 0.05829228243021346,
+      "sent_wer": 0.03807471264367816,
+      "sent_wer_ci": [
+        0.029995940996247455,
+        0.04835296829380731
+      ],
+      "sent_exact": 0.7733333333333333,
+      "sent_wer_le20": 0.9433333333333334,
+      "clip_frac": 0.0
+    },
+    {
+      "model": "base.en",
+      "condition": "B_air_firmware",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.94,
+      "cmd_acc_ci": [
+        0.9133333333333333,
+        0.9666666666666667
+      ],
+      "cmd_wer": 0.16584564860426929,
+      "sent_wer": 0.0625,
+      "sent_wer_ci": [
+        0.04929316113094733,
+        0.07667658068158933
+      ],
+      "sent_exact": 0.7,
+      "sent_wer_le20": 0.8933333333333333,
+      "clip_frac": 0.0013296379632958385
+    },
+    {
+      "model": "base.en",
+      "condition": "C_bc1500_snr20",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.8366666666666667,
+      "cmd_acc_ci": [
+        0.7966666666666666,
+        0.8766666666666667
+      ],
+      "cmd_wer": 0.3817733990147783,
+      "sent_wer": 0.23060344827586207,
+      "sent_wer_ci": [
+        0.204666825328878,
+        0.25789889093404816
+      ],
+      "sent_exact": 0.32666666666666666,
+      "sent_wer_le20": 0.56,
+      "clip_frac": 0.0012710128129101016
+    },
+    {
+      "model": "base.en",
+      "condition": "C_bc1500_snr20_minpre",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.8433333333333334,
+      "cmd_acc_ci": [
+        0.8033333333333333,
+        0.8866666666666667
+      ],
+      "cmd_wer": 0.3825944170771757,
+      "sent_wer": 0.23132183908045978,
+      "sent_wer_ci": [
+        0.20404540626591527,
+        0.2607648768850374
+      ],
+      "sent_exact": 0.32,
+      "sent_wer_le20": 0.5766666666666667,
+      "clip_frac": 0.0012749428314854162
+    },
+    {
+      "model": "base.en",
+      "condition": "D_bc800_snr10",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.4166666666666667,
+      "cmd_acc_ci": [
+        0.36,
+        0.47333333333333333
+      ],
+      "cmd_wer": 0.8382594417077176,
+      "sent_wer": 0.6896551724137931,
+      "sent_wer_ci": [
+        0.6512618749784398,
+        0.7284427490871153
+      ],
+      "sent_exact": 0.043333333333333335,
+      "sent_wer_le20": 0.08,
+      "clip_frac": 0.0010383033548104843
+    },
+    {
+      "model": "base.en",
+      "condition": "D_bc800_snr10_minpre",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.44333333333333336,
+      "cmd_acc_ci": [
+        0.38666666666666666,
+        0.4967499999999999
+      ],
+      "cmd_wer": 0.8201970443349754,
+      "sent_wer": 0.6795977011494253,
+      "sent_wer_ci": [
+        0.6431011460111449,
+        0.7176097822206354
+      ],
+      "sent_exact": 0.043333333333333335,
+      "sent_wer_le20": 0.11666666666666667,
+      "clip_frac": 0.0010433148955478243
+    },
+    {
+      "model": "base.en",
+      "condition": "E_unvoiced_bc1500",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.5966666666666667,
+      "cmd_acc_ci": [
+        0.5433333333333333,
+        0.65
+      ],
+      "cmd_wer": 0.7044334975369458,
+      "sent_wer": 0.5470545977011494,
+      "sent_wer_ci": [
+        0.5115737780813872,
+        0.5879222758518805
+      ],
+      "sent_exact": 0.056666666666666664,
+      "sent_wer_le20": 0.16333333333333333,
+      "clip_frac": 0.0017164759835661915
+    },
+    {
+      "model": "base.en",
+      "condition": "F_unvoiced_bc800_snr10",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.16666666666666666,
+      "cmd_acc_ci": [
+        0.12666666666666668,
+        0.21333333333333335
+      ],
+      "cmd_wer": 1.064039408866995,
+      "sent_wer": 1.0258620689655173,
+      "sent_wer_ci": [
+        0.9950288365310873,
+        1.05901972196866
+      ],
+      "sent_exact": 0.0033333333333333335,
+      "sent_wer_le20": 0.0033333333333333335,
+      "clip_frac": 0.0016855408011785464
+    },
+    {
+      "model": "base.en",
+      "condition": "G_bc1500_loss5_framed",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.82,
+      "cmd_acc_ci": [
+        0.7799166666666667,
+        0.8633333333333333
+      ],
+      "cmd_wer": 0.43842364532019706,
+      "sent_wer": 0.29310344827586204,
+      "sent_wer_ci": [
+        0.2642539394353717,
+        0.32527419144078934
+      ],
+      "sent_exact": 0.23666666666666666,
+      "sent_wer_le20": 0.4633333333333333,
+      "clip_frac": 0.0012744846588139582
+    },
+    {
+      "model": "base.en",
+      "condition": "G_bc1500_loss5_unframed",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.5366666666666666,
+      "cmd_acc_ci": [
+        0.47991666666666666,
+        0.5966666666666667
+      ],
+      "cmd_wer": 0.7093596059113301,
+      "sent_wer": 0.5887212643678161,
+      "sent_wer_ci": [
+        0.5492371365982139,
+        0.6255607283817725
+      ],
+      "sent_exact": 0.08333333333333333,
+      "sent_wer_le20": 0.18,
+      "clip_frac": 0.001274834019221414
+    },
+    {
+      "model": "base.en",
+      "condition": "H_bc1500_hot_nowrap",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.74,
+      "cmd_acc_ci": [
+        0.6933333333333334,
+        0.7933333333333333
+      ],
+      "cmd_wer": 0.5328407224958949,
+      "sent_wer": 0.4202586206896552,
+      "sent_wer_ci": [
+        0.383584772700012,
+        0.4591029689595426
+      ],
+      "sent_exact": 0.14666666666666667,
+      "sent_wer_le20": 0.2966666666666667,
+      "clip_frac": 0.06873364185658976
+    },
+    {
+      "model": "base.en",
+      "condition": "H_bc1500_hot_wrapbug",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.09333333333333334,
+      "cmd_acc_ci": [
+        0.06,
+        0.12666666666666668
+      ],
+      "cmd_wer": 1.006568144499179,
+      "sent_wer": 0.9568965517241379,
+      "sent_wer_ci": [
+        0.9334844332386032,
+        0.9800075066595099
+      ],
+      "sent_exact": 0.0,
+      "sent_wer_le20": 0.0,
+      "clip_frac": 0.06872976499320586
+    },
+    {
+      "model": "tiny.en",
+      "condition": "A_air_clean16k",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.98,
+      "cmd_acc_ci": [
+        0.9633333333333334,
+        0.9933333333333333
+      ],
+      "cmd_wer": 0.07881773399014778,
+      "sent_wer": 0.057112068965517244,
+      "sent_wer_ci": [
+        0.04564854123761075,
+        0.07020769278357704
+      ],
+      "sent_exact": 0.7066666666666667,
+      "sent_wer_le20": 0.8866666666666667,
+      "clip_frac": 0.0
+    },
+    {
+      "model": "tiny.en",
+      "condition": "B_air_firmware",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.95,
+      "cmd_acc_ci": [
+        0.9233333333333333,
+        0.9734166666666666
+      ],
+      "cmd_wer": 0.18308702791461412,
+      "sent_wer": 0.10093390804597702,
+      "sent_wer_ci": [
+        0.08545735590845788,
+        0.1179475232818116
+      ],
+      "sent_exact": 0.5566666666666666,
+      "sent_wer_le20": 0.8233333333333334,
+      "clip_frac": 0.0013296379632958385
+    },
+    {
+      "model": "tiny.en",
+      "condition": "C_bc1500_snr20",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.75,
+      "cmd_acc_ci": [
+        0.6999166666666666,
+        0.7966666666666666
+      ],
+      "cmd_wer": 0.4975369458128079,
+      "sent_wer": 0.31896551724137934,
+      "sent_wer_ci": [
+        0.28920286564457737,
+        0.3523710914966126
+      ],
+      "sent_exact": 0.22333333333333333,
+      "sent_wer_le20": 0.43333333333333335,
+      "clip_frac": 0.0012710128129101016
+    },
+    {
+      "model": "tiny.en",
+      "condition": "C_bc1500_snr20_minpre",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.7966666666666666,
+      "cmd_acc_ci": [
+        0.7533333333333333,
+        0.84
+      ],
+      "cmd_wer": 0.4819376026272578,
+      "sent_wer": 0.34626436781609193,
+      "sent_wer_ci": [
+        0.3103677802881174,
+        0.3863185445941097
+      ],
+      "sent_exact": 0.22333333333333333,
+      "sent_wer_le20": 0.41,
+      "clip_frac": 0.0012749428314854162
+    },
+    {
+      "model": "tiny.en",
+      "condition": "D_bc800_snr10",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.35333333333333333,
+      "cmd_acc_ci": [
+        0.3,
+        0.41
+      ],
+      "cmd_wer": 0.9088669950738916,
+      "sent_wer": 0.8128591954022989,
+      "sent_wer_ci": [
+        0.7721014517702416,
+        0.8505453995303657
+      ],
+      "sent_exact": 0.01,
+      "sent_wer_le20": 0.03333333333333333,
+      "clip_frac": 0.0010383033548104843
+    },
+    {
+      "model": "tiny.en",
+      "condition": "D_bc800_snr10_minpre",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.41333333333333333,
+      "cmd_acc_ci": [
+        0.36,
+        0.46674999999999994
+      ],
+      "cmd_wer": 0.8981937602627258,
+      "sent_wer": 0.7934626436781609,
+      "sent_wer_ci": [
+        0.7582764766241838,
+        0.829112209416199
+      ],
+      "sent_exact": 0.013333333333333334,
+      "sent_wer_le20": 0.04,
+      "clip_frac": 0.0010433148955478243
+    },
+    {
+      "model": "tiny.en",
+      "condition": "E_unvoiced_bc1500",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.4633333333333333,
+      "cmd_acc_ci": [
+        0.4033333333333333,
+        0.52
+      ],
+      "cmd_wer": 0.8267651888341544,
+      "sent_wer": 0.7054597701149425,
+      "sent_wer_ci": [
+        0.6677332646628019,
+        0.7439823910998059
+      ],
+      "sent_exact": 0.016666666666666666,
+      "sent_wer_le20": 0.08333333333333333,
+      "clip_frac": 0.0017164759835661915
+    },
+    {
+      "model": "tiny.en",
+      "condition": "F_unvoiced_bc800_snr10",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.08,
+      "cmd_acc_ci": [
+        0.05,
+        0.11008333333333326
+      ],
+      "cmd_wer": 1.0689655172413792,
+      "sent_wer": 1.0441810344827587,
+      "sent_wer_ci": [
+        1.0203015910552027,
+        1.072138062174076
+      ],
+      "sent_exact": 0.0,
+      "sent_wer_le20": 0.0,
+      "clip_frac": 0.0016855408011785464
+    },
+    {
+      "model": "tiny.en",
+      "condition": "G_bc1500_loss5_framed",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.72,
+      "cmd_acc_ci": [
+        0.6733333333333333,
+        0.77
+      ],
+      "cmd_wer": 0.5509031198686372,
+      "sent_wer": 0.3681752873563218,
+      "sent_wer_ci": [
+        0.3386565923374216,
+        0.4009502931834527
+      ],
+      "sent_exact": 0.14,
+      "sent_wer_le20": 0.32666666666666666,
+      "clip_frac": 0.0012744846588139582
+    },
+    {
+      "model": "tiny.en",
+      "condition": "G_bc1500_loss5_unframed",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.4633333333333333,
+      "cmd_acc_ci": [
+        0.4066666666666667,
+        0.52
+      ],
+      "cmd_wer": 0.7692939244663383,
+      "sent_wer": 0.6519396551724138,
+      "sent_wer_ci": [
+        0.6093939996465182,
+        0.6951344264878399
+      ],
+      "sent_exact": 0.05333333333333334,
+      "sent_wer_le20": 0.13333333333333333,
+      "clip_frac": 0.001274834019221414
+    },
+    {
+      "model": "tiny.en",
+      "condition": "H_bc1500_hot_nowrap",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.62,
+      "cmd_acc_ci": [
+        0.5666666666666667,
+        0.6766666666666666
+      ],
+      "cmd_wer": 0.6921182266009852,
+      "sent_wer": 0.5894396551724138,
+      "sent_wer_ci": [
+        0.5516987846695471,
+        0.6307518492227091
+      ],
+      "sent_exact": 0.06666666666666667,
+      "sent_wer_le20": 0.13333333333333333,
+      "clip_frac": 0.06873364185658976
+    },
+    {
+      "model": "tiny.en",
+      "condition": "H_bc1500_hot_wrapbug",
+      "n_cmd": 300,
+      "n_sent": 300,
+      "cmd_acc": 0.08666666666666667,
+      "cmd_acc_ci": [
+        0.05333333333333334,
+        0.12
+      ],
+      "cmd_wer": 1.0344827586206897,
+      "sent_wer": 1.028735632183908,
+      "sent_wer_ci": [
+        1.001776485875379,
+        1.0566207691885214
+      ],
+      "sent_exact": 0.0,
+      "sent_wer_le20": 0.0,
+      "clip_frac": 0.06872976499320586
+    }
+  ]
+}
