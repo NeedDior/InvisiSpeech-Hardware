@@ -1,0 +1,248 @@
+"""Offline text-to-speech (sherpa-onnx, CPU) and audio output.
+
+The engine is sherpa-onnx 1.13.8 with a Piper VITS voice, the same engine and
+version as sim/ and receiver/. Nothing is sent over the network at run time.
+Voices come from ./fetch_models.sh (sherpa-onnx GitHub releases, SHA-256 checked).
+
+Playback goes to the system's default output device unless one is named, so it
+reaches Bluetooth headphones when they are the active output. Replies are split
+into sentences: the first sentence plays while the rest is still being synthesized,
+which shortens the wait before the user hears anything.
+"""
+
+from __future__ import annotations
+
+import os
+import queue
+import re
+import threading
+import time
+import wave
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+DEFAULT_MODELS = Path(os.environ.get("INVISITALK_MODELS", Path(__file__).resolve().parents[1] / "models"))
+DEFAULT_VOICE = "vits-piper-en_US-libritts_r-medium"
+DEFAULT_SPEAKER = 0
+# Many Bluetooth headphones mute the start of a stream while the link wakes up.
+WAKE_SILENCE_S = 0.25
+
+_MD_RE = [
+    (re.compile(r"```.*?```", re.S), " "),
+    (re.compile(r"`([^`]*)`"), r"\1"),
+    (re.compile(r"!\[[^\]]*\]\([^)]*\)"), " "),
+    (re.compile(r"\[([^\]]+)\]\([^)]*\)"), r"\1"),
+    (re.compile(r"https?://\S+"), " a link "),
+    (re.compile(r"^\s{0,3}#{1,6}\s*", re.M), ""),
+    (re.compile(r"^\s*(?:[-*+•]|\d+[.)])\s+", re.M), ""),
+    (re.compile(r"(\*\*|__|\*|_|~~)(?=\S)(.+?)(?<=\S)\1"), r"\2"),
+]
+_EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿️‍]+")
+_SENT_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'A-Z0-9])")
+
+
+def text_for_speech(text: str, max_chars: int = 600) -> str:
+    """Strip markdown, URLs and emoji, join lines, and cut overly long replies at a sentence."""
+    t = text or ""
+    for rx, rep in _MD_RE:
+        t = rx.sub(rep, t)
+    t = _EMOJI_RE.sub(" ", t)
+    lines = [ln.strip() for ln in t.splitlines() if ln.strip()]
+    t = " ".join(ln if ln[-1] in ".!?,;:" else ln + "." for ln in lines) if len(lines) > 1 else " ".join(lines)
+    t = re.sub(r"\s+", " ", t).strip()
+    if len(t) > max_chars:
+        cut = t[:max_chars]
+        end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+        t = cut[:end + 1] if end > 0 else cut.rsplit(" ", 1)[0] + "."
+    return t
+
+
+def split_sentences(text: str) -> list[str]:
+    return [s.strip() for s in _SENT_RE.split(text) if s.strip()]
+
+
+@dataclass
+class VoiceInfo:
+    name: str
+    speaker: int
+    sample_rate: int
+    num_speakers: int
+    deterministic: bool
+
+
+class Tts:
+    """Piper VITS voice through sherpa-onnx.
+
+    ``deterministic=True`` sets the VITS noise scales to 0: the same text always gives
+    the same samples (the simulation relied on this), at the cost of a flatter voice.
+    """
+
+    def __init__(self, voice: str = DEFAULT_VOICE, models_dir: Path | None = None,
+                 speaker: int = DEFAULT_SPEAKER, speed: float = 1.0, deterministic: bool = False,
+                 num_threads: int = 2):
+        try:
+            import sherpa_onnx
+        except ImportError as e:
+            raise RuntimeError("TTS needs sherpa-onnx: pip install sherpa-onnx==1.13.8") from e
+        d = Path(voice) if Path(voice).is_dir() else Path(models_dir or DEFAULT_MODELS) / voice
+        onnx = sorted(p for p in d.glob("*.onnx")) if d.is_dir() else []
+        if not onnx:
+            raise FileNotFoundError(f"no voice in {d}; run responder/fetch_models.sh")
+        vits = sherpa_onnx.OfflineTtsVitsModelConfig(
+            model=str(onnx[0]), tokens=str(d / "tokens.txt"), data_dir=str(d / "espeak-ng-data"))
+        if deterministic:
+            vits.noise_scale = 0.0
+            vits.noise_scale_w = 0.0
+        cfg = sherpa_onnx.OfflineTtsConfig(
+            model=sherpa_onnx.OfflineTtsModelConfig(vits=vits, num_threads=num_threads))
+        self._tts = sherpa_onnx.OfflineTts(cfg)
+        if not 0 <= speaker < self._tts.num_speakers:
+            raise ValueError(f"speaker {speaker} out of range 0..{self._tts.num_speakers - 1}")
+        self.speaker, self.speed = speaker, speed
+        self.info = VoiceInfo(d.name, speaker, int(self._tts.sample_rate), int(self._tts.num_speakers),
+                              deterministic)
+
+    @property
+    def sample_rate(self) -> int:
+        return self.info.sample_rate
+
+    def synth(self, text: str) -> np.ndarray:
+        """float32 mono at self.sample_rate."""
+        a = self._tts.generate(text, sid=self.speaker, speed=self.speed)
+        return np.asarray(a.samples, dtype=np.float32)
+
+
+# --------------------------------------------------------------------------- players
+
+class Player:
+    """Plays float32 chunks in order. ``play`` queues; ``wait`` blocks until done."""
+
+    def start(self, sample_rate: int) -> None: ...
+    def play(self, chunk: np.ndarray) -> None: ...
+    def wait(self) -> None: ...
+    def close(self) -> None: ...
+
+
+class NullPlayer(Player):
+    pass
+
+
+class WavPlayer(Player):
+    """Writes everything played in one reply to a WAV file (16-bit PCM)."""
+
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        self._chunks: list[np.ndarray] = []
+        self.sample_rate = 0
+
+    def start(self, sample_rate):
+        self._chunks, self.sample_rate = [], sample_rate
+
+    def play(self, chunk):
+        self._chunks.append(np.asarray(chunk, dtype=np.float32))
+
+    def wait(self):
+        x = np.concatenate(self._chunks) if self._chunks else np.zeros(0, np.float32)
+        write_wav(self.path, x, self.sample_rate)
+
+
+class SoundDevicePlayer(Player):
+    """Real-time output through PortAudio (python-sounddevice).
+
+    ``device`` is an index or part of a device name; None uses the system default,
+    which is the Bluetooth headphones when they are the selected output.
+    """
+
+    def __init__(self, device: int | str | None = None, wake_silence_s: float = WAKE_SILENCE_S):
+        try:
+            import sounddevice as sd
+        except (ImportError, OSError) as e:
+            raise RuntimeError("audio playback needs python-sounddevice and PortAudio "
+                               "(pip install sounddevice; on Linux also apt install libportaudio2)") from e
+        self._sd = sd
+        self.device = device
+        self.wake_silence_s = wake_silence_s
+        self._q: queue.Queue = queue.Queue()
+        self._t: threading.Thread | None = None
+        self.first_audio_at: float | None = None
+
+    def start(self, sample_rate):
+        self.sample_rate = sample_rate
+        self.first_audio_at = None
+        self._q = queue.Queue()
+        self._t = threading.Thread(target=self._run, daemon=True)
+        self._t.start()
+        if self.wake_silence_s > 0:
+            self._q.put(np.zeros(int(self.wake_silence_s * sample_rate), np.float32))
+
+    def _run(self):
+        with self._sd.OutputStream(samplerate=self.sample_rate, channels=1, dtype="float32",
+                                   device=self.device) as s:
+            while True:
+                c = self._q.get()
+                if c is None:
+                    break
+                if self.first_audio_at is None and np.any(c):
+                    self.first_audio_at = time.perf_counter()
+                s.write(np.ascontiguousarray(c, dtype=np.float32).reshape(-1, 1))
+
+    def play(self, chunk):
+        self._q.put(chunk)
+
+    def wait(self):
+        if self._t is not None:
+            self._q.put(None)
+            self._t.join()
+            self._t = None
+
+
+def list_output_devices() -> list[tuple[int, str, bool]]:
+    try:
+        import sounddevice as sd
+    except (ImportError, OSError) as e:
+        raise RuntimeError("listing devices needs python-sounddevice and PortAudio") from e
+    default_out = sd.default.device[1] if isinstance(sd.default.device, (list, tuple)) else sd.default.device
+    return [(i, d["name"], i == default_out) for i, d in enumerate(sd.query_devices())
+            if d["max_output_channels"] > 0]
+
+
+def write_wav(path: Path, x: np.ndarray, rate: int) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pcm = np.clip(np.round(np.asarray(x, dtype=np.float64) * 32767), -32768, 32767).astype("<i2")
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(int(rate))
+        w.writeframes(pcm.tobytes())
+
+
+@dataclass
+class SpeakTiming:
+    first_chunk_ready_s: float   # synthesis of the first sentence done (playback can start)
+    synth_total_s: float
+    audio_s: float               # length of the speech
+    sentences: int
+
+
+def speak(tts: Tts, text: str, player: Player) -> SpeakTiming:
+    """Synthesize sentence by sentence, handing each to the player as soon as it is ready."""
+    t0 = time.perf_counter()
+    sents = split_sentences(text) or ([text] if text.strip() else [])
+    player.start(tts.sample_rate)
+    first = None
+    n = 0
+    for s in sents:
+        x = tts.synth(s)
+        if first is None:
+            first = time.perf_counter() - t0
+        n += len(x)
+        player.play(x)
+        gap = np.zeros(int(0.12 * tts.sample_rate), np.float32)
+        player.play(gap)
+        n += len(gap)
+    synth_total = time.perf_counter() - t0
+    player.wait()
+    return SpeakTiming(first or 0.0, synth_total, n / tts.sample_rate, len(sents))

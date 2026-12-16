@@ -1,0 +1,12 @@
+# Response stage. Python 3.12+ (tested on 3.13).
+# For exactly the tested versions: pip install -r requirements.txt -c requirements-lock.txt
+numpy>=2.0
+scipy>=1.13
+# Offline TTS (same engine and version as sim/ and receiver/; 2.x breaks espeak voices):
+sherpa-onnx==1.13.8
+# Playback to the default output device (Bluetooth headphones). Linux also needs libportaudio2.
+sounddevice>=0.5
+# Only for --backend claude:
+anthropic>=2.21
+# Tests:
+pytest>=8
