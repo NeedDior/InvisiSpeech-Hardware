@@ -29,10 +29,16 @@
 
 #if SECURITY_MODE == SECURITY_OPEN
 #define AUDIO_SECMODE SECMODE_OPEN
+#define REQUIRED_SEC_LEVEL 1
 #elif SECURITY_MODE == SECURITY_JUST_WORKS
 #define AUDIO_SECMODE SECMODE_ENC_NO_MITM
+#define REQUIRED_SEC_LEVEL 2
 #elif SECURITY_MODE == SECURITY_LESC_PASSKEY
-#define AUDIO_SECMODE SECMODE_ENC_WITH_MITM
+// LE Secure Connections with MITM only (security mode 1 level 4). Plain
+// SECMODE_ENC_WITH_MITM would also accept legacy passkey pairing, whose passkey and
+// keys can be recovered from a sniffed pairing exchange.
+#define AUDIO_SECMODE SECMODE_ENC_WITH_LESC_MITM
+#define REQUIRED_SEC_LEVEL 4
 #else
 #error "Unknown SECURITY_MODE"
 #endif
@@ -47,9 +53,13 @@ BLECharacteristic gInfoChr(UUID_INFO);
 static BlockQueue gQueue;
 static Streamer gStreamer;
 
-// Set from BLE callbacks (BLE task), consumed in loop().
-static volatile bool gStartRequested = false;
-static volatile bool gStopRequested = false;
+// Set from BLE callbacks (BLE task), consumed in loop(). The laptop's wish is a
+// level (gWantStream) plus a counter that goes up on every subscribe, so a quick
+// unsubscribe + resubscribe (or disconnect + reconnect + subscribe) between two
+// loop() passes still restarts the stream instead of being lost.
+static volatile bool gWantStream = false;
+static volatile uint32_t gSubscribeCount = 0;
+static uint32_t gSubscribeSeen = 0;
 static volatile uint16_t gConnHandle = BLE_CONN_HANDLE_INVALID;
 static volatile bool gPasskeyShown = false;
 
@@ -210,7 +220,7 @@ static void onConnect(uint16_t conn) {
 static void onDisconnect(uint16_t conn, uint8_t reason) {
   (void)conn;
   gConnHandle = BLE_CONN_HANDLE_INVALID;
-  gStopRequested = true;
+  gWantStream = false;
   gPasskeyShown = false;
   Serial.print("Disconnected, reason 0x");
   Serial.println(reason, HEX);
@@ -221,10 +231,12 @@ static void onDisconnect(uint16_t conn, uint8_t reason) {
 static void onCccdWrite(uint16_t conn, BLECharacteristic* chr, uint16_t value) {
   (void)conn;
   if (chr != &gAudioChr) return;
-  if (value & BLE_GATT_HVX_NOTIFICATION)
-    gStartRequested = true;
-  else
-    gStopRequested = true;
+  if (value & BLE_GATT_HVX_NOTIFICATION) {
+    gSubscribeCount = gSubscribeCount + 1;
+    gWantStream = true;
+  } else {
+    gWantStream = false;
+  }
 }
 
 #if SECURITY_MODE == SECURITY_LESC_PASSKEY
@@ -250,9 +262,20 @@ static void onPairComplete(uint16_t conn, uint8_t status) {
   }
 }
 
+// Security level of the link: 1 open, 2 encrypted (Just Works), 3 encrypted with
+// MITM (legacy passkey), 4 LE Secure Connections with MITM.
+static uint8_t linkSecurityLevel(BLEConnection* c) {
+  if (!c) return 0;
+  ble_gap_conn_sec_mode_t m = c->getSecureMode();
+  return m.sm == 1 ? m.lv : 0;
+}
+
 static void onSecured(uint16_t conn) {
   BLEConnection* c = Bluefruit.Connection(conn);
-  Serial.print("Link encrypted, bonded=");
+  Serial.print("Link encrypted, security level ");
+  Serial.print(linkSecurityLevel(c));
+  Serial.print(linkSecurityLevel(c) >= 4 ? " (LE Secure Connections)" : " (legacy or no MITM)");
+  Serial.print(", bonded=");
   Serial.println(c && c->bonded() ? "yes" : "no");
 }
 
@@ -334,20 +357,23 @@ void setup() {
 
 // ------------------------------------------------------------------ loop ----
 void loop() {
-  if (gStopRequested) {
-    gStopRequested = false;
-    gStartRequested = false;
-    stopStreaming();
-  }
-  if (gStartRequested) {
-    gStartRequested = false;
-#if SECURITY_MODE != SECURITY_OPEN
+  // Follow the laptop's subscription. A new subscribe always starts a new stream.
+  const bool want = gWantStream;
+  const uint32_t subs = gSubscribeCount;
+  if (gStreaming && (!want || subs != gSubscribeSeen)) stopStreaming();
+  if (want && !gStreaming && subs != gSubscribeSeen) {
+    gSubscribeSeen = subs;
     BLEConnection* c = Bluefruit.Connection(gConnHandle);
-    if (!c || !c->secured()) {
-      Serial.println("Refusing to stream over an unencrypted link");
-    } else
-#endif
+    if (!c) {
+      // disconnected again before we got here
+    } else if (linkSecurityLevel(c) < REQUIRED_SEC_LEVEL) {
+      Serial.print("Refusing to stream: link security level ");
+      Serial.print(linkSecurityLevel(c));
+      Serial.print(", need ");
+      Serial.println(REQUIRED_SEC_LEVEL);
+    } else {
       startStreaming();
+    }
   }
 
   if (gStreaming) pumpAudio();

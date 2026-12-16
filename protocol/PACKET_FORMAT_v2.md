@@ -7,7 +7,7 @@ Used by `firmware/invisispeech_v02`. Reference decoder: [`packet_v2.py`](packet_
 | Item | UUID | Properties | Security |
 | --- | --- | --- | --- |
 | Service | `50720001-9621-4292-bf96-a47586f4649f` | | |
-| Audio | `50720002-9621-4292-bf96-a47586f4649f` | Notify | Encrypted + MITM (default build) |
+| Audio | `50720002-9621-4292-bf96-a47586f4649f` | Notify | LE Secure Connections + MITM (default build) |
 | Info | `50720003-9621-4292-bf96-a47586f4649f` | Read, 28 bytes | Same as audio |
 
 The device advertises as `InvisiSpeech-v02` with the service UUID in the advertising packet.
@@ -36,7 +36,7 @@ A valid packet is exactly `14 + ceil(n_samples / 2)` bytes long.
 
 | Bit | Name | Meaning |
 | --- | --- | --- |
-| 0 (0x01) | `STREAM_START` | First packet of a new stream. `seq` and `sample_index` restart at 0. Start a new recording segment. |
+| 0 (0x01) | `STREAM_START` | First delivered packet of a new stream. Start a new recording segment whose timeline begins at sample 0. Normally `seq` and `sample_index` are 0. If the stream's first packets failed to send, the device keeps this flag for the next packet that does go out, which then also carries `GAP` and has `seq` and `sample_index` above 0; the samples before it are lost. |
 | 1 (0x02) | `GAP` | Samples were lost on the device just before this packet, because the audio queue overflowed or a notification could not be queued. The size of the loss is the jump in `sample_index`. |
 | 2 (0x04) | `CLIPPED` | At least one sample in this packet hit the int16 limit after the gain stage. |
 | 3 to 7 | | Reserved, 0. |
@@ -51,11 +51,12 @@ Every packet can be decoded on its own. Set the decoder state from the header (`
 
 To rebuild the stream, place each packet at `sample_index`:
 
-- If `sample_index` is greater than the end of the previous packet, that many samples were lost. Fill the span with silence or interpolate, and log it. The `GAP` flag tells you whether the loss happened on the device. A jump in `seq` without the flag means it happened over the air or in the laptop's BLE stack.
-- If `sample_index` is less than the end of the previous packet, the packet is a duplicate or arrived out of order. Drop it.
-- A packet with `STREAM_START` resets the timeline.
+- A packet with `STREAM_START` starts a new segment at sample 0. Samples before its `sample_index` are lost.
+- If `sample_index` is greater than the end of the previous packet, that many samples were lost. Fill the span with silence or interpolate, and log it. The `GAP` flag tells you whether the loss happened on the device. A jump in `seq` without the flag means the laptop's BLE stack dropped it. (The BLE link layer retransmits, so single notifications are not lost over the air.)
+- If the jump is implausibly large (the reference decoder's limit is 30 s), do not fill it: start a new segment. A corrupt header must not make the receiver allocate gigabytes.
+- If `sample_index` is less than the end of the previous packet, the packet is either a byte-for-byte repeat of a recent packet (drop it) or the start of a new stream whose `STREAM_START` packet was lost: start a new segment. BLE delivers notifications in order, so a genuinely late packet does not happen. A transport that can reorder packets needs its own reordering before this step.
 
-`StreamAssembler` in `packet_v2.py` does all of this and counts the losses.
+`StreamAssembler` in `packet_v2.py` does all of this and counts the losses (`stats`, `gaps(segment)`, `segment_info()`).
 
 What changed from v0.1: the v0.1 sketch sent bare 200-byte ADPCM payloads with no header. One lost notification left the laptop's decoder in the wrong state until reconnect, and the laptop could not tell that anything was missing. In simulation, 5% packet loss doubled the word error rate for that reason.
 
@@ -78,11 +79,11 @@ The device refreshes it once per second. The counters are for the current stream
 | 20 | u32 | 8 kHz samples lost to audio queue overflow |
 | 24 | u32 | samples clipped |
 
-Use `parse_info()` to read it. Record the gain and firmware version with every recording so that data stays comparable.
+Use `parse_info()` to read it. It reads the first 28 bytes and ignores any bytes after them. Record the gain and firmware version with every recording so that data stays comparable.
 
 ## Pairing
 
-The default build uses LE Secure Connections with passkey entry. The device has no screen, so it prints a random 6-digit passkey on its USB serial port (115200 baud). The red LED stays on while a passkey is waiting.
+The default build uses LE Secure Connections with passkey entry, and requires it: the audio and info characteristics need security mode 1 level 4 (LESC with MITM). A laptop that offers only legacy pairing is refused, because a legacy passkey can be recovered from a sniffed pairing exchange. The device prints the link's security level on serial when the link is encrypted. The device has no screen, so it prints a random 6-digit passkey on its USB serial port (115200 baud). The red LED stays on while a passkey is waiting.
 
 1. Plug the XIAO into USB and open a serial monitor.
 2. Pair from the laptop. The easiest way is the operating system's Bluetooth settings: Windows "Add device", macOS System Settings > Bluetooth, or `bluetoothctl` on Linux with `agent KeyboardOnly`, `pair <address>`. On macOS, subscribing from the app also brings up the pairing dialog.

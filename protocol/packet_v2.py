@@ -16,6 +16,7 @@ tests can run without hardware.
 from __future__ import annotations
 
 import struct
+from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -115,12 +116,14 @@ def decode_packet(pkt: Packet) -> np.ndarray:
 class StreamStats:
     packets: int = 0
     bad_packets: int = 0            # failed to parse
-    seq_gaps: int = 0               # packets missing according to seq (radio or device TX loss)
-    lost_samples: int = 0           # 8 kHz samples covered by no packet
+    seq_gaps: int = 0               # packets missing according to seq (device TX failure or laptop-side drop)
+    lost_samples: int = 0           # 8 kHz samples covered by no packet (zeros in the output)
     device_gap_flags: int = 0       # packets with FLAG_GAP (loss happened on the device)
     clipped_packets: int = 0
-    stream_starts: int = 0
-    out_of_order: int = 0           # packets older than what was already placed (dropped)
+    stream_starts: int = 0          # packets with FLAG_STREAM_START
+    restarts_without_start: int = 0  # new stream detected by sample_index going backwards
+    resyncs: int = 0                # forward jumps larger than max_gap_samples (new segment, not filled)
+    duplicates: int = 0             # exact repeats of a recent packet (dropped)
     received_samples: int = 0
 
     @property
@@ -130,18 +133,40 @@ class StreamStats:
 
 
 @dataclass
+class SegmentInfo:
+    reason: str             # "first", "stream_start", "restart_without_start" or "gap_too_large"
+    origin: int             # sample_index of the segment's first output sample
+    first_packet_index: int  # sample_index of the first packet that arrived
+    first_seq: int
+
+
+@dataclass
 class StreamAssembler:
     """Places packets on the 8 kHz timeline using sample_index.
 
-    Lost spans become zeros (or are reported via gaps()). A packet with
-    FLAG_STREAM_START begins a new segment; call segments() to get each one.
+    Lost spans become zeros and are listed by gaps(). Each stream becomes its own
+    segment (segments(), segment_info()). A new segment starts:
+
+    * on FLAG_STREAM_START;
+    * when sample_index goes backwards and the packet is not a byte-for-byte repeat
+      of one of the last 32 packets. BLE delivers notifications in order, so this can only be a new
+      stream whose STREAM_START packet was lost;
+    * when sample_index jumps forward by more than max_gap_samples (a corrupt
+      header or a very long stall). The jump is counted in stats.resyncs, not
+      filled with zeros, so one bad packet cannot allocate gigabytes.
+
+    A stream's timeline starts at 0. If its first packets were lost, the samples
+    before the first packet that arrived are counted as lost (and seq gaps).
     """
 
+    max_gap_samples: int = 30 * SAMPLE_RATE_HZ
     stats: StreamStats = field(default_factory=StreamStats)
     _segments: list[list[np.ndarray]] = field(default_factory=list)
     _gaps: list[list[tuple[int, int]]] = field(default_factory=list)
+    _info: list[SegmentInfo] = field(default_factory=list)
     _next_index: int | None = None
     _last_seq: int | None = None
+    _recent: deque = field(default_factory=lambda: deque(maxlen=32))
 
     def feed(self, data: bytes) -> Packet | None:
         try:
@@ -150,20 +175,44 @@ class StreamAssembler:
             self.stats.bad_packets += 1
             return None
         self.stats.packets += 1
-        if pkt.stream_start or self._next_index is None:
+        key = bytes(data)  # only a byte-for-byte repeat is a duplicate
+        if self._next_index is not None and key in self._recent:
+            self.stats.duplicates += 1
+            return pkt
+        self._recent.append(key)
+
+        reason = None
+        if self._next_index is None:
+            reason = "first"
+        elif pkt.stream_start:
+            reason = "stream_start"
+        elif pkt.sample_index < self._next_index:
+            reason = "restart_without_start"
+        elif pkt.sample_index - self._next_index > self.max_gap_samples:
+            reason = "gap_too_large"
+        if reason is not None:
             if pkt.stream_start:
                 self.stats.stream_starts += 1
+                if reason == "first":
+                    reason = "stream_start"
+            elif reason == "restart_without_start":
+                self.stats.restarts_without_start += 1
+            if reason != "gap_too_large" and pkt.sample_index <= self.max_gap_samples:
+                origin = 0  # timeline of a new stream starts at 0
+                self._last_seq = 0xFFFF  # so packets before this one count as seq gaps
+            else:
+                if reason == "gap_too_large" or reason == "first":
+                    self.stats.resyncs += 1
+                origin = pkt.sample_index
+                self._last_seq = None
             self._segments.append([])
             self._gaps.append([])
-            self._next_index = pkt.sample_index
-            self._last_seq = None
+            self._info.append(SegmentInfo(reason, origin, pkt.sample_index, pkt.seq))
+            self._next_index = origin
         if self._last_seq is not None:
             missing = (pkt.seq - self._last_seq - 1) & 0xFFFF
             if missing and missing < 0x8000:
                 self.stats.seq_gaps += missing
-        if pkt.sample_index < self._next_index:
-            self.stats.out_of_order += 1
-            return pkt
         self._last_seq = pkt.seq
         if pkt.gap:
             self.stats.device_gap_flags += 1
@@ -183,14 +232,20 @@ class StreamAssembler:
     def segments(self) -> list[np.ndarray]:
         return [np.concatenate(s) if s else np.zeros(0, np.int16) for s in self._segments]
 
+    def segment_info(self) -> list[SegmentInfo]:
+        return list(self._info)
+
     def audio(self) -> np.ndarray:
         """Most recent segment as int16 at 8 kHz."""
         segs = self.segments()
         return segs[-1] if segs else np.zeros(0, np.int16)
 
-    def gaps(self) -> list[tuple[int, int]]:
-        """(start sample, length) of each lost span in the most recent segment."""
-        return list(self._gaps[-1]) if self._gaps else []
+    def gaps(self, segment: int = -1) -> list[tuple[int, int]]:
+        """(start sample, length) of each lost span in a segment (default: the most recent).
+
+        Start samples are on the stream's timeline; subtract segment_info()[i].origin to index
+        into segments()[i]."""
+        return list(self._gaps[segment]) if self._gaps else []
 
 
 @dataclass(frozen=True)
@@ -212,8 +267,9 @@ _INFO = struct.Struct("<BBBBHHHHIIII")
 
 
 def parse_info(data: bytes) -> DeviceInfo:
-    """Parse the 28-byte info characteristic."""
-    if len(data) != _INFO.size:
-        raise PacketError(f"info length {len(data)}, expected {_INFO.size}")
-    f = _INFO.unpack(data)
+    """Parse the info characteristic: the first 28 bytes. Later firmware may append fields;
+    receivers ignore bytes they do not know (see Versioning in PACKET_FORMAT_v2.md)."""
+    if len(data) < _INFO.size:
+        raise PacketError(f"info length {len(data)}, expected at least {_INFO.size}")
+    f = _INFO.unpack_from(data)
     return DeviceInfo(f[0], f"{f[1]}.{f[2]}", f[3], f[4], f[5], f[6], f[7] / 100.0, f[8], f[9], f[10], f[11])

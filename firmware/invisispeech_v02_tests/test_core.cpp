@@ -192,12 +192,14 @@ static void test_block_queue() {
 struct Captured {
   std::vector<std::vector<uint8_t>> packets;
   int fail_every = 0;  // make every Nth send fail (0 = never)
+  int fail_first = 0;  // make the first N sends fail
   int calls = 0;
 };
 
 static bool capture_sink(void* ctx, const uint8_t* data, uint16_t len) {
   Captured* c = (Captured*)ctx;
   c->calls++;
+  if (c->calls <= c->fail_first) return false;
   if (c->fail_every && c->calls % c->fail_every == 0) return false;
   c->packets.emplace_back(data, data + len);
   return true;
@@ -332,6 +334,26 @@ static void test_streamer_send_failure() {
   }
 }
 
+static void test_streamer_start_flag_survives_failed_sends() {
+  printf("streamer: STREAM_START stays pending until a packet carrying it is delivered\n");
+  static Streamer s;
+  Captured cap;
+  cap.fail_first = 2;
+  streamer_start(&s, 1.0f, 200, 0);
+  auto x = sine16(300, 3000, 16000);  // 1 s -> 20 packets
+  push_signal(&s, x, &cap);
+  CHECK(!cap.packets.empty(), "no packets");
+  PacketHeader h;
+  decode_packet(cap.packets[0], &h);
+  CHECK(h.flags & PKT_FLAG_STREAM_START, "first delivered packet lost STREAM_START (flags %x)", h.flags);
+  CHECK(h.flags & PKT_FLAG_GAP, "first delivered packet should also carry GAP (flags %x)", h.flags);
+  CHECK(h.seq == 2 && h.sample_index == 800, "seq %u index %u", h.seq, (unsigned)h.sample_index);
+  for (size_t k = 1; k < cap.packets.size(); k++) {
+    decode_packet(cap.packets[k], &h);
+    CHECK((h.flags & (PKT_FLAG_STREAM_START | PKT_FLAG_GAP)) == 0, "packet %zu flags %x", k, h.flags);
+  }
+}
+
 static void test_streamer_clipping() {
   printf("streamer: hot input sets CLIPPED and still decodes sanely\n");
   static Streamer s;
@@ -382,6 +404,7 @@ int main() {
   test_streamer_framing();
   test_streamer_gap();
   test_streamer_send_failure();
+  test_streamer_start_flag_survives_failed_sends();
   test_streamer_clipping();
   printf("\n%d checks, %d failures\n", g_checks, g_failures);
   return g_failures ? 1 : 0;

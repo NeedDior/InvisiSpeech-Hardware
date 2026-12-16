@@ -122,8 +122,72 @@ def test_reordered_or_duplicate_packet_is_ignored(tmp_path):
     asm = pv.StreamAssembler()
     for p in packets[:5] + [packets[2]] + packets[5:]:
         asm.feed(p)
-    assert asm.stats.out_of_order == 1
+    assert asm.stats.duplicates == 1
+    assert len(asm.segments()) == 1
     np.testing.assert_array_equal(asm.audio(), full)
+
+
+def _rehdr(p: bytes, **kw) -> bytes:
+    """Rewrite header fields of a v2 packet."""
+    v, flags, seq, idx, pred, step, rsv, n = struct.unpack_from("<BBHIhBBH", p)
+    vals = dict(flags=flags, seq=seq, sample_index=idx)
+    vals.update(kw)
+    return struct.pack("<BBHIhBBH", v, vals["flags"], vals["seq"], vals["sample_index"], pred, step, rsv, n) + p[14:]
+
+
+def test_restart_without_visible_stream_start_is_a_new_segment(tmp_path):
+    """Review finding 1: a resubscribed stream whose STREAM_START packet was lost."""
+    s1, _ = run_firmware(speechlike(0.5, seed=1), tmp_path)   # a short first stream (M1 in the PR 3 review)
+    s2, full2 = run_firmware(speechlike(2.0, seed=2), tmp_path)
+    asm = pv.StreamAssembler()
+    for p in s1 + s2[1:]:
+        asm.feed(p)
+    assert len(asm.segments()) == 2
+    assert asm.stats.restarts_without_start == 1
+    info = asm.segment_info()[1]
+    assert info.reason == "restart_without_start" and info.origin == 0
+    y = asm.segments()[1]
+    assert len(y) == len(full2)
+    assert asm.gaps(1) == [(0, 400)]  # the lost first packet is counted
+    np.testing.assert_array_equal(y[400:], full2[400:])
+
+
+def test_firmware_keeps_stream_start_after_failed_first_send(tmp_path):
+    """With the firmware fix the first delivered packet carries STREAM_START | GAP."""
+    s1, _ = run_firmware(speechlike(0.5, seed=1), tmp_path)
+    s2, full2 = run_firmware(speechlike(2.0, seed=2), tmp_path)
+    first = _rehdr(s2[1], flags=pv.FLAG_STREAM_START | pv.FLAG_GAP)
+    asm = pv.StreamAssembler()
+    for p in s1 + [first] + s2[2:]:
+        asm.feed(p)
+    assert asm.stats.stream_starts == 2 and asm.stats.restarts_without_start == 0
+    assert asm.segment_info()[1].reason == "stream_start"
+    assert asm.stats.seq_gaps == 1 and asm.gaps(1) == [(0, 400)]
+    assert len(asm.segments()[1]) == len(full2)
+
+
+def test_lost_first_packet_is_counted(tmp_path):
+    packets, full = run_firmware(speechlike(1.0), tmp_path)
+    asm = pv.StreamAssembler()
+    for p in packets[1:]:
+        asm.feed(p)
+    assert asm.stats.lost_samples == 400 and asm.stats.seq_gaps == 1
+    assert len(asm.audio()) == len(full)
+
+
+def test_huge_forward_jump_is_not_filled(tmp_path):
+    packets, _ = run_firmware(speechlike(1.0), tmp_path)
+    asm = pv.StreamAssembler()
+    for p in packets[:5]:
+        asm.feed(p)
+    asm.feed(_rehdr(packets[5], sample_index=4_000_000_000))
+    assert asm.stats.resyncs == 1 and asm.stats.lost_samples == 0
+    assert sum(len(s) for s in asm.segments()) == 6 * 400
+    # A moderate device-side stall (10 s) is still filled and counted.
+    asm = pv.StreamAssembler()
+    asm.feed(packets[0])
+    asm.feed(_rehdr(packets[1], sample_index=80_000, flags=pv.FLAG_GAP))
+    assert len(asm.segments()) == 1 and asm.stats.lost_samples == 80_000 - 400
 
 
 def _decode_all(packets) -> np.ndarray:
@@ -201,6 +265,9 @@ def test_malformed_packets_rejected(tmp_path):
 
 def test_info_characteristic_layout():
     data = struct.pack("<BBBBHHHHIIII", 2, 0, 2, 2, 8000, 400, 247, 1000, 10, 1, 128, 5)
+    assert pv.parse_info(data + b"\x64\x00") == pv.parse_info(data)  # unknown trailing fields are ignored
+    with pytest.raises(pv.PacketError):
+        pv.parse_info(data[:27])
     info = pv.parse_info(data)
     assert info.fw_version == "0.2" and info.security_mode == 2
     assert info.sample_rate_hz == 8000 and info.samples_per_packet == 400 and info.att_mtu == 247

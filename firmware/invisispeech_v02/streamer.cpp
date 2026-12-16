@@ -37,6 +37,9 @@ static void emit(Streamer* s, packet_sink_t sink, void* ctx) {
   } else {
     s->stats.packets_failed++;
     s->pending_flags |= PKT_FLAG_GAP;
+    // Keep STREAM_START until a packet carrying it is actually delivered. Otherwise a
+    // receiver that saw an earlier stream cannot tell that a new one began.
+    s->pending_flags |= (uint8_t)(s->hdr.flags & PKT_FLAG_STREAM_START);
   }
   s->seq++;
   s->hdr.n_samples = 0;
