@@ -15,7 +15,16 @@ from scipy import signal
 MODEL_DIR = Path(os.environ.get("INVISISIM_MODELS", Path(__file__).resolve().parents[1] / "models"))
 
 
-def make_tts(num_threads: int = 2):
+# VITS samples random noise in its flow (noise_scale) and duration predictor
+# (noise_scale_w), and sherpa-onnx exposes no seed. With both at 0 the same text
+# and voice always give the same waveform, so every run synthesises the same
+# corpus (checked by the SHA-256 manifest that run_experiment.py writes). The
+# cost: less prosody variation than the model's default (0.667 / 0.8).
+TTS_NOISE_SCALE = 0.0
+TTS_NOISE_SCALE_W = 0.0
+
+
+def make_tts(num_threads: int = 2, noise_scale: float = TTS_NOISE_SCALE, noise_scale_w: float = TTS_NOISE_SCALE_W):
     import sherpa_onnx
     d = MODEL_DIR / "vits-piper-en_US-libritts_r-medium"
     cfg = sherpa_onnx.OfflineTtsConfig(
@@ -24,6 +33,8 @@ def make_tts(num_threads: int = 2):
                 model=str(d / "en_US-libritts_r-medium.onnx"),
                 tokens=str(d / "tokens.txt"),
                 data_dir=str(d / "espeak-ng-data"),
+                noise_scale=noise_scale,
+                noise_scale_w=noise_scale_w,
             ),
             num_threads=num_threads,
         ),

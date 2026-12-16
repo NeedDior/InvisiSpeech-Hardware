@@ -42,7 +42,11 @@ class ChannelConfig:
     firmware_gain: float = 10.0
     wrap_predictor: bool = True         # reproduce int16 wrap bug in the sketch
     # --- radio ---
-    packet_loss: float = 0.0            # probability each 200-byte notification is lost
+    packet_loss: float = 0.0            # long-run fraction of 200-byte notifications lost
+    # Mean loss-burst length in packets. 1 = independent losses. BLE retransmits at the
+    # link layer, so real losses come in bursts (device queue overflow, a stalled stack,
+    # a disconnect); >1 uses a two-state (Gilbert) model with the same long-run loss.
+    loss_burst_packets: float = 1.0
     framed: bool = False                # True = v0.2-style header (seq + ADPCM state)
     seed: int = 0
     extra: dict = field(default_factory=dict)
@@ -92,6 +96,34 @@ def _levinson(r: np.ndarray, order: int) -> np.ndarray:
     return a
 
 
+def active_rms(x: np.ndarray, fs: int, frame_s: float = 0.02, floor_db: float = 35.0) -> float:
+    """RMS over 20 ms frames within floor_db of the loudest frame (a simple speech-activity gate)."""
+    n = int(frame_s * fs)
+    m = len(x) // n
+    if m == 0:
+        return float(np.sqrt(np.mean(x ** 2)))
+    e = np.mean(x[:m * n].reshape(m, n) ** 2, axis=1)
+    keep = e >= e.max() * 10 ** (-floor_db / 10)
+    return float(np.sqrt(np.mean(e[keep])))
+
+
+def loss_mask(n: int, loss: float, burst: float, rng: np.random.Generator) -> np.ndarray:
+    """True = packet lost. Independent if burst <= 1, else a two-state Markov chain whose
+    bursts have mean length `burst` and whose long-run loss rate is `loss`."""
+    if loss <= 0:
+        return np.zeros(n, bool)
+    if burst <= 1:
+        return rng.random(n) < loss
+    p_exit = 1.0 / burst                        # P(lost -> received)
+    p_enter = loss * p_exit / (1.0 - loss)      # P(received -> lost), keeps the stationary loss rate
+    out = np.zeros(n, bool)
+    state = rng.random() < loss
+    for i in range(n):
+        out[i] = state
+        state = (rng.random() >= p_exit) if state else (rng.random() < p_enter)
+    return out
+
+
 def vibration_model(x: np.ndarray, cfg: ChannelConfig, rng: np.random.Generator) -> np.ndarray:
     """Speech (16 kHz float, any level) -> simulated sensor signal at the PDM level."""
     y = x.astype(np.float64)
@@ -102,10 +134,12 @@ def vibration_model(x: np.ndarray, cfg: ChannelConfig, rng: np.random.Generator)
         sos.append(signal.butter(cfg.bc_lowpass_order, cfg.bc_lowpass_hz, "lowpass", fs=FS_IN, output="sos"))
     for s in sos:
         y = signal.sosfilt(s, y)
-    rms = np.sqrt(np.mean(y ** 2)) + 1e-12
+    # Level and SNR are set from the active-speech RMS, not the whole clip, so the
+    # silence padding does not make short commands hotter and cleaner than long sentences.
+    rms = active_rms(y, FS_IN) + 1e-12
     y = y / rms * (10 ** (cfg.pdm_rms_dbfs / 20) * 32768)
     if cfg.snr_db is not None:
-        sig_rms = np.sqrt(np.mean(y ** 2))
+        sig_rms = active_rms(y, FS_IN)
         y = y + rng.standard_normal(len(y)) * sig_rms / 10 ** (cfg.snr_db / 20)
     return np.clip(np.round(y), -32768, 32767).astype(np.int16)  # PDM driver gives int16
 
@@ -177,7 +211,7 @@ def simulate(speech16k: np.ndarray, cfg: ChannelConfig) -> tuple[np.ndarray, dic
     pcm8k = firmware_frontend(pdm, cfg.firmware_gain)
     clipped = float(np.mean(np.abs(pcm8k.astype(np.int32)) >= 32767))
     packets = packetize(pcm8k, cfg.wrap_predictor)
-    keep = rng.random(len(packets)) >= cfg.packet_loss
+    keep = ~loss_mask(len(packets), cfg.packet_loss, cfg.loss_burst_packets, rng)
     received = [p for p, k in zip(packets, keep) if k]
     out = host_receive(received, cfg.framed, cfg.wrap_predictor)
     stats = {"clip_frac": clipped, "packets": len(packets), "lost": int((~keep).sum())}

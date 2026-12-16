@@ -5,8 +5,8 @@ measures how far **free-form transcription** (what an LLM would need) falls behi
 **closed-set matching to 50 commands** (what the paper's 91.5% measures).
 
 New code written for this project. It does not copy or modify any file of the
-original repository (CC BY-NC-ND 4.0). Licence for this folder: to be decided by
-the project director.
+original repository (CC BY-NC-ND 4.0). This folder is MIT licensed (see LICENSE); the
+original repository files keep their CC BY-NC-ND 4.0 licence.
 
 ## Chain
 
@@ -40,7 +40,20 @@ python run_experiment.py --models tiny.en base.en --speakers 6 --out results/mai
 ```
 
 Outputs per run: `utterances.csv` (every reference, hypothesis and snapped command),
-`summary.json` (all settings, versions, git hash, speaker ids), `summary.md`.
+`summary.json` (all settings, package versions, git commit and dirty flag, voice ids),
+`summary.md`, and `tts_manifest.csv` (SHA-256 of every synthesised clip).
+
+Reproducibility: the TTS runs with its noise turned off, so the same text and voice
+always give the same audio, and `run_experiment.py` refuses to run on uncommitted code
+unless `--allow-dirty` (then the result says "dirty"). To check that your synthetic
+corpus matches the published one:
+
+```bash
+python run_experiment.py --quick --check-manifest results/main/tts_manifest.csv --out /tmp/check
+```
+
+Confidence intervals resample voices and texts together (two-way cluster bootstrap),
+because utterances that share a voice or a text are not independent.
 
 Privacy: everything runs offline after the model download. There are no human
 recordings; all speech is synthetic.

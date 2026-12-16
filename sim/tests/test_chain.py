@@ -70,3 +70,61 @@ def test_snap():
 def test_collapse_repeats():
     assert metrics.collapse_repeats("Open the camera. Open the camera. Open the") == "open the camera"
     assert metrics.collapse_repeats("turn on the lights") == "turn on the lights"
+
+
+def test_firmware_frontend_matches_hand_computed_sketch_output():
+    # Sketch: s = (a + b) / 2 in int (truncates toward zero), dc = dc*0.995 + s*0.005 (float),
+    # x = (s - dc) * 10, clamp, (int16_t) cast truncates toward zero.
+    pdm = np.array([100, 200, -50, -51, 32767, 32767], dtype=np.int16)
+    out = channel.firmware_frontend(pdm, gain=10.0)
+    # s = 150 -> dc 0.75 -> 1492.5 -> 1492; s = -50 (not -51) -> dc 0.49625 -> -504.96 -> -504; then clip
+    assert out.tolist() == [1492, -504, 32767]
+
+
+def test_active_rms_ignores_silence_padding():
+    fs = 16000
+    tone = np.sin(2 * np.pi * 200 * np.arange(fs) / fs)
+    padded = np.concatenate([np.zeros(fs), tone, np.zeros(fs)])
+    assert abs(channel.active_rms(padded, fs) - np.sqrt(0.5)) < 0.01
+    assert np.sqrt(np.mean(padded ** 2)) < 0.6 * np.sqrt(0.5)  # whole-clip RMS would be ~4.8 dB low
+
+
+def test_loss_mask_rate_and_bursts():
+    rng = np.random.default_rng(0)
+    m = channel.loss_mask(200_000, 0.05, 5.0, rng)
+    assert abs(m.mean() - 0.05) < 0.005
+    edges = np.flatnonzero(np.diff(np.r_[0, m.astype(int), 0]))
+    runs = edges[1::2] - edges[0::2]
+    assert 4.5 < runs.mean() < 5.5
+    iid = channel.loss_mask(200_000, 0.05, 1.0, rng)
+    assert abs(iid.mean() - 0.05) < 0.005
+
+
+def test_speaker_subsets_nest():
+    import run_experiment as rx
+    assert set(rx.pick_speakers(3)) <= set(rx.pick_speakers(6))
+
+
+def test_cluster_bootstrap_is_wider_when_voices_differ():
+    import run_experiment as rx
+    rng = np.random.default_rng(0)
+    rows = []
+    for v, p in enumerate([0.95, 0.6, 0.9, 0.5, 0.85, 0.7]):  # voices differ a lot
+        for t in range(50):
+            rows.append({"speaker": v, "text": t, "correct": float(rng.random() < p)})
+    lo, hi = rx.cluster_bootstrap_ci(rows, lambda r: r["correct"])
+    acc = np.array([r["correct"] for r in rows])
+    naive = 2 * 1.96 * acc.std() / np.sqrt(len(acc))
+    assert hi - lo > 1.5 * naive
+
+
+def test_tts_is_deterministic():
+    import pytest
+
+    from invisisim import models
+    if not (models.MODEL_DIR / "vits-piper-en_US-libritts_r-medium").exists():
+        pytest.skip("TTS model not downloaded (./fetch_models.sh)")
+    tts = models.make_tts()
+    a = models.synthesize(tts, "lock the front door", 330)
+    b = models.synthesize(tts, "lock the front door", 330)
+    assert np.array_equal(a, b)
