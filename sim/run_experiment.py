@@ -99,7 +99,8 @@ def git_state() -> dict:
     def git(*a):
         r = subprocess.run(["git", *a], capture_output=True, text=True, cwd=HERE)
         return r.stdout.strip() if r.returncode == 0 else None
-    status = git("status", "--porcelain", "--", ".")
+    # results/ holds outputs, not code, so it does not make a run dirty.
+    status = git("status", "--porcelain", "--", ".", ":(exclude)results")
     return {"commit": git("rev-parse", "HEAD") or "unknown",
             "dirty": bool(status) if status is not None else None}
 
