@@ -40,10 +40,5 @@ SECURITY_NAMES = {0: "open", 1: "just-works", 2: "lesc-passkey"}
 
 
 def parse_info(data: bytes):
-    """parse_info that tolerates trailing bytes, as PACKET_FORMAT_v2.md requires.
-
-    (packet_v2.parse_info rejects anything but exactly 28 bytes; see the PR 2 review.)
-    """
-    if len(data) < INFO_BYTES:
-        raise pv.PacketError(f"info length {len(data)}, expected at least {INFO_BYTES}")
-    return pv.parse_info(bytes(data[:INFO_BYTES]))
+    """The info characteristic (first 28 bytes; later firmware may append fields)."""
+    return pv.parse_info(bytes(data))

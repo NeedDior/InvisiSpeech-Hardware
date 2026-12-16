@@ -11,12 +11,15 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .link import AuthenticationRequired, BleakLink, LinkError, pairing_help
+from .link import (AuthenticationRequired, BleakLink, LinkError, load_paired_device, pairing_help,
+                   save_paired_device)
 from .protocol import SAMPLE_RATE_HZ, SECURITY_NAMES, parse_info
 from .record import RecordOptions, SecurityPolicyError, open_secure, record
 from .session import read_wav, replay_raw_log
 
 SEC_BY_NAME = {v: k for k, v in SECURITY_NAMES.items()}
+# A transcript is flagged unreliable above this loss. In simulation (sim/ condition G), 5% loss on a
+# framed stream raised sentence WER by several points; above that, errors grow quickly.
 UNRELIABLE_LOSS = 0.05
 
 
@@ -35,9 +38,10 @@ def _transcribe_into(wavs: list[Path], model: str, models_dir: str | None) -> No
         text = tr.transcribe(pcm, rate)
         side = w.with_suffix(".json")
         meta = json.loads(side.read_text()) if side.exists() else {}
-        loss = (meta.get("stats") or {}).get("loss_ratio", 0.0)
-        meta["transcript"] = {"model": model, "text": text, "engine": "sherpa-onnx whisper",
-                              "reliable": loss <= UNRELIABLE_LOSS}
+        loss = meta.get("loss_ratio", 0.0)  # includes samples lost before the first packet that arrived
+        meta["transcript"] = {"model": model, "model_sha256": tr.model_sha256, "text": text,
+                              "engine": "sherpa-onnx whisper", "loss_ratio": loss,
+                              "reliable": loss <= UNRELIABLE_LOSS, "unreliable_above_loss": UNRELIABLE_LOSS}
         side.write_text(json.dumps(meta, indent=2))
         warn = f"  (WARNING: {100 * loss:.1f}% of samples lost)" if loss > UNRELIABLE_LOSS else ""
         print(f"{w.name}: {text}{warn}")
@@ -46,10 +50,22 @@ def _transcribe_into(wavs: list[Path], model: str, models_dir: str | None) -> No
 async def _run_record(link, a, until=None, extra_meta=None) -> int:
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
+    main = asyncio.current_task()
+    presses = 0
+
+    def on_sigint():
+        # First Ctrl-C: stop cleanly. Second: cancel whatever is hanging (files are still saved).
+        nonlocal presses
+        presses += 1
+        if presses == 1:
+            print("\nStopping (press Ctrl-C again to force).")
+            stop.set()
+        else:
+            main.cancel()
     try:
-        loop.add_signal_handler(signal.SIGINT, stop.set)
-    except (NotImplementedError, RuntimeError):  # Windows: KeyboardInterrupt is handled below
-        pass
+        loop.add_signal_handler(signal.SIGINT, on_sigint)
+    except (NotImplementedError, RuntimeError):
+        pass  # Windows: Ctrl-C cancels the task; record() still saves in its finally block
     try:
         res = await record(link, _opts(a), stop=stop, until=until, extra_meta=extra_meta)
     except SecurityPolicyError as e:
@@ -62,10 +78,26 @@ async def _run_record(link, a, until=None, extra_meta=None) -> int:
         print(f"BLE error: {e}", file=sys.stderr)
         return 2
     finally:
-        await link.disconnect()
+        try:
+            await asyncio.wait_for(link.disconnect(), 5)
+        except BaseException:  # noqa: BLE001
+            pass
+    if res.error is not None:
+        print(f"Recording ended early: {res.error}", file=sys.stderr)
     if a.transcribe and res.wavs:
         _transcribe_into(res.wavs, a.model, a.models)
-    return 0
+    return 0 if res.error is None else 2
+
+
+def _record_address(a) -> str | None:
+    """M4: connect only to the device this laptop paired with, unless --address says otherwise."""
+    if a.address:
+        return a.address
+    saved = load_paired_device()
+    if saved and saved.get("address"):
+        print(f"Using paired device {saved.get('name') or ''} {saved['address']} (override with --address).")
+        return saved["address"]
+    return None
 
 
 def cmd_scan(a) -> int:
@@ -85,14 +117,23 @@ def cmd_pair(a) -> int:
         link = BleakLink(a.address)
         try:
             await link.connect()
-            print("Connected. Type the 6-digit passkey from the device's USB serial monitor when asked.")
-            await link.pair()
-            info = parse_info(await link.read_info())
+            try:
+                raw = await link.read_info()  # already paired? (on macOS this read triggers pairing)
+            except AuthenticationRequired:
+                print("Connected. Type the 6-digit passkey from the device's USB serial monitor when asked.")
+                await link.pair()
+                raw = await link.read_info()
+            info = parse_info(raw)
+            path = save_paired_device(link.device_address, getattr(link._device, "name", None))
             print(f"Paired. Firmware {info.fw_version}, security {SECURITY_NAMES.get(info.security_mode)}.")
+            print(f"Saved {link.device_address} as this laptop's device ({path}); `record` connects only to it.")
             return 0
         except AuthenticationRequired as e:
             print(f"{e}\n{pairing_help()}", file=sys.stderr)
             return 4
+        except LinkError as e:
+            print(f"BLE error: {e}", file=sys.stderr)
+            return 2
         finally:
             await link.disconnect()
     return asyncio.run(run())
@@ -114,9 +155,15 @@ def cmd_info(a) -> int:
 
 
 def cmd_record(a) -> int:
+    address = _record_address(a)
+    if address is None:
+        print("No paired device saved. Run `python -m invisirx pair` first (it remembers the device), "
+              "or pass --address.", file=sys.stderr)
+        return 4
     try:
-        return asyncio.run(_run_record(BleakLink(a.address), a))
-    except KeyboardInterrupt:
+        return asyncio.run(_run_record(BleakLink(address), a))
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        print("Interrupted. Whatever arrived was saved (see above).", file=sys.stderr)
         return 130
 
 
@@ -133,14 +180,15 @@ def cmd_simulate(a) -> int:
         pcm = np.clip(np.round(sps.resample_poly(pcm.astype(float), SAMPLE_RATE_HZ // g, rate // g)),
                       -32768, 32767).astype(np.int16)
     faults = Faults(device_drop_prob=a.device_loss, device_burst_len=a.burst, host_drop_prob=a.host_loss,
-                    fail_first_packet=a.fail_first, disconnect_after_packets=a.disconnect_after, seed=a.seed)
+                    fail_first_packet=a.fail_first, legacy_start_flag=a.legacy_start_flag,
+                    disconnect_after_packets=a.disconnect_after, seed=a.seed)
     dev = SimulatedDevice(audio8k=pcm, security_mode=SEC_BY_NAME[a.device_security], att_mtu=a.mtu,
                           speed=a.speed, faults=faults)
     link = SimLink(dev)
 
     async def run():
         async def until():
-            # stream ends when the WAV is used up (reconnects restart it; wait for the last one)
+            # stream ends when the WAV is used up (after a reconnect the audio continues where it stopped)
             while True:
                 await asyncio.sleep(0.1)
                 t = link._task
@@ -149,7 +197,10 @@ def cmd_simulate(a) -> int:
         meta = {"simulated": {"source_wav": str(a.wav), "faults": faults.__dict__, "mtu": a.mtu,
                               "device_security": a.device_security}}
         return await _run_record(link, a, until=until(), extra_meta=meta)
-    rc = asyncio.run(run())
+    try:
+        rc = asyncio.run(run())
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        rc = 130
     if dev.serial_log:
         print("Simulated device serial:", *dev.serial_log, sep="\n  ")
     return rc
@@ -211,6 +262,8 @@ def main(argv=None) -> int:
     s.add_argument("--burst", type=int, default=1, help="packets lost per device-side failure")
     s.add_argument("--host-loss", type=float, default=0.0, help="laptop-side drop probability")
     s.add_argument("--fail-first", action="store_true", help="first packet of each stream fails to send")
+    s.add_argument("--legacy-start-flag", action="store_true",
+                   help="behave like firmware before the fix: a failed first send loses STREAM_START")
     s.add_argument("--disconnect-after", type=int, help="drop the link once after this many packets")
     s.add_argument("--seed", type=int, default=0)
     s.set_defaults(fn=cmd_simulate)

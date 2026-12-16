@@ -35,6 +35,18 @@ def to_whisper_input(pcm: np.ndarray, rate: int = SAMPLE_RATE_HZ) -> np.ndarray:
     return np.concatenate([pad, x.astype(np.float32), pad])
 
 
+def _sha256_files(paths) -> str:
+    """One hash over the model files, recorded with every transcript."""
+    import hashlib
+
+    h = hashlib.sha256()
+    for p in paths:
+        with open(p, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+    return h.hexdigest()
+
+
 class WhisperTranscriber:
     def __init__(self, model: str = "base.en", models_dir: Path | None = None, int8: bool = True,
                  num_threads: int = 2):
@@ -49,6 +61,7 @@ class WhisperTranscriber:
             if not p.exists():
                 raise FileNotFoundError(f"{p} missing; run receiver/fetch_models.sh {model}")
         self.model = model
+        self.model_sha256 = _sha256_files([enc, dec, tok])
         self._rec = sherpa_onnx.OfflineRecognizer.from_whisper(
             encoder=str(enc), decoder=str(dec), tokens=str(tok), language="en", task="transcribe",
             num_threads=num_threads)

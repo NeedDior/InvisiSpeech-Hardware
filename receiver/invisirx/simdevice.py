@@ -10,7 +10,12 @@
   unpaired link fails with AuthenticationRequired. Pairing needs the 6-digit
   passkey the device "prints on serial" (`device.serial_passkey`). Bonds persist.
 * Streaming starts on subscribe (new stream, STREAM_START, seq 0) and stops on
-  unsubscribe or disconnect, paced in real time or faster.
+  unsubscribe or disconnect, paced in real time or faster. Like the firmware, the
+  info counters restart with every stream. After a reconnect the audio continues
+  from where the last stream stopped (it does not replay from the start).
+* Like the firmware fix in PR 2, STREAM_START stays on the first packet that is
+  actually delivered (with GAP). `Faults.legacy_start_flag=True` reproduces the
+  old firmware, which lost the flag when the first send failed.
 * Fault injection: device-side drops (next packet gets GAP), laptop-stack drops
   (no flag, only a seq jump), a failed first packet (the STREAM_START bug found
   in review), random disconnects, and small MTUs.
@@ -131,8 +136,11 @@ class Faults:
     device_drop_prob: float = 0.0     # device fails to queue a packet -> next one carries GAP
     device_burst_len: int = 1         # packets lost per device-side event (queue overflow is bursty)
     host_drop_prob: float = 0.0       # laptop stack drops a delivered notification (seq jump, no GAP)
-    fail_first_packet: bool = False   # first packet of a stream fails to send (review finding 1)
+    fail_first_packet: bool = False   # first packet of a stream fails to send
+    legacy_start_flag: bool = False   # old firmware: STREAM_START lost with that packet (PR 2 finding 1)
     disconnect_after_packets: int | None = None
+    connect_failures: int = 0         # next N connect() calls raise (BLE flakiness during reconnect)
+    connect_failure_exc: type = LinkError
     seed: int = 0
 
 
@@ -154,6 +162,8 @@ class SimulatedDevice:
     packets_failed: int = 0
     samples_missing: int = 0
     samples_clipped: int = 0
+    cursor: int = 0                            # 8 kHz samples of audio8k already streamed (before reconnects)
+    address: str = "SIM:00:00:00:00:01"
 
     def __post_init__(self):
         self._rng = np.random.default_rng(self.faults.seed)
@@ -170,12 +180,16 @@ class SimulatedDevice:
         self.serial_log.append(f"PAIRING PASSKEY: {self.serial_passkey}  <- type this on the laptop")
         return self.serial_passkey
 
+    def reset_counters(self) -> None:
+        """firmware streamer_start() clears its stats on every subscribe."""
+        self.packets_sent = self.packets_failed = self.samples_missing = self.samples_clipped = 0
+
     def stream_packets(self) -> list[bytes]:
         if self.packets is not None:
             return list(self.packets)
         if self.audio8k is None:
             raise ValueError("SimulatedDevice needs audio8k or packets")
-        return encode_stream(self.audio8k, self.att_mtu)
+        return encode_stream(self.audio8k[self.cursor:], self.att_mtu)
 
 
 class SimLink:
@@ -197,7 +211,15 @@ class SimLink:
     def is_connected(self) -> bool:
         return self._connected
 
+    @property
+    def device_address(self) -> str:
+        return self.device.address
+
     async def connect(self) -> None:
+        f = self.device.faults
+        if f.connect_failures > 0:
+            f.connect_failures -= 1
+            raise f.connect_failure_exc("simulated connect failure")
         self._connected = True
         # A bonded host re-encrypts automatically on reconnect; Just Works / open need nothing.
         self._encrypted = self.host_id in self.device.bonded or self.device.security_mode == 0
@@ -239,8 +261,10 @@ class SimLink:
 
     async def _stream(self, callback: Callable[[bytes], None]) -> None:
         dev, f = self.device, self.device.faults
+        dev.reset_counters()
         period = (payload_for_mtu(dev.att_mtu) * 2 / SAMPLE_RATE_HZ) / dev.speed
         pending_gap = False
+        pending_start = False
         sent_this_conn = 0
         loop = asyncio.get_running_loop()
         t_next = loop.time()
@@ -257,14 +281,21 @@ class SimLink:
                 dev.sent_log.append(bytes(p))
                 device_fail = (k == 0 and f.fail_first_packet) or burst_left > 0 or (
                     f.device_drop_prob and self._rng_random() < f.device_drop_prob)
+                if dev.audio8k is not None and dev.packets is None and n:
+                    dev.cursor += n  # this audio is gone whether or not the packet gets out
                 if device_fail:
                     burst_left = (burst_left - 1) if burst_left > 0 else f.device_burst_len - 1
                     dev.packets_failed += 1
                     pending_gap = True
+                    if p[1] & pv.FLAG_STREAM_START and not f.legacy_start_flag:
+                        pending_start = True  # firmware keeps STREAM_START for the next delivered packet
                     continue
                 if pending_gap:
                     p[1] |= pv.FLAG_GAP  # the firmware marks the next packet that does go out
                     pending_gap = False
+                if pending_start:
+                    p[1] |= pv.FLAG_STREAM_START
+                    pending_start = False
                 dev.packets_sent += 1
                 if p[1] & pv.FLAG_CLIPPED:
                     dev.samples_clipped += n
@@ -277,6 +308,7 @@ class SimLink:
                     return
             if not dev.loop:
                 return
+            dev.cursor = 0
 
     def _rng_random(self) -> float:
         return float(self.device._rng.random())

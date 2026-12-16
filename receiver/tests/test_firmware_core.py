@@ -55,14 +55,14 @@ def test_receiver_decodes_firmware_core_bit_exact(harness, tmp_path, host_loss):
     link = SimLink(dev)
     res = asyncio.run(record(link, RecordOptions(out_dir=tmp_path, stem="fw", status_interval_s=999),
                              until=_until(link), say=lambda m: None))
-    seg = res.recorder.segments[0]
-    y = seg.audio()
-    assert seg.reason == "stream_start"
+    seg = res.recorder.segments()[0]
+    y = seg.audio
+    assert seg.info.reason == "stream_start"
     lost = np.zeros(len(y), bool)
-    for s, n in seg.gaps():
+    for s, n in seg.gaps:
         lost[s:s + n] = True
     np.testing.assert_array_equal(y[~lost], c_decoded[:len(y)][~lost])
     if host_loss == 0:
         np.testing.assert_array_equal(y, c_decoded)
     else:
-        assert seg.stats.seq_gaps > 0 and seg.stats.lost_samples == lost.sum()
+        assert seg.stream.asm.stats.seq_gaps > 0 and seg.lost_samples == lost.sum()

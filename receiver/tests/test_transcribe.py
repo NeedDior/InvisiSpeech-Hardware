@@ -42,7 +42,7 @@ def test_speech_through_simulated_link_is_transcribed():
     res = asyncio.run(record(link, RecordOptions(keep_raw=False, out_dir=Path(os.environ.get("TMPDIR", "/tmp"))
                                                  / "invisirx_test", stem="speech", status_interval_s=999),
                              until=until(), say=lambda m: None))
-    text = WhisperTranscriber(MODEL).transcribe(res.recorder.segments[0].audio())
+    text = WhisperTranscriber(MODEL).transcribe(res.recorder.segments()[0].audio)
     want = os.environ.get("INVISIRX_TEST_TEXT", "").lower().split()
     got = "".join(c for c in text.lower() if c.isalnum() or c == " ").split()
     assert len(set(want) & set(got)) >= 0.7 * len(set(want)), text
