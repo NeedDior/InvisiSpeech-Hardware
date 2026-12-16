@@ -14,7 +14,7 @@ This is new code. The original sketch `firmware/xiaosense_streaming_ble_adpcm_im
 | The ADPCM predictor was an `int16_t` that wrapped before the clamp, so loud input flipped the output to the opposite rail. In simulation, accuracy fell to 9% at hot input (74% with a clamp). | Predictor computed in 32 bits, then clamped. The encoder and decoder share one state-update function. | `adpcm.cpp` |
 | The PDM interrupt copied into one shared buffer that `loop()` could still be reading, and `loop()` also did I2C IMU reads and serial prints every 20 ms. Blocks were torn or silently replaced. | The interrupt copies each 16 ms block into its own slot in a 16-slot queue (256 ms of slack). If the queue is full, the block is dropped but counted, and the next packet carries the `GAP` flag with the exact jump in `sample_index`. The IMU is no longer polled. | `block_queue.h` |
 | 16 to 8 kHz by averaging pairs, only 3 dB down at 4 kHz and 5 dB at 5 kHz, so 4 to 8 kHz content aliased into the speech band. | 63-tap equiripple low-pass FIR: 0.26 dB ripple to 3.4 kHz, at least 56 dB down from 4 kHz. Measured end to end, a 5 kHz tone comes out 60 dB down (v0.1: 5 dB). | `decimator.cpp`, `fir_coeffs.h` |
-| Open GATT permissions, so anyone nearby could subscribe and receive the speech stream in the clear. | LE Secure Connections pairing with passkey (MITM protection). The bond is stored in flash. Streaming is refused on an unencrypted link. Just Works and open modes exist as build options. | `config.h`, `.ino` |
+| Open GATT permissions, so anyone nearby could subscribe and receive the speech stream in the clear. | LE Secure Connections pairing with passkey (MITM protection), required at the GATT level (security mode 1 level 4), so a laptop that offers only legacy pairing, whose passkey can be cracked from a sniffed exchange, is refused. The bond is stored in flash. Streaming is refused below the required security level, and the level is printed on serial. Just Works and open modes exist as build options. | `config.h`, `.ino` |
 
 Also new:
 
@@ -26,6 +26,8 @@ Also new:
 - **DC tracker and FIR are seeded with the first sample**, so there is no start-up thump.
 - **PDM runs only while streaming.**
 - **Serial menu:** `s` prints stats, `c` clears bonds, `h` shows help.
+- **`STREAM_START` survives failed sends.** If a stream's first packets fail to send, the flag moves to the first packet that does go out (with `GAP`), so the laptop always sees where a new stream begins.
+- **Subscribe handling cannot lose a restart.** The laptop's subscription is tracked as a level plus a subscribe counter, so a quick unsubscribe and resubscribe between two `loop()` passes still restarts the stream.
 - **IMU shake gestures removed.** The device advertises from power-on, and streaming follows the laptop's subscription. The custom NINA-B306 PCB has no IMU, and the I2C reads were part of the timing problem.
 
 LEDs: blue blinks while advertising and is solid when connected. Green means streaming. Red means a pairing passkey is waiting to be typed.
@@ -53,8 +55,8 @@ cd firmware/invisispeech_v02_tests
 make test        # needs g++, python3, numpy, pytest
 ```
 
-- `test_core.cpp` (446 checks, built with AddressSanitizer and UBSan) covers the following. ADPCM round trip and clamping. The predictor-wrap regression; if the v0.1 wrap is put back, 4 checks fail. FIR passband and alias rejection, printed next to v0.1's pair-averaging. Block-queue overflow accounting. Header encoding. Continuity of `seq` and `sample_index`. Bit-exact independent decoding of every packet. `GAP` on PDM overrun and on failed notify. `CLIPPED` on hot input.
-- `test_end_to_end.py` (12 tests) runs the firmware's C++ core on test audio through `stream_harness` and decodes it with the Python reference decoder in `protocol/packet_v2.py`. It checks a bit-exact match with the C decoder and every packet against the spec. With 5% and 20% random packet loss, every received sample still matches the lossless decode and the losses are counted exactly. It also checks rejection of duplicates and reordering, anti-aliasing (a 5 kHz tone 60 dB down), clipping without wrap, MTU sizes from 23 to 247, and rejection of malformed packets.
+- `test_core.cpp` (466 checks, built with AddressSanitizer and UBSan) covers the following. ADPCM round trip and clamping. The predictor-wrap regression; if the v0.1 wrap is put back, 4 checks fail. FIR passband and alias rejection, printed next to v0.1's pair-averaging. Block-queue overflow accounting. Header encoding. Continuity of `seq` and `sample_index`. Bit-exact independent decoding of every packet. `GAP` on PDM overrun and on failed notify. `STREAM_START` kept after failed first sends. `CLIPPED` on hot input.
+- `test_end_to_end.py` (16 tests) runs the firmware's C++ core on test audio through `stream_harness` and decodes it with the Python reference decoder in `protocol/packet_v2.py`. It checks a bit-exact match with the C decoder and every packet against the spec. With 5% and 20% random packet loss, every received sample still matches the lossless decode and the losses are counted exactly. It also checks dropping of duplicates, a restarted stream whose first packet was lost (a new segment, with the loss counted), a lost first packet, a corrupt huge `sample_index` (not filled), info values with extra trailing bytes, anti-aliasing (a 5 kHz tone 60 dB down), clipping without wrap, MTU sizes from 23 to 247, and rejection of malformed packets.
 - `design_fir.py` regenerates `fir_coeffs.h` (needs scipy).
 
 ## Still to do
