@@ -2,7 +2,7 @@
 
 Receives the audio stream from firmware v0.2 over encrypted BLE, rebuilds it with the shared reference decoder [`protocol/packet_v2.py`](../protocol/packet_v2.py), accounts for every lost sample, saves WAV files with a JSON sidecar, and transcribes them offline with Whisper.
 
-This is new code. No file from the original repository is copied or modified (the repository licence is CC BY-NC-ND 4.0). Licence for this folder: still to be decided by the project director (`sim/` is MIT).
+This is new code. No file from the original repository is copied or modified (the repository licence is CC BY-NC-ND 4.0). Licence for this folder: MIT (see `receiver/LICENSE`); the original repository files keep CC BY-NC-ND 4.0.
 
 **Not yet tested on hardware.** Everything below the BLE calls is tested against a simulated device, including packets produced by the firmware's own C++ streaming core. Pairing and throughput on real laptops still need a bench run.
 
