@@ -4,6 +4,8 @@ Streams the PDM sensor to a laptop over encrypted BLE as framed 4-bit IMA ADPCM 
 
 This is new code. The original sketch `firmware/xiaosense_streaming_ble_adpcm_imu_detect.ino` is unchanged and nothing was copied from it, because the repository licence (CC BY-NC-ND 4.0) does not allow sharing modified copies of the original files. The IMA ADPCM tables are the public IMA standard.
 
+Licence: MIT (see `LICENSE` in this folder, in `firmware/invisispeech_v02_tests/` and in `protocol/`). It covers only these new folders; the original repository files keep CC BY-NC-ND 4.0.
+
 **Not yet tested on hardware.** It compiles without warnings for the XIAO nRF52840 Sense, and the signal and framing code passes host-side tests (below). BLE behaviour, pairing on each laptop OS and real throughput still need a bench run.
 
 ## What changed from v0.1
