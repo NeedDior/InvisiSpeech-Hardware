@@ -134,3 +134,85 @@ def test_claude_refusal_is_spoken_politely():
     client = _claude_client(_msg([], stop="refusal"), [])
     r = ClaudeBackend(allow_cloud=True, client=client).chat("SYS", MSGS)
     assert r.text == REFUSAL_REPLY and r.stop_reason == "refusal"
+
+
+# ---------------------------------------------------------------- GPT (OpenAI) and fallback
+
+def _gpt_client(response: dict, seen: list, status: int = 200):
+    import openai
+
+    def handler(req):
+        seen.append(req)
+        return httpx.Response(status, json=response)
+    return openai.OpenAI(api_key="test-key", base_url="http://gpt.test/v1", max_retries=0,
+                         http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+def _resp(content, status="completed"):
+    return {"id": "resp_1", "object": "response", "created_at": 1, "model": "gpt-6.2-sol", "status": status,
+            "output": [{"type": "reasoning", "id": "rs_1", "summary": []},
+                       {"type": "message", "id": "msg_1", "status": "completed", "role": "assistant",
+                        "content": content}],
+            "parallel_tool_calls": True, "tool_choice": "auto", "tools": [],
+            "usage": {"input_tokens": 300, "output_tokens": 12, "total_tokens": 312,
+                      "input_tokens_details": {"cached_tokens": 0},
+                      "output_tokens_details": {"reasoning_tokens": 4}}}
+
+
+def test_gpt_backend_request_shape():
+    from invisitalk.llm import GPTBackend
+    seen = []
+    client = _gpt_client(_resp([{"type": "output_text", "text": "391.", "annotations": []}]), seen)
+    r = GPTBackend(allow_cloud=True, client=client).chat("SYS", MSGS)
+    assert seen[0].url.path == "/v1/responses"
+    body = json.loads(seen[0].content)
+    assert body["model"] == "gpt-6.2-sol" and body["instructions"] == "SYS" and body["input"] == MSGS
+    assert body["reasoning"] == {"effort": "low"} and body["store"] is False and body["max_output_tokens"] == 2000
+    assert "temperature" not in body
+    assert r.text == "391." and r.backend == "gpt" and r.usage == {"input_tokens": 300, "output_tokens": 12}
+
+
+def test_gpt_refusal_and_errors():
+    from invisitalk.llm import GPTBackend
+    client = _gpt_client(_resp([{"type": "refusal", "refusal": "no"}]), [])
+    assert GPTBackend(allow_cloud=True, client=client).chat("S", MSGS).text == REFUSAL_REPLY
+    client = _gpt_client({"error": {"message": "bad key", "type": "invalid_request_error"}}, [], status=401)
+    with pytest.raises(LLMError, match="key was rejected"):
+        GPTBackend(allow_cloud=True, client=client).chat("S", MSGS)
+    with pytest.raises(CloudNotAllowed):
+        GPTBackend(client=client)
+
+
+def test_fallback_uses_local_when_cloud_fails():
+    from invisitalk.llm import Backend, FallbackBackend, LLMReply
+
+    class Down(Backend):
+        name, model, leaves_laptop = "gpt", "gpt-6.2-sol", True
+
+        def chat(self, s, m):
+            raise LLMError("network error")
+
+    s = FakeServer({"model": "qwen3.5:4b", "message": {"content": "It is noon."}, "done_reason": "stop"})
+    try:
+        fb = FallbackBackend([Down(), make_backend("ollama", url=s.url)])
+        r = fb.chat("SYS", MSGS)
+    finally:
+        s.close()
+    assert r.backend == "ollama" and r.text == "It is noon." and r.usage["fallback_after"] == ["gpt: network error"]
+    assert fb.leaves_laptop and fb.model == "gpt:gpt-6.2-sol > ollama:qwen3.5:4b"
+    with pytest.raises(LLMError, match="network error"):
+        FallbackBackend([Down()]).chat("SYS", MSGS)
+
+
+def test_auto_backend_respects_cloud_consent(monkeypatch):
+    from invisitalk.llm import FallbackBackend, cloud_allowed
+    monkeypatch.delenv("INVISITALK_ALLOW_CLOUD", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    assert make_backend("auto").name == "ollama"                       # no consent: local only
+    b = make_backend("auto", allow_cloud=True)
+    assert isinstance(b, FallbackBackend) and [x.name for x in b.backends] == ["gpt", "ollama"]
+    assert not cloud_allowed(False)
+    monkeypatch.setenv("INVISITALK_ALLOW_CLOUD", "1")
+    assert cloud_allowed(False)
+    monkeypatch.delenv("OPENAI_API_KEY")
+    assert make_backend("auto", allow_cloud=True).name == "ollama"     # no key: local only

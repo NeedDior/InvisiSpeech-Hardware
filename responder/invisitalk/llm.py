@@ -9,7 +9,9 @@ Every backend takes the same input, a system prompt plus a list of
 | ollama   | Ollama server, default http://127.0.0.1:11434   | No (local host)    |
 | openai   | Any local OpenAI-style server: llama.cpp         | No (local host)    |
 |          | ``llama-server``, LM Studio, vLLM                |                    |
+| gpt      | OpenAI API (GPT), Responses endpoint            | Yes: needs --allow-cloud |
 | claude   | Anthropic Claude API                            | Yes: needs --allow-cloud |
+| auto     | gpt first, local ollama when the cloud fails    | Only with --allow-cloud  |
 
 Privacy rule: a backend whose URL is not a loopback address, and the Claude backend,
 refuse to run unless the caller passes ``allow_cloud=True``. Transcripts of silent
@@ -266,19 +268,130 @@ class ClaudeBackend(Backend):
                                "output_tokens": getattr(u, "output_tokens", None)})
 
 
-BACKENDS = {"echo": EchoBackend, "ollama": OllamaBackend, "openai": OpenAICompatBackend,
-            "claude": ClaudeBackend}
+GPT_DEFAULT_MODEL = "gpt-6.2-sol"
+
+
+class GPTBackend(Backend):
+    """OpenAI GPT through the official SDK's Responses API. Sends the transcript to OpenAI.
+
+    Credentials: ``OPENAI_API_KEY``. Default model gpt-6.2-sol (OpenAI's everyday model,
+    $2 / $10 per million tokens, Dec 2026) at reasoning effort low: replies are one or two
+    spoken sentences and the calculator step does the arithmetic. ``store=False`` so
+    OpenAI does not keep the response for later retrieval.
+    """
+    name = "gpt"
+    leaves_laptop = True
+
+    def __init__(self, model: str = GPT_DEFAULT_MODEL, allow_cloud: bool = False, effort: str = "low",
+                 max_tokens: int = 2000, timeout: float = 15.0, client=None):
+        if not allow_cloud:
+            raise CloudNotAllowed("the gpt backend sends transcripts to OpenAI; pass --allow-cloud "
+                                  "(or set INVISITALK_ALLOW_CLOUD=1) to allow that")
+        if client is None:
+            try:
+                import openai
+            except ImportError as e:
+                raise LLMError("the gpt backend needs the SDK: pip install openai") from e
+            if not os.environ.get("OPENAI_API_KEY"):
+                raise LLMError("the gpt backend needs OPENAI_API_KEY")
+            client = openai.OpenAI(timeout=timeout, max_retries=1)
+        self.client, self.model, self.effort, self.max_tokens = client, model, effort, max_tokens
+
+    def chat(self, system, messages):
+        import openai
+
+        try:
+            r = self.client.responses.create(
+                model=self.model, instructions=system, input=messages, reasoning={"effort": self.effort},
+                max_output_tokens=self.max_tokens, store=False)
+        except openai.AuthenticationError as e:
+            raise LLMError("OpenAI: the API key was rejected; check OPENAI_API_KEY") from e
+        except openai.RateLimitError as e:
+            raise LLMError("OpenAI: rate limited or out of credit") from e
+        except openai.APIStatusError as e:
+            raise LLMError(f"OpenAI error {e.status_code}: {e.message}") from e
+        except (openai.APIConnectionError, openai.APITimeoutError) as e:
+            raise LLMError(f"OpenAI: network error or timeout: {e}") from e
+        text = (r.output_text or "").strip()
+        refused = any(getattr(c, "type", None) == "refusal"
+                      for item in (r.output or []) for c in (getattr(item, "content", None) or []))
+        if not text and refused:
+            text = REFUSAL_REPLY
+        if not text and r.status == "incomplete":
+            raise LLMError("OpenAI: reply cut off before any text (raise --max-tokens)")
+        u = r.usage
+        return LLMReply(text=text, model=r.model, backend=self.name, stop_reason=r.status,
+                        usage={"input_tokens": getattr(u, "input_tokens", None),
+                               "output_tokens": getattr(u, "output_tokens", None)})
+
+
+class FallbackBackend(Backend):
+    """Tries each backend in order; the next one answers when one raises LLMError.
+
+    The default chain is GPT, then the local Ollama model, so the assistant keeps
+    working offline. ``last_used`` and the reply's ``backend`` say which one answered.
+    """
+    name = "auto"
+
+    def __init__(self, backends: list[Backend]):
+        if not backends:
+            raise ValueError("no backends")
+        self.backends = backends
+        self.model = " > ".join(f"{b.name}:{b.model}" for b in backends)
+        self.leaves_laptop = any(b.leaves_laptop for b in backends)
+        self.last_errors: list[str] = []
+
+    def chat(self, system, messages):
+        self.last_errors = []
+        for b in self.backends:
+            try:
+                r = b.chat(system, messages)
+            except LLMError as e:
+                self.last_errors.append(f"{b.name}: {e}")
+                continue
+            if self.last_errors:
+                r.usage = {**r.usage, "fallback_after": list(self.last_errors)}
+            return r
+        raise LLMError("; ".join(self.last_errors))
+
+
+BACKENDS = {"auto": FallbackBackend, "gpt": GPTBackend, "ollama": OllamaBackend, "openai": OpenAICompatBackend,
+            "claude": ClaudeBackend, "echo": EchoBackend}
+
+
+def cloud_allowed(flag: bool) -> bool:
+    """--allow-cloud, or a standing choice in the environment: INVISITALK_ALLOW_CLOUD=1."""
+    return flag or os.environ.get("INVISITALK_ALLOW_CLOUD", "").strip().lower() in ("1", "yes", "true")
 
 
 def make_backend(name: str, model: str | None = None, url: str | None = None,
-                 allow_cloud: bool = False, **kw) -> Backend:
+                 allow_cloud: bool = False, local_model: str | None = None, **kw) -> Backend:
+    """auto: GPT then local Ollama when cloud is allowed, local Ollama alone when it is not."""
     if name == "echo":
         return EchoBackend()
+    if name == "auto":
+        local_kw = {k: v for k, v in kw.items() if k in ("temperature", "max_tokens", "think")}
+        local = OllamaBackend(model=local_model or "qwen3.5:4b", **({"url": url} if url else {}), **local_kw)
+        if not allow_cloud:
+            return local
+        cloud_kw = {k: v for k, v in kw.items() if k == "effort"}
+        try:
+            cloud = GPTBackend(model=model or GPT_DEFAULT_MODEL, allow_cloud=True, **cloud_kw)
+        except LLMError:
+            return local  # no key or no SDK: local only (the CLI says so)
+        return FallbackBackend([cloud, local])
+    if name == "gpt":
+        kw = {k: v for k, v in kw.items() if k in ("effort", "max_tokens", "timeout")}
+        return GPTBackend(model=model or GPT_DEFAULT_MODEL, allow_cloud=allow_cloud, **kw)
     if name == "claude":
+        kw = {k: v for k, v in kw.items() if k in ("effort",)}
         return ClaudeBackend(model=model or CLAUDE_DEFAULT_MODEL, allow_cloud=allow_cloud, **kw)
     cls = BACKENDS.get(name)
     if cls is None:
         raise ValueError(f"unknown backend {name!r}; choose from {', '.join(BACKENDS)}")
+    if name != "ollama":
+        kw.pop("think", None)
+    kw.pop("effort", None)
     args = {"allow_cloud": allow_cloud, **kw}
     if model:
         args["model"] = model

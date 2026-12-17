@@ -13,7 +13,8 @@ from pathlib import Path
 from . import __version__
 from .commands import CommandSet
 from .metrics import wer as _wer
-from .llm import CLAUDE_DEFAULT_MODEL, BACKENDS, CloudNotAllowed, LLMError, make_backend
+from .llm import (BACKENDS, CLAUDE_DEFAULT_MODEL, GPT_DEFAULT_MODEL, CloudNotAllowed, LLMError,
+                  cloud_allowed, make_backend)
 from .pipeline import Responder, Turn
 from .speech import (DEFAULT_SPEAKER, DEFAULT_VOICE, NullPlayer, SoundDevicePlayer, Tts, WavPlayer,
                      list_output_devices, looks_like_loudspeaker, output_device_name, speak)
@@ -49,17 +50,19 @@ def _tts(a) -> Tts | None:
 
 
 def _responder(a, player=None) -> Responder:
-    kw = {}
-    if a.backend in ("ollama", "openai"):
-        kw.update(temperature=a.temperature, max_tokens=a.max_tokens)
-    if a.backend == "ollama":
-        kw.update(think={"off": False, "on": True, "model": None}[a.think])
-    if a.backend == "claude":
-        kw.update(effort=a.effort)
-    backend = make_backend(a.backend, model=a.llm_model, url=a.llm_url, allow_cloud=a.allow_cloud, **kw)
-    if backend.leaves_laptop:
-        print(f"NOTE: transcripts will be sent to {backend.name} ({backend.model}) off this laptop.",
+    kw = {"temperature": a.temperature, "max_tokens": a.max_tokens,
+          "think": {"off": False, "on": True, "model": None}[a.think], "effort": a.effort}
+    allow = cloud_allowed(a.allow_cloud)
+    backend = make_backend(a.backend, model=a.llm_model, url=a.llm_url, allow_cloud=allow,
+                           local_model=a.local_model, **kw)
+    if a.backend == "auto" and not allow:
+        print("NOTE: cloud not allowed, answering with the local model only "
+              "(--allow-cloud or INVISITALK_ALLOW_CLOUD=1 to use GPT first).", file=sys.stderr)
+    elif a.backend == "auto" and backend.name != "auto":
+        print("NOTE: GPT unavailable (OPENAI_API_KEY or the openai package missing); local model only.",
               file=sys.stderr)
+    if backend.leaves_laptop:
+        print(f"NOTE: transcripts will be sent off this laptop ({backend.model}).", file=sys.stderr)
     cmds = CommandSet.from_file(Path(a.commands), a.command_threshold) if a.commands else None
     return Responder(backend, _tts(a), player or _player(a), commands=cmds, commands_only=a.commands_only,
                      max_history_turns=a.history, on_drop=a.on_drop,
@@ -73,8 +76,8 @@ def _print_turn(t: Turn, verbose: bool = False) -> None:
     print(f"heard: {heard}" + (f"  [{', '.join(c['flags'])}]" if c["flags"] else ""))
     if t.error:
         print(f"error: {t.error}", file=sys.stderr)
-    if t.reply_spoken:
-        print(f"reply: {t.reply_spoken}")
+    if t.reply_spoken or t.reply_raw:
+        print(f"reply: {t.reply_spoken or t.reply_raw}")
     elif t.outcome == "dropped":
         print("reply: (none, nothing to answer)")
     tm = t.timing_s
@@ -314,15 +317,19 @@ def main(argv=None) -> int:
 
     def llm_args(s):
         g = s.add_argument_group("LLM")
-        g.add_argument("--backend", choices=list(BACKENDS), default="ollama")
-        g.add_argument("--llm-model", help=f"model name (ollama default qwen3.5:4b, claude default "
-                                            f"{CLAUDE_DEFAULT_MODEL})")
+        g.add_argument("--backend", choices=list(BACKENDS), default="auto",
+                       help="auto (default): GPT, then the local model when offline; local only without --allow-cloud")
+        g.add_argument("--llm-model", help=f"model name (gpt and auto default {GPT_DEFAULT_MODEL}, ollama default "
+                                            f"qwen3.5:4b, claude default {CLAUDE_DEFAULT_MODEL})")
+        g.add_argument("--local-model", help="local fallback model for --backend auto (default qwen3.5:4b)")
         g.add_argument("--llm-url", help="server URL (ollama http://127.0.0.1:11434, openai http://127.0.0.1:8080/v1)")
         g.add_argument("--allow-cloud", action="store_true",
-                       help="allow sending transcripts off this laptop (claude backend, non-local URLs)")
+                       help="allow sending transcripts off this laptop (gpt, claude, non-local URLs); "
+                            "or set INVISITALK_ALLOW_CLOUD=1")
         g.add_argument("--temperature", type=float, default=0.0)
         g.add_argument("--max-tokens", type=int, default=200, help="reply length cap for local backends")
-        g.add_argument("--effort", default="low", choices=["low", "medium", "high"], help="claude backend effort")
+        g.add_argument("--effort", default="low", choices=["low", "medium", "high"],
+                       help="gpt reasoning effort / claude effort (default low: fast, the calculator does arithmetic)")
         g.add_argument("--think", choices=["off", "on", "model"], default="off",
                        help="ollama thinking switch (off: fast; on: slower, can help hard word problems)")
         g.add_argument("--no-direct-math", action="store_true", help="send plain arithmetic to the LLM too")

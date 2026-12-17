@@ -23,11 +23,15 @@ pip install -r requirements.txt -c requirements-lock.txt
 
 On Linux, playback also needs PortAudio: `sudo apt install libportaudio2`. macOS and Windows wheels of `sounddevice` include it.
 
-Then pick an LLM. The default backend is a local [Ollama](https://ollama.com) server, so nothing leaves the laptop:
+Then set up the two LLMs. GPT answers first; the local model answers when the laptop is offline or the cloud call fails:
 
 ```bash
-ollama pull qwen3.5:4b           # default; about 3 GB. Any chat model works with --llm-model
+export OPENAI_API_KEY=...         # from platform.openai.com (Windows: setx OPENAI_API_KEY ...)
+export INVISITALK_ALLOW_CLOUD=1   # your standing choice to send transcripts to OpenAI; or pass --allow-cloud
+ollama pull qwen3.5:4b            # local backup, about 3 GB (https://ollama.com)
 ```
+
+Without `INVISITALK_ALLOW_CLOUD=1` or `--allow-cloud`, nothing leaves the laptop and the local model answers everything.
 
 ## Use
 
@@ -48,19 +52,27 @@ With the receiver, the live loop today is two terminals: `python -m invisirx rec
 
 | `--backend` | Runs | Leaves the laptop | Notes |
 | --- | --- | --- | --- |
-| `ollama` (default) | Ollama at `http://127.0.0.1:11434` | No | `--llm-model`, default `qwen3.5:4b`. Thinking off (`--think on` for hard word problems, slower). Temperature 0, seed 0 for repeatable replies. |
+| `auto` (default) | GPT first, then the local Ollama model if GPT fails (offline, timeout, no credit) | Only with cloud allowed | Without cloud consent or without `OPENAI_API_KEY`, local only. Each turn records which model answered (`answered_by`). `--local-model` picks the backup. |
+| `gpt` | OpenAI API, Responses endpoint, official `openai` SDK | **Yes** | Default `gpt-6.2-sol` at reasoning effort `low`, 15 s timeout, `store=False` so OpenAI does not keep the response for later retrieval. |
+| `ollama` | Ollama at `http://127.0.0.1:11434` | No | Default `qwen3.5:4b`, thinking off (`--think on` for hard word problems, slower). Temperature 0, seed 0. |
 | `openai` | Any local OpenAI-style server: llama.cpp `llama-server`, LM Studio, vLLM | No | `--llm-url http://127.0.0.1:8080/v1`. Key, if needed, from `$INVISITALK_LLM_API_KEY`. |
-| `claude` | Anthropic Claude API | **Yes** | Needs `--allow-cloud`. Sign in with `ant auth login` or set `ANTHROPIC_API_KEY`. Default model `claude-opus-5-5` at effort `low`; `--llm-model claude-haiku-5-5` is faster and cheaper. Refusal fallbacks are on. |
+| `claude` | Anthropic Claude API | **Yes** | Optional, not used unless chosen. Needs `--allow-cloud`. |
 | `echo` | Here | No | Repeats the request. For tests and voice checks. |
 
-A server URL that is not a loopback address is refused unless you pass `--allow-cloud`, the same as the `claude` backend. Transcripts of what someone mouthed are personal data, so sending them anywhere must be a deliberate choice.
+A cloud backend, or a server URL that is not a loopback address, is refused unless cloud use is allowed (`--allow-cloud` or `INVISITALK_ALLOW_CLOUD=1`). Transcripts of what someone mouthed are personal data, so sending them anywhere must be a deliberate choice.
 
 The system prompt (`invisitalk/llm.py`) tells the model that its input is error-prone recognition of silent speech, to answer the most likely meaning, to ask one short confirming question instead of guessing when the text is marked low confidence or ambiguous, to use the calculator for any arithmetic, to be precise on English (spell letter by letter, give the corrected sentence), and to answer first in at most two short sentences. The last 6 turns are kept as context (`--history`), which helps resolve misheard words from the conversation.
 
-### Why these default models
+### Why these default models (checked 2026-12-17)
 
-- **Local: `qwen3.5:4b`.** Of the current 4B-class open models (Qwen3.5-4B, Gemma 4 E4B, Phi-4 Mini), it is Apache 2.0, runs on a laptop CPU in about 3 GB, and its 2B sibling already outscores Gemma 4 E2B on the one benchmark both publish (GPQA 51.6 against 43.4). No vendor publishes math or English scores that compare all three, so measure them with `evalqa` before trusting this pick ([Tech Insider comparison](https://tech-insider.org/gemma-4-vs-phi-4-mini-vs-qwen3-5-2026/)). `qwen3.5:2b` is the fallback for laptops with less memory. To compare: `--llm-model gemma4:e4b` or `phi4-mini`.
-- **Cloud: `claude-opus-5-5` at effort `low`.** Strongest English of the options; low effort keeps latency down because the calculator does the arithmetic. `--llm-model claude-haiku-5-5` is much cheaper and faster.
+| Model | Role | Price per million tokens (input / output) | Why |
+| --- | --- | --- | --- |
+| `gpt-6.2-sol` | Cloud, default | $2 / $10 | OpenAI's "go-to model for everyday work" ([model page](https://developers.openai.com/api/docs/models/gpt-6.2-sol)); reasoning cannot be turned off, so effort `low` keeps it quick. A typical turn is about 400 input and 50 output tokens, so roughly $0.001 per question. |
+| `gpt-6.3-astra` | Cloud, strongest | $8 / $40 | `--llm-model gpt-6.3-astra` for harder questions, about 4 times the cost and slower. |
+| `gpt-6-luna` | Cloud, cheapest | $0.10 / $0.50 | `--llm-model gpt-6-luna` if cost matters more than quality. |
+| `qwen3.5:4b` | Local backup | free | Apache 2.0, runs on a laptop CPU in about 3 GB; its 2B sibling outscores Gemma 4 E2B on the one benchmark both publish ([comparison](https://tech-insider.org/gemma-4-vs-phi-4-mini-vs-qwen3-5-2026/)). |
+
+Prices are from [BenchLM's OpenAI table](https://benchlm.ai/openai/api-pricing) and OpenAI's model page. Which model is best at *your* math and English questions is what `evalqa` measures.
 
 ## Math: exact, not guessed
 
@@ -88,15 +100,18 @@ The other half of being unnoticeable, a sensor and housing nobody can see, is th
 `eval/math_english_v1.jsonl` has 58 requests written the way the recognizer delivers them: 14 plain arithmetic, 18 word problems, 8 spelling, 6 definitions, 8 grammar and 4 vocabulary, 8 of them with typical recognition errors ("seventeen time twenty three", "you biquitous"). Each is graded automatically from the spoken reply.
 
 ```bash
-python -m invisitalk evalqa --backend ollama                          # default local model
-python -m invisitalk evalqa --backend ollama --llm-model gemma4:e4b   # compare
-python -m invisitalk evalqa --backend claude --allow-cloud            # cloud
-python -m invisitalk evalqa --backend ollama --no-calculator --no-direct-math   # what the math help adds
+python -m invisitalk evalqa --backend gpt --allow-cloud                              # gpt-6.2-sol (default cloud)
+python -m invisitalk evalqa --backend gpt --allow-cloud --llm-model gpt-6.3-astra    # strongest GPT
+python -m invisitalk evalqa --backend gpt --allow-cloud --llm-model gpt-6-luna       # cheapest GPT
+python -m invisitalk evalqa --backend ollama                                         # local backup
+python -m invisitalk evalqa --backend gpt --allow-cloud --no-calculator --no-direct-math   # what the math help adds
 ```
+
+A full GPT run is 58 questions, under 10 cents with `gpt-6.2-sol`.
 
 It writes `eval_out/qa_<backend>_<model>.md` and `.json`: accuracy per category, median words per reply (shorter is more discreet) and LLM latency.
 
-Measured here (2026-12-17): the direct path answers **14 of 14** plain arithmetic items exactly with no LLM, in under 1 ms. It hands all 18 word problems and all English items to the LLM. Caveat: the arithmetic phrasing rules were written alongside this set, so 14/14 is not a held-out score; the word problems and English items are a fair test for any model. Model scores still need a run on the laptop, because model downloads are blocked here.
+Measured here (2026-12-17): the direct path answers **14 of 14** plain arithmetic items exactly with no LLM, in under 1 ms. It hands all 18 word problems and all English items to the LLM. Caveat: the arithmetic phrasing rules were written alongside this set, so 14/14 is not a held-out score; the word problems and English items are a fair test for any model. Model scores still need a run on the laptop: there is no OpenAI key in this environment, and local model downloads are blocked here.
 
 ## How noisy ASR text is handled
 
@@ -131,7 +146,7 @@ On Bluetooth: this stage only plays audio and never opens the laptop's microphon
 | Spoken question (another TTS voice) through the simulated device and BLE link with 2% device-side loss, Whisper base.en, `respond`, spoken reply, Whisper again | Passes (`tests/test_e2e.py`) |
 | `bench` with the echo backend: 12 scripted noisy transcripts | 10 answered, 2 dropped as noise (both correctly) |
 
-Not measured yet: a real local LLM's accuracy and latency (Ollama model downloads are blocked in the cloud sessions, so the `ollama` and `openai` backends are tested against a local fake server that speaks their protocol), a live Claude call (tested through the real SDK with a mocked HTTP transport), and playback on real headphones.
+Not measured yet: GPT's and the local model's accuracy and latency (Ollama model downloads are blocked in the cloud sessions, so the `ollama` and `openai` backends are tested against a local fake server that speaks their protocol), a live GPT call (tested through the real `openai` SDK with a mocked HTTP transport), and playback on real headphones.
 
 To measure on your laptop:
 
@@ -143,8 +158,8 @@ It writes `bench_out/bench.json` and `bench_out/bench.md`: LLM latency, time to 
 
 ## Privacy
 
-- Default path is fully local: Whisper, the LLM (Ollama) and TTS all run on the laptop.
-- The `claude` backend and non-local servers need `--allow-cloud`, and a note is printed on every run that uses them.
+- Whisper and TTS always run on the laptop. Only the recognized text of each question (and the last few turns of the conversation) goes to OpenAI, and only once you allow cloud use. Requests are sent with `store=False`. OpenAI's API data policy still applies to what it receives.
+- Without cloud consent, everything including the LLM stays local. A note is printed on every run that sends text off the laptop.
 - Nothing is logged unless you pass `--log turns.jsonl`. The log and the sidecar `response` blocks contain transcripts: keep them out of git and synced folders, as with the recordings.
 
 ## Tests
@@ -157,7 +172,7 @@ python -m pytest -q tests
 | --- | --- |
 | `test_math.py` | Spoken arithmetic, safe and exact calculator (injection attempts refused), number formatting, the `CALC` round trip, `CALC` never spoken, direct math skipping the LLM, the eval grader and an `evalqa` run |
 | `test_textclean.py` | Tag removal, hallucination drops, loop collapse, low-confidence rules, command snapping, number-aware WER |
-| `test_llm.py` | Loopback check, `--allow-cloud` refusals, Ollama and OpenAI-style request and reply against a local HTTP server, HTTP and connection errors, Claude request shape (effort, fallbacks, beta header) and refusal through the real SDK with a mocked transport |
+| `test_llm.py` | Loopback check, `--allow-cloud` refusals, GPT request shape (Responses API, effort, `store=False`), refusal and key errors through the real `openai` SDK with a mocked transport, fallback to the local model when GPT fails, `auto` respecting cloud consent and a missing key, Ollama and OpenAI-style request and reply against a local HTTP server, HTTP and connection errors, Claude request shape (effort, fallbacks, beta header) and refusal through the real SDK with a mocked transport |
 | `test_pipeline.py` | Cleanup before the LLM, low-confidence marking, history trimming, noise not sent to the LLM, command modes, LLM outage spoken and logged, a full turn with speech and timings |
 | `test_speech.py` | Markdown and emoji stripping, sentence splitting, deterministic TTS, WAV output, real-time player order and wake-up silence (with a stand-in audio device), the loudspeaker check, volume and tones |
 | `test_cli.py` | `respond` writing sidecars, missing transcripts, `follow` answering only new and complete transcripts, refusal without `--allow-cloud`, unreachable server |
@@ -165,6 +180,6 @@ python -m pytest -q tests
 
 ## Next steps
 
-- Run `evalqa` and `bench` on the laptop with qwen3.5:4b, gemma4:e4b and Claude, and confirm the default from accuracy, reply length and latency.
+- Run `evalqa` on the laptop with gpt-6.2-sol, gpt-6.3-astra and qwen3.5:4b, and confirm the default from accuracy, reply length and latency.
 - Live mode in the receiver: voice-activity segmentation while streaming, calling `Responder.handle` directly.
 - An evaluation set of real silent-speech transcripts with what was meant, once recordings exist, to measure how often the LLM gets the intent right or asks to confirm.

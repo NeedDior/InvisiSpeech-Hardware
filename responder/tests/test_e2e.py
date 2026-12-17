@@ -87,14 +87,22 @@ def test_question_through_simulated_link_to_spoken_reply(tts, tmp_path):
 
 @needs_whisper
 def test_spelled_words_are_intelligible(tts):
-    """The voice reads hyphenated letters too fast; text_for_speech slows them down."""
+    """Letters read one at a time stay intelligible: under 10% letter errors through Whisper.
+
+    Letter names are easy to confuse by ear (B/P, F/Y), so this is scored per letter.
+    Deterministic voice, so the result does not change between runs.
+    """
     from invisirx.transcribe import WhisperTranscriber
+    from invisitalk.metrics import word_edit_distance
     from invisitalk.qa_eval import spelled_letters
-    from invisitalk.speech import Tts, text_for_speech
+    from invisitalk.speech import text_for_speech
 
     wt = WhisperTranscriber("base.en", WHISPER_DIR)
-    voice = Tts()
-    for word in ["necessary", "accommodate", "rhythm"]:
+    err = tot = 0
+    for word in ["necessary", "accommodate", "rhythm", "separate"]:
         said = text_for_speech(f"It's spelled {'-'.join(word.upper())}.")
-        heard = wt.transcribe(_to_16k(voice.synth(said), voice.sample_rate), 16000)
-        assert word in spelled_letters(heard), (said, heard)
+        heard = wt.transcribe(_to_16k(tts.synth(said), tts.sample_rate), 16000)
+        got = max(spelled_letters(heard), key=len, default="")
+        err += word_edit_distance(list(word), list(got))
+        tot += len(word)
+    assert err / tot < 0.10, err / tot

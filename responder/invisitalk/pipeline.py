@@ -175,7 +175,7 @@ class Responder:
             else:
                 timing["llm"] = time.perf_counter() - t1
                 turn.reply_raw = r.text
-                turn.llm.update(model=r.model, stop_reason=r.stop_reason, usage=r.usage)
+                turn.llm.update(model=r.model, answered_by=r.backend, stop_reason=r.stop_reason, usage=r.usage)
                 spoken = text_for_speech(r.text) or MISSED_REPLY
                 self.history += [{"role": "user", "content": msg}, {"role": "assistant", "content": spoken}]
                 self.history = self.history[-2 * self.max_history_turns:]
