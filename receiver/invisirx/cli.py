@@ -220,6 +220,117 @@ def cmd_replay(a) -> int:
     return 0
 
 
+def _collect_link(a):
+    """The real paired device, or a simulated one with matching speech per prompt."""
+    if not a.simulate:
+        address = _record_address(a)
+        if address is None:
+            return None, None
+        return BleakLink(address), None
+    import numpy as np
+
+    from .simdevice import SimLink, SimulatedDevice
+
+    dev = SimulatedDevice(audio8k=np.zeros(8000, np.int16), speed=a.sim_speed)
+    if a.simulate == "tts":
+        from .simspeech import tts_source
+        from .transcribe import DEFAULT_MODELS
+
+        speak = tts_source(Path(a.models) if a.models else DEFAULT_MODELS)
+
+        def before(p):
+            dev.audio8k, dev.cursor = speak(p.text), 0
+    else:
+        pcm, _ = read_wav(Path(a.simulate))
+        dev.audio8k, dev.loop = pcm, True
+        before = None
+    return SimLink(dev), before
+
+
+def cmd_collect(a) -> int:
+    from .collect import CollectOptions, CollectSession
+    from .prompts import builtin_sets, load_sets
+
+    names = a.sets or ([] if a.passage else ["commands", "math", "english", "sentences", "passages"])
+    prompts = load_sets(names, a.passage, a.chunk_words)
+    if not prompts:
+        print("No prompts.", file=sys.stderr)
+        return 1
+    files = [builtin_sets().get(n, Path(n)) for n in names] + [Path(p) for p in a.passage or []]
+    opts = CollectOptions(root=Path(a.data), mode=a.mode, speaker=a.speaker, placement=a.placement, notes=a.notes,
+                          repeats=a.repeats, order=a.order, seed=a.seed, limit=a.limit,
+                          auto_s_per_word=a.auto, rest_s=0 if a.no_rest else a.rest,
+                          min_security=SEC_BY_NAME[a.allow_security], keep_raw=not a.no_raw,
+                          simulated=bool(a.simulate))
+    link, before = _collect_link(a)
+    if link is None:
+        print("No paired device saved. Run `python -m invisirx pair` first, or pass --address "
+              "(or try it with --simulate tts).", file=sys.stderr)
+        return 4
+
+    async def run():
+        try:
+            await CollectSession(link, prompts, opts, before_take=before, prompt_files=files).run()
+            return 0
+        except SecurityPolicyError as e:
+            print(f"Refusing to record: {e}", file=sys.stderr)
+            return 3
+        except AuthenticationRequired as e:
+            print(f"Not paired: {e}\n{pairing_help()}", file=sys.stderr)
+            return 4
+        except LinkError as e:
+            print(f"BLE error: {e}", file=sys.stderr)
+            return 2
+        finally:
+            try:
+                await asyncio.wait_for(link.disconnect(), 5)
+            except BaseException:  # noqa: BLE001
+                pass
+    try:
+        return asyncio.run(run())
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        print("\nInterrupted. Every finished take is already saved in the manifest.", file=sys.stderr)
+        return 130
+
+
+def cmd_dataset(a) -> int:
+    from . import dataset as dsm
+
+    ds = dsm.load(Path(a.data))
+    if a.action == "stats":
+        print(dsm.format_stats(dsm.stats(ds)))
+        return 0
+    if a.action == "reject":
+        for tid in a.take_ids:
+            if tid not in ds.takes:
+                print(f"unknown take {tid}", file=sys.stderr)
+                return 1
+            dsm.set_status(ds.root, tid, "rejected", [f"rejected_later: {a.reason}"])
+            print(f"Rejected {tid}")
+        return 0
+    modes = tuple(a.modes.split(",")) if a.modes else None
+    if a.action == "export":
+        info = dsm.export(ds, Path(a.out), rate=a.rate, modes=modes, include_simulated=a.include_simulated)
+        print(json.dumps(info, indent=2))
+        return 0
+    if a.action == "eval":
+        from .transcribe import WhisperTranscriber
+
+        tr = WhisperTranscriber(a.model, Path(a.models) if a.models else None)
+        res = dsm.evaluate(ds, tr.transcribe, split=None if a.split == "all" else a.split, modes=modes,
+                           include_simulated=a.include_simulated, limit=a.limit)
+        res["model"], res["model_sha256"] = a.model, tr.model_sha256
+        print(f"Whisper {a.model} on {res['takes']} accepted takes, split {res['split']}:")
+        print(f"{'mode':8} {'set':14} {'takes':>6} {'WER':>7} {'exact':>7}")
+        for r in res["summary"]:
+            print(f"{r['mode']:8} {r['set']:14} {r['takes']:6d} {100 * r['wer']:6.1f}% {100 * r['exact']:6.1f}%")
+        if a.report:
+            Path(a.report).write_text(json.dumps(res, indent=2))
+            print(f"Per-take results: {a.report}")
+        return 0
+    return 1
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="invisirx", description=f"InvisiSpeech laptop receiver v{__version__}")
     p.add_argument("-v", "--verbose", action="store_true")
@@ -267,6 +378,59 @@ def main(argv=None) -> int:
     s.add_argument("--disconnect-after", type=int, help="drop the link once after this many packets")
     s.add_argument("--seed", type=int, default=0)
     s.set_defaults(fn=cmd_simulate)
+
+    s = sub.add_parser("collect", help="prompted, labelled recording sessions for training data")
+    s.add_argument("--data", default="recordings/dataset", help="dataset folder (default: recordings/dataset)")
+    s.add_argument("--sets", nargs="+", help="built-in set names (commands, math, english, sentences, passages) "
+                   "or prompt files; default: all built-in sets")
+    s.add_argument("--passage", nargs="+", help="your own text files, split into short chunks in reading order")
+    s.add_argument("--chunk-words", type=int, help="target words per passage chunk (default 10)")
+    s.add_argument("--mode", choices=["silent", "whisper", "voiced"], default="silent",
+                   help="how you speak in this session (default: silent mouthing)")
+    s.add_argument("--speaker", default="me", help="speaker label stored with each take")
+    s.add_argument("--placement", help="where the sensor sits this session, e.g. 'chin left, medical tape'")
+    s.add_argument("--notes", help="free-text session notes")
+    s.add_argument("--repeats", type=int, default=1, help="accepted takes wanted per prompt and mode (default 1)")
+    s.add_argument("--order", choices=["mixed", "file"], default="mixed")
+    s.add_argument("--seed", type=int, help="shuffle seed (default: different each session)")
+    s.add_argument("--limit", type=int, help="record at most this many prompts now (e.g. 50 for a short session)")
+    s.add_argument("--auto", type=float, metavar="S_PER_WORD",
+                   help="stop each take automatically after 1 s + S_PER_WORD per word (Enter still stops sooner)")
+    s.add_argument("--rest", type=float, default=3.0, help="seconds of rest recorded at the start (default 3)")
+    s.add_argument("--no-rest", action="store_true", help="skip the rest recording (disables the signal check)")
+    s.add_argument("--address")
+    s.add_argument("--allow-security", choices=list(SEC_BY_NAME), default="lesc-passkey")
+    s.add_argument("--no-raw", action="store_true", help="do not keep raw packet logs")
+    s.add_argument("--simulate", metavar="tts|WAV",
+                   help="no hardware: 'tts' speaks each prompt with the offline voice, or a WAV is looped")
+    s.add_argument("--sim-speed", type=float, default=1.0, help=argparse.SUPPRESS)
+    s.add_argument("--models", help="models folder (default: $INVISIRX_MODELS or receiver/models)")
+    s.set_defaults(fn=cmd_collect)
+
+    s = sub.add_parser("dataset", help="progress, export for Whisper fine-tuning, baseline WER")
+    dsub = s.add_subparsers(dest="action", required=True)
+    for name, hlp in (("stats", "takes, minutes and prompts per mode and set"),
+                      ("export", "write a Hugging Face audiofolder dataset (train/dev/test)"),
+                      ("eval", "Whisper WER on accepted takes (default: test split)"),
+                      ("reject", "mark takes as bad after the fact")):
+        d = dsub.add_parser(name, help=hlp)
+        d.add_argument("--data", default="recordings/dataset")
+        if name in ("export", "eval"):
+            d.add_argument("--modes", help="comma list, e.g. silent,whisper (default: all)")
+            d.add_argument("--include-simulated", action="store_true")
+        if name == "export":
+            d.add_argument("--out", required=True, help="new, empty folder")
+            d.add_argument("--rate", type=int, default=16000, help="sample rate of exported WAVs (default 16000)")
+        if name == "eval":
+            d.add_argument("--split", choices=["train", "dev", "test", "all"], default="test")
+            d.add_argument("--model", default="base.en")
+            d.add_argument("--models")
+            d.add_argument("--limit", type=int)
+            d.add_argument("--report", help="write per-take results as JSON here")
+        if name == "reject":
+            d.add_argument("take_ids", nargs="+")
+            d.add_argument("--reason", default="marked bad by speaker")
+    s.set_defaults(fn=cmd_dataset)
 
     s = sub.add_parser("transcribe", help="run Whisper on saved WAV files")
     s.add_argument("wavs", nargs="+")
