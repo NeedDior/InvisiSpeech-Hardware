@@ -40,15 +40,29 @@ _MD_RE = [
     (re.compile(r"(\*\*|__|\*|_|~~)(?=\S)(.+?)(?<=\S)\1"), r"\2"),
 ]
 _EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿️‍]+")
-_SENT_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'A-Z0-9])")
+# A new sentence starts with a word (capital + lower case) or a digit, so spelled
+# letters ("N. E. C.") stay in one piece.
+_SENT_RE = re.compile(r"(?<=[.!?])\s+(?=[\"']?(?:[A-Z][a-z']|[0-9]))")
+# Letters spelled out with hyphens or commas: "N-E-C-E-S-S-A-R-Y" or "N, E, C".
+_SPELLED_RE = re.compile(r"(?<![A-Za-z])[A-Za-z](?:(?:-|, ?|\. ?| )[A-Za-z](?![A-Za-z])){2,}")
 
 
-def text_for_speech(text: str, max_chars: int = 600) -> str:
+def _spell_slowly(m: re.Match) -> str:
+    # One letter per short "sentence": the voice reads hyphenated letters too fast to follow
+    # (Whisper recovered 5 of 9 letters), and with full stops it reads all of them clearly.
+    letters = re.findall(r"[A-Za-z]", m.group())
+    return ". ".join(c.upper() for c in letters) + "."
+
+
+def text_for_speech(text: str, max_chars: int = 300) -> str:
     """Strip markdown, URLs and emoji, join lines, and cut overly long replies at a sentence."""
     t = text or ""
     for rx, rep in _MD_RE:
         t = rx.sub(rep, t)
     t = _EMOJI_RE.sub(" ", t)
+    t = _SPELLED_RE.sub(_spell_slowly, t)
+    t = re.sub(r"(?<=[a-z]) (?=(?:[A-Z]\. ){2,})", ": ", t)  # pause before the first letter
+    t = re.sub(r"\.\.+", ".", t)
     lines = [ln.strip() for ln in t.splitlines() if ln.strip()]
     t = " ".join(ln if ln[-1] in ".!?,;:" else ln + "." for ln in lines) if len(lines) > 1 else " ".join(lines)
     t = re.sub(r"\s+", " ", t).strip()
@@ -219,6 +233,47 @@ def write_wav(path: Path, x: np.ndarray, rate: int) -> None:
         w.writeframes(pcm.tobytes())
 
 
+def tone(kind: str, sample_rate: int, level: float = 0.15) -> np.ndarray:
+    """Short, soft cues used instead of words in discreet mode.
+
+    missed: one low 0.12 s tone ("didn't catch that"); error: two falling tones.
+    """
+    def beep(f, d):
+        t = np.arange(int(d * sample_rate)) / sample_rate
+        env = np.sin(np.pi * t / d) ** 2          # no clicks
+        return (level * env * np.sin(2 * np.pi * f * t)).astype(np.float32)
+    gap = np.zeros(int(0.06 * sample_rate), np.float32)
+    if kind == "missed":
+        return beep(440, 0.12)
+    if kind == "error":
+        return np.concatenate([beep(523, 0.1), gap, beep(392, 0.14)])
+    raise ValueError(kind)
+
+
+_HEADPHONE_WORDS = ("headphone", "headset", "airpods", "buds", "earphone", "earbud", "hands-free",
+                    "handsfree", "a2dp", "bluetooth", "bose", "sony wh", "sony wf", "jabra", "beats")
+_SPEAKER_WORDS = ("speaker", "built-in output", "built-in audio", "internal", "hdmi", "displayport",
+                  "monitor", "tv")
+
+
+def looks_like_loudspeaker(name: str) -> bool:
+    """Heuristic on the device name: True for laptop speakers, HDMI, TVs; False for headphones.
+
+    Used to refuse playing replies out loud in discreet mode. Names vary by OS and
+    vendor, so unknown names count as not loudspeakers.
+    """
+    n = (name or "").lower()
+    if any(w in n for w in _HEADPHONE_WORDS):
+        return False
+    return any(w in n for w in _SPEAKER_WORDS)
+
+
+def output_device_name(device=None) -> str:
+    import sounddevice as sd
+    info = sd.query_devices(device, "output")
+    return info["name"]
+
+
 @dataclass
 class SpeakTiming:
     first_chunk_ready_s: float   # synthesis of the first sentence done (playback can start)
@@ -227,15 +282,25 @@ class SpeakTiming:
     sentences: int
 
 
-def speak(tts: Tts, text: str, player: Player) -> SpeakTiming:
-    """Synthesize sentence by sentence, handing each to the player as soon as it is ready."""
+def play_tone(kind: str, player: Player, sample_rate: int = 22050, volume: float = 1.0) -> None:
+    player.start(sample_rate)
+    player.play(tone(kind, sample_rate) * volume)
+    player.wait()
+
+
+def speak(tts: Tts, text: str, player: Player, volume: float = 1.0) -> SpeakTiming:
+    """Synthesize sentence by sentence, handing each to the player as soon as it is ready.
+
+    volume scales the samples (0..1). Discreet use wants it low: the system volume still
+    applies on top, and in-ear headphones leak less at lower levels.
+    """
     t0 = time.perf_counter()
     sents = split_sentences(text) or ([text] if text.strip() else [])
     player.start(tts.sample_rate)
     first = None
     n = 0
     for s in sents:
-        x = tts.synth(s)
+        x = tts.synth(s) * volume
         if first is None:
             first = time.perf_counter() - t0
         n += len(x)

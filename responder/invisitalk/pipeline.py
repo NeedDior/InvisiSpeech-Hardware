@@ -18,12 +18,15 @@ from pathlib import Path
 from . import __version__
 from .commands import CommandSet
 from .llm import SYSTEM_PROMPT, Backend, LLMError
-from .speech import NullPlayer, Player, Tts, speak, text_for_speech
+from .mathsolve import CALC_RE, run_calcs, solve_spoken
+from .speech import NullPlayer, Player, Tts, play_tone, speak, text_for_speech
 from .textclean import clean_asr_text
 
 MISSED_REPLY = "Sorry, I didn't catch that."
 NO_COMMAND_REPLY = "Sorry, that's not a command I know. Please try again."
 LLM_DOWN_REPLY = "Sorry, the assistant is not available right now."
+CALC_FAILED_REPLY = "Sorry, I couldn't work that out."
+MAX_CALC_ROUNDS = 3
 
 
 @dataclass
@@ -36,8 +39,9 @@ class Turn:
     sent_to_llm: str | None
     reply_raw: str | None
     reply_spoken: str | None
-    outcome: str            # answered | dropped | no_command | llm_error
+    outcome: str            # answered | math_direct | dropped | no_command | llm_error
     llm: dict = field(default_factory=dict)
+    calcs: list = field(default_factory=list)   # [[expression, result], ...] from the calculator step
     timing_s: dict = field(default_factory=dict)
     error: str | None = None
 
@@ -61,22 +65,52 @@ class Responder:
     def __init__(self, backend: Backend, tts: Tts | None = None, player: Player | None = None,
                  commands: CommandSet | None = None, commands_only: bool = False,
                  system_prompt: str = SYSTEM_PROMPT, max_history_turns: int = 6,
-                 on_drop: str = "say", log_path: Path | None = None):
+                 on_drop: str = "say", log_path: Path | None = None, discreet: bool = True,
+                 volume: float = 0.6, direct_math: bool = True, calculator: bool = True):
         if commands_only and commands is None:
             raise ValueError("commands_only needs a command list")
         self.backend, self.tts, self.player = backend, tts, player or NullPlayer()
         self.commands, self.commands_only = commands, commands_only
         self.system_prompt, self.max_history_turns = system_prompt, max_history_turns
         self.on_drop, self.log_path = on_drop, Path(log_path) if log_path else None
+        self.discreet, self.volume = discreet, volume
+        self.direct_math, self.calculator = direct_math, calculator
         self.history: list[dict] = []
 
     def reset(self) -> None:
         self.history.clear()
 
+    def _cue(self, kind: str, words: str, timing: dict) -> str | None:
+        """Discreet mode plays a soft tone for 'missed' and 'error'; otherwise says the words."""
+        if self.discreet:
+            if self.tts is not None:
+                play_tone(kind, self.player, self.tts.sample_rate, self.volume)
+            return f"(tone: {kind})"
+        return self._say(words, timing)
+
+    def _chat_with_calculator(self, convo: list[dict], turn: Turn) -> object:
+        """LLM call; while the reply asks for CALC lines, evaluate them and ask again."""
+        r = self.backend.chat(self.system_prompt, convo)
+        rounds = 0
+        while self.calculator and CALC_RE.search(r.text or "") and rounds < MAX_CALC_ROUNDS:
+            results = run_calcs(r.text)
+            turn.calcs += [list(x) for x in results]
+            convo = [*convo, {"role": "assistant", "content": r.text},
+                     {"role": "user", "content": "\n".join(f"RESULT: {e} = {v}" for e, v in results)
+                      + "\nNow give the final spoken answer."}]
+            r = self.backend.chat(self.system_prompt, convo)
+            rounds += 1
+        if CALC_RE.search(r.text or ""):
+            # Still asking for a calculation: never speak a CALC line.
+            left = CALC_RE.sub("", r.text).strip()
+            r.text = left or CALC_FAILED_REPLY
+        turn.llm["calc_rounds"] = rounds
+        return r
+
     def _say(self, text: str, timing: dict) -> str | None:
         if not text or self.tts is None:
             return None
-        st = speak(self.tts, text, self.player)
+        st = speak(self.tts, text, self.player, self.volume)
         timing.update(tts_first_sentence=st.first_chunk_ready_s, tts_total=st.synth_total_s,
                       audio=st.audio_s, sentences=st.sentences)
         fa = getattr(self.player, "first_audio_at", None)
@@ -107,13 +141,24 @@ class Responder:
                     llm={"backend": self.backend.name, "model": self.backend.model,
                          "leaves_laptop": self.backend.leaves_laptop})
 
+        sm = None
+        if c.action == "respond" and self.direct_math and not c.low_confidence:
+            sm = solve_spoken(c.text)
         if c.action == "drop":
             turn.outcome = "dropped"
             if self.on_drop == "say" and "empty" not in c.flags:
-                turn.reply_spoken = self._say(MISSED_REPLY, timing)
+                turn.reply_spoken = self._cue("missed", MISSED_REPLY, timing)
         elif c.action == "no_command":
             turn.outcome = "no_command"
-            turn.reply_spoken = self._say(NO_COMMAND_REPLY, timing)
+            turn.reply_spoken = self._cue("missed", NO_COMMAND_REPLY, timing)
+        elif sm is not None:
+            # Plain spoken arithmetic: exact, instant, no LLM.
+            turn.outcome = "math_direct"
+            turn.calcs = [[sm.expression, str(sm.value)]]
+            turn.reply_raw = sm.answer
+            self.history += [{"role": "user", "content": c.text}, {"role": "assistant", "content": sm.answer}]
+            self.history = self.history[-2 * self.max_history_turns:]
+            turn.reply_spoken = self._say(sm.answer, timing)
         else:
             msg = c.text
             if c.low_confidence:
@@ -122,11 +167,11 @@ class Responder:
             convo = [*self.history, {"role": "user", "content": msg}]
             t1 = time.perf_counter()
             try:
-                r = self.backend.chat(self.system_prompt, convo)
+                r = self._chat_with_calculator(convo, turn)
             except LLMError as e:
                 timing["llm"] = time.perf_counter() - t1
                 turn.outcome, turn.error = "llm_error", str(e)
-                turn.reply_spoken = self._say(LLM_DOWN_REPLY, timing)
+                turn.reply_spoken = self._cue("error", LLM_DOWN_REPLY, timing)
             else:
                 timing["llm"] = time.perf_counter() - t1
                 turn.reply_raw = r.text

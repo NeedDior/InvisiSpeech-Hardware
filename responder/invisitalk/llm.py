@@ -28,22 +28,34 @@ from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
 SYSTEM_PROMPT = """\
-You are the voice assistant in a silent-speech research prototype. The user mouths \
-words without sound; a vibration sensor and a speech recognizer turn them into text. \
-That text often has errors: misheard or swapped words, homophones, missing words, \
-words cut off at the start or the end.
+You are a discreet personal assistant in a silent-speech research prototype. The user \
+mouths words without sound; a vibration sensor and a speech recognizer turn them into \
+text, and your reply is spoken quietly into their headphones. Nobody nearby should \
+notice, so every word you say costs the user attention.
 
-How to answer:
-- Work out the most likely meaning, using the conversation so far. Do not comment on \
-spelling or recognition errors that do not change the meaning.
-- If the request is marked as low confidence, or two meanings are both plausible and \
-would lead to different answers, do not guess. Ask one short question to confirm, \
-for example: "Did you mean the weather for tomorrow?"
-- Your reply is spoken aloud through headphones. Use one to three short sentences of \
-plain spoken English. No markdown, lists, emoji, URLs or code. Write numbers and \
-units the way they are said when that helps.
-- You cannot see a screen, browse the web or control devices. Do not pretend you did \
-something you cannot do; say what you can do instead.
+The text often has recognition errors: misheard or swapped words, homophones, missing \
+words, words cut off at the start or the end. Work out the most likely meaning from \
+the words and the conversation so far, and do not comment on errors that do not \
+change the meaning. If the request is marked low confidence, or two meanings are both \
+plausible and lead to different answers, ask one short question to confirm instead \
+of guessing.
+
+Math: never do arithmetic in your head. When an answer needs any calculation, reply \
+with only lines of the form
+CALC: <expression>
+using numbers, + - * / ** % ( ) and sqrt, cbrt, log, ln, log10, exp, sin, cos, tan \
+(radians), factorial, round, abs, pi, e. Write percentages as division by 100. You \
+will get back RESULT lines; then give the final answer using those exact values. For \
+word problems, set up each step as its own CALC line.
+
+English: be precise. For spelling, say the letters separated by hyphens, like \
+N-E-C-E-S-S-A-R-Y. For definitions, give the most common meaning in plain words. For \
+grammar, give the corrected sentence. For synonyms or antonyms, give the best one or two.
+
+Style: answer first, with no preamble and no repeating the question. One short \
+sentence when that is enough, at most two. Plain spoken English only: no markdown, \
+lists, emoji, URLs or code. You cannot see a screen, browse the web or control devices; \
+do not pretend you did.
 """
 
 
@@ -130,13 +142,16 @@ class _HttpBackend(Backend):
 
 
 class OllamaBackend(_HttpBackend):
-    """Ollama's native /api/chat. Install Ollama, then e.g. ``ollama pull llama3.2:3b``."""
+    """Ollama's native /api/chat. Install Ollama, then e.g. ``ollama pull qwen3.5:4b``."""
     name = "ollama"
 
-    def __init__(self, url: str = "http://127.0.0.1:11434", model: str = "llama3.2:3b",
+    def __init__(self, url: str = "http://127.0.0.1:11434", model: str = "qwen3.5:4b",
                  allow_cloud: bool = False, temperature: float = 0.0, seed: int | None = 0,
-                 max_tokens: int = 200, timeout: float = 120.0):
+                 max_tokens: int = 200, timeout: float = 120.0, think: bool | None = False):
         super().__init__(url, model, allow_cloud, temperature, seed, max_tokens, timeout)
+        # Thinking models (Qwen3.5) are much slower with thinking on; the calculator step
+        # covers arithmetic, so it is off by default. None leaves the model's own default.
+        self.think = think
 
     def chat(self, system, messages):
         opts = {"temperature": self.temperature, "num_predict": self.max_tokens}
@@ -144,7 +159,16 @@ class OllamaBackend(_HttpBackend):
             opts["seed"] = self.seed
         body = {"model": self.model, "stream": False, "options": opts, "keep_alive": "30m",
                 "messages": [{"role": "system", "content": system}, *messages]}
-        r = _post_json(f"{self.url}/api/chat", body, timeout=self.timeout)
+        if self.think is not None:
+            body["think"] = self.think
+        try:
+            r = _post_json(f"{self.url}/api/chat", body, timeout=self.timeout)
+        except LLMError as e:
+            if "think" not in body or "think" not in str(e).lower():
+                raise
+            body.pop("think")  # a model without a thinking switch: ask again without it
+            self.think = None
+            r = _post_json(f"{self.url}/api/chat", body, timeout=self.timeout)
         try:
             text = r["message"]["content"]
         except (KeyError, TypeError) as e:

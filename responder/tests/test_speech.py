@@ -64,3 +64,24 @@ def test_sounddevice_player_order_and_wake_silence(monkeypatch):
     assert len(written[0]) == 4000 and not written[0].any()      # wake-up silence first
     assert np.allclose(written[1], 0.1) and np.allclose(written[2], 0.2)
     assert p.first_audio_at is not None
+
+
+def test_loudspeaker_guard_names():
+    from invisitalk.speech import looks_like_loudspeaker as ls
+    assert ls("MacBook Pro Speakers") and ls("Speakers (Realtek(R) Audio)") and ls("HDMI 1 (LG TV)")
+    assert not ls("AirPods Pro") and not ls("Headphones (WH-1000XM5)") and not ls("Galaxy Buds2")
+    assert not ls("Speakers (Bose QC Headphones)")  # headphone words win
+
+
+def test_volume_and_tones(tts, tmp_path):
+    from invisitalk.speech import tone
+    full, quiet = WavPlayer(tmp_path / "a.wav"), WavPlayer(tmp_path / "b.wav")
+    speak(tts, "Hello there.", full, 1.0)
+    speak(tts, "Hello there.", quiet, 0.5)
+
+    def peak(p):
+        with wave.open(str(p)) as w:
+            return np.abs(np.frombuffer(w.readframes(w.getnframes()), "<i2")).max()
+    assert abs(peak(tmp_path / "b.wav") / peak(tmp_path / "a.wav") - 0.5) < 0.01
+    t = tone("missed", 16000)
+    assert 0 < np.abs(t).max() <= 0.15 and len(t) < 0.2 * 16000 and abs(t[0]) < 1e-3

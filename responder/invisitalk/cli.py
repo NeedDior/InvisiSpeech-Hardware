@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import statistics
 import sys
@@ -15,7 +16,7 @@ from .metrics import wer as _wer
 from .llm import CLAUDE_DEFAULT_MODEL, BACKENDS, CloudNotAllowed, LLMError, make_backend
 from .pipeline import Responder, Turn
 from .speech import (DEFAULT_SPEAKER, DEFAULT_VOICE, NullPlayer, SoundDevicePlayer, Tts, WavPlayer,
-                     list_output_devices, speak)
+                     list_output_devices, looks_like_loudspeaker, output_device_name, speak)
 
 
 def _player(a, stem: str = "reply"):
@@ -27,7 +28,17 @@ def _player(a, stem: str = "reply"):
     dev = a.device
     if dev is not None and dev.isdigit():
         dev = int(dev)
-    return SoundDevicePlayer(dev)
+    player = SoundDevicePlayer(dev)
+    if not getattr(a, "allow_speakers", False):
+        try:
+            name = output_device_name(dev)
+        except Exception:  # noqa: BLE001 - unknown device: let PortAudio report it on play
+            name = ""
+        if looks_like_loudspeaker(name):
+            raise RuntimeError(f"the output device is {name!r}, which looks like a loudspeaker; replies "
+                               "would be heard by people nearby. Connect headphones, choose them with "
+                               "--device, or pass --allow-speakers")
+    return player
 
 
 def _tts(a) -> Tts | None:
@@ -41,6 +52,8 @@ def _responder(a, player=None) -> Responder:
     kw = {}
     if a.backend in ("ollama", "openai"):
         kw.update(temperature=a.temperature, max_tokens=a.max_tokens)
+    if a.backend == "ollama":
+        kw.update(think={"off": False, "on": True, "model": None}[a.think])
     if a.backend == "claude":
         kw.update(effort=a.effort)
     backend = make_backend(a.backend, model=a.llm_model, url=a.llm_url, allow_cloud=a.allow_cloud, **kw)
@@ -50,7 +63,8 @@ def _responder(a, player=None) -> Responder:
     cmds = CommandSet.from_file(Path(a.commands), a.command_threshold) if a.commands else None
     return Responder(backend, _tts(a), player or _player(a), commands=cmds, commands_only=a.commands_only,
                      max_history_turns=a.history, on_drop=a.on_drop,
-                     log_path=Path(a.log) if a.log else None)
+                     log_path=Path(a.log) if a.log else None, discreet=not a.spoken_cues,
+                     volume=getattr(a, "volume", 0.6), direct_math=not a.no_direct_math, calculator=not a.no_calculator)
 
 
 def _print_turn(t: Turn, verbose: bool = False) -> None:
@@ -73,7 +87,7 @@ def _print_turn(t: Turn, verbose: bool = False) -> None:
 
 def cmd_say(a) -> int:
     tts = _tts(a)
-    st = speak(tts, " ".join(a.text), _player(a, "say"))
+    st = speak(tts, " ".join(a.text), _player(a, "say"), a.volume)
     print(f"{tts.info.name} speaker {tts.speaker}: first sentence ready in {st.first_chunk_ready_s:.2f}s, "
           f"{st.audio_s:.1f}s of audio")
     return 0
@@ -254,6 +268,33 @@ def cmd_bench(a) -> int:
     return 0
 
 
+def cmd_evalqa(a) -> int:
+    from . import qa_eval
+
+    a.no_audio = True
+    r = _responder(a, NullPlayer())
+    items = qa_eval.load(Path(a.set) if a.set else qa_eval.DEFAULT_SET)
+    if a.only:
+        items = [i for i in items if i["category"].startswith(a.only)]
+
+    def show(row):
+        mark = "ok " if row["correct"] else "BAD"
+        print(f"{mark} {row['id']} {row['time_s']:5.2f}s  {row['prompt']!r} -> {row['reply']!r}")
+    res = qa_eval.run(r, items, show)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    title = f"math and English eval: {a.backend} {r.backend.model}" + (
+        "" if r.calculator else ", no calculator") + ("" if r.direct_math else ", no direct math")
+    meta = {"version": __version__, "backend": a.backend, "model": r.backend.model,
+            "calculator": r.calculator, "direct_math": r.direct_math}
+    stem = a.name or f"qa_{a.backend}_{re.sub(r'[^A-Za-z0-9.]+', '-', r.backend.model)}"
+    (out / f"{stem}.json").write_text(json.dumps({**meta, **res}, indent=2))
+    md = qa_eval.markdown(res, title)
+    (out / f"{stem}.md").write_text(md)
+    print(md)
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="invisitalk", description=f"InvisiSpeech response stage v{__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -267,11 +308,14 @@ def main(argv=None) -> int:
         g.add_argument("--deterministic", action="store_true", help="noise scales 0: identical audio every run")
         g.add_argument("--device", help="output device index or name part (default: system output)")
         g.add_argument("--out-wav", help="write replies to WAV (file, or folder for several) instead of playing")
+        g.add_argument("--volume", type=float, default=0.6, help="reply loudness 0..1 on top of system volume (default 0.6)")
+        g.add_argument("--allow-speakers", action="store_true",
+                       help="allow playing on a device that looks like a loudspeaker (not discreet)")
 
     def llm_args(s):
         g = s.add_argument_group("LLM")
         g.add_argument("--backend", choices=list(BACKENDS), default="ollama")
-        g.add_argument("--llm-model", help=f"model name (ollama default llama3.2:3b, claude default "
+        g.add_argument("--llm-model", help=f"model name (ollama default qwen3.5:4b, claude default "
                                             f"{CLAUDE_DEFAULT_MODEL})")
         g.add_argument("--llm-url", help="server URL (ollama http://127.0.0.1:11434, openai http://127.0.0.1:8080/v1)")
         g.add_argument("--allow-cloud", action="store_true",
@@ -279,6 +323,12 @@ def main(argv=None) -> int:
         g.add_argument("--temperature", type=float, default=0.0)
         g.add_argument("--max-tokens", type=int, default=200, help="reply length cap for local backends")
         g.add_argument("--effort", default="low", choices=["low", "medium", "high"], help="claude backend effort")
+        g.add_argument("--think", choices=["off", "on", "model"], default="off",
+                       help="ollama thinking switch (off: fast; on: slower, can help hard word problems)")
+        g.add_argument("--no-direct-math", action="store_true", help="send plain arithmetic to the LLM too")
+        g.add_argument("--no-calculator", action="store_true", help="do not offer the LLM the CALC step")
+        g.add_argument("--spoken-cues", action="store_true",
+                       help="say 'Sorry, I didn't catch that' instead of a soft tone (less discreet)")
         g.add_argument("--commands", help="command list file: snap close transcripts to these commands")
         g.add_argument("--command-threshold", type=float, default=0.75)
         g.add_argument("--commands-only", action="store_true", help="answer only transcripts that match a command")
@@ -334,6 +384,14 @@ def main(argv=None) -> int:
     llm_args(s)
     voice_args(s)
     s.set_defaults(fn=cmd_bench)
+
+    s = sub.add_parser("evalqa", help="math and English benchmark (accuracy, reply length, latency)")
+    s.add_argument("--set", help="JSONL eval set (default eval/math_english_v1.jsonl)")
+    s.add_argument("--only", help="category prefix, e.g. math or english_spelling")
+    s.add_argument("--out", default="eval_out")
+    s.add_argument("--name", help="output file stem")
+    llm_args(s)
+    s.set_defaults(fn=cmd_evalqa)
 
     a = p.parse_args(argv)
     try:

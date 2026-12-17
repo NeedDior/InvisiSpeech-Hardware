@@ -83,3 +83,18 @@ def test_question_through_simulated_link_to_spoken_reply(tts, tmp_path):
     wav = out / "q1_reply.wav"
     back = WhisperTranscriber("base.en", WHISPER_DIR).transcribe(_read_16k(wav), 16000)
     assert _wer(resp["reply_spoken"], back) <= 0.25, back
+
+
+@needs_whisper
+def test_spelled_words_are_intelligible(tts):
+    """The voice reads hyphenated letters too fast; text_for_speech slows them down."""
+    from invisirx.transcribe import WhisperTranscriber
+    from invisitalk.qa_eval import spelled_letters
+    from invisitalk.speech import Tts, text_for_speech
+
+    wt = WhisperTranscriber("base.en", WHISPER_DIR)
+    voice = Tts()
+    for word in ["necessary", "accommodate", "rhythm"]:
+        said = text_for_speech(f"It's spelled {'-'.join(word.upper())}.")
+        heard = wt.transcribe(_to_16k(voice.synth(said), voice.sample_rate), 16000)
+        assert word in spelled_letters(heard), (said, heard)

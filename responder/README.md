@@ -26,7 +26,7 @@ On Linux, playback also needs PortAudio: `sudo apt install libportaudio2`. macOS
 Then pick an LLM. The default backend is a local [Ollama](https://ollama.com) server, so nothing leaves the laptop:
 
 ```bash
-ollama pull llama3.2:3b          # or any chat model you prefer; pass it with --llm-model
+ollama pull qwen3.5:4b           # default; about 3 GB. Any chat model works with --llm-model
 ```
 
 ## Use
@@ -48,14 +48,55 @@ With the receiver, the live loop today is two terminals: `python -m invisirx rec
 
 | `--backend` | Runs | Leaves the laptop | Notes |
 | --- | --- | --- | --- |
-| `ollama` (default) | Ollama at `http://127.0.0.1:11434` | No | `--llm-model`, default `llama3.2:3b`. Temperature 0, seed 0 for repeatable replies. |
+| `ollama` (default) | Ollama at `http://127.0.0.1:11434` | No | `--llm-model`, default `qwen3.5:4b`. Thinking off (`--think on` for hard word problems, slower). Temperature 0, seed 0 for repeatable replies. |
 | `openai` | Any local OpenAI-style server: llama.cpp `llama-server`, LM Studio, vLLM | No | `--llm-url http://127.0.0.1:8080/v1`. Key, if needed, from `$INVISITALK_LLM_API_KEY`. |
 | `claude` | Anthropic Claude API | **Yes** | Needs `--allow-cloud`. Sign in with `ant auth login` or set `ANTHROPIC_API_KEY`. Default model `claude-opus-5-5` at effort `low`; `--llm-model claude-haiku-5-5` is faster and cheaper. Refusal fallbacks are on. |
 | `echo` | Here | No | Repeats the request. For tests and voice checks. |
 
 A server URL that is not a loopback address is refused unless you pass `--allow-cloud`, the same as the `claude` backend. Transcripts of what someone mouthed are personal data, so sending them anywhere must be a deliberate choice.
 
-The system prompt (`invisitalk/llm.py`) tells the model that its input is error-prone recognition of silent speech, to answer the most likely meaning, to ask one short confirming question instead of guessing when the text is marked low confidence or ambiguous, and to answer in one to three plain spoken sentences. The last 6 turns are kept as context (`--history`), which helps resolve misheard words from the conversation.
+The system prompt (`invisitalk/llm.py`) tells the model that its input is error-prone recognition of silent speech, to answer the most likely meaning, to ask one short confirming question instead of guessing when the text is marked low confidence or ambiguous, to use the calculator for any arithmetic, to be precise on English (spell letter by letter, give the corrected sentence), and to answer first in at most two short sentences. The last 6 turns are kept as context (`--history`), which helps resolve misheard words from the conversation.
+
+### Why these default models
+
+- **Local: `qwen3.5:4b`.** Of the current 4B-class open models (Qwen3.5-4B, Gemma 4 E4B, Phi-4 Mini), it is Apache 2.0, runs on a laptop CPU in about 3 GB, and its 2B sibling already outscores Gemma 4 E2B on the one benchmark both publish (GPQA 51.6 against 43.4). No vendor publishes math or English scores that compare all three, so measure them with `evalqa` before trusting this pick ([Tech Insider comparison](https://tech-insider.org/gemma-4-vs-phi-4-mini-vs-qwen3-5-2026/)). `qwen3.5:2b` is the fallback for laptops with less memory. To compare: `--llm-model gemma4:e4b` or `phi4-mini`.
+- **Cloud: `claude-opus-5-5` at effort `low`.** Strongest English of the options; low effort keeps latency down because the calculator does the arithmetic. `--llm-model claude-haiku-5-5` is much cheaper and faster.
+
+## Math: exact, not guessed
+
+Small models often get multi-digit arithmetic wrong, so the model never does the arithmetic itself:
+
+1. **Plain spoken arithmetic is answered without any LLM.** "what's seventeen times twenty three", "15% of 80", "square root of 144", "a quarter of 360", "2 to the power of 10". The reply repeats the numbers it heard ("17 times 23 is 391.") so a misrecognized number is obvious. Exact fractions are used, so 0.1 plus 0.2 is 0.3, and inexact results say "about". Anything with words left over goes to the LLM instead, never to a guess. Low-confidence transcripts also go to the LLM, which can ask to confirm.
+2. **Word problems use a calculator step.** The LLM writes `CALC: 3*4.25` lines; the stage evaluates them with a safe calculator (Python's `ast`, numbers, operators and math functions only, never `eval`, bounded exponents and factorials) and sends back `RESULT:` lines; then the LLM answers. Up to 3 rounds. A `CALC:` line is never spoken. This works with every backend.
+
+`--no-direct-math` and `--no-calculator` turn these off, to measure what they add.
+
+## Discreet by default
+
+InvisiSpeech is meant to be unnoticeable, so the defaults are:
+
+- Replies are one short sentence where possible, at most two, answer first. Long replies are cut at a sentence after 300 characters.
+- Volume 0.6 of the system level (`--volume`). In-ear headphones leak less at lower levels.
+- When nothing was understood, or the LLM is down, a soft 0.1 s tone plays instead of a spoken apology (`--spoken-cues` to hear words).
+- Playback is refused on a device that looks like a loudspeaker (laptop speakers, HDMI, TV) so a reply is never heard by the room. Pass `--allow-speakers` to override. The check uses the device name, so a Bluetooth speaker with an unusual name may not be caught.
+- Spelled words are read one letter at a time with short pauses; at normal speed the voice ran letters together and Whisper recovered only some of them.
+
+The other half of being unnoticeable, a sensor and housing nobody can see, is the hardware track's job.
+
+## Math and English benchmark
+
+`eval/math_english_v1.jsonl` has 58 requests written the way the recognizer delivers them: 14 plain arithmetic, 18 word problems, 8 spelling, 6 definitions, 8 grammar and 4 vocabulary, 8 of them with typical recognition errors ("seventeen time twenty three", "you biquitous"). Each is graded automatically from the spoken reply.
+
+```bash
+python -m invisitalk evalqa --backend ollama                          # default local model
+python -m invisitalk evalqa --backend ollama --llm-model gemma4:e4b   # compare
+python -m invisitalk evalqa --backend claude --allow-cloud            # cloud
+python -m invisitalk evalqa --backend ollama --no-calculator --no-direct-math   # what the math help adds
+```
+
+It writes `eval_out/qa_<backend>_<model>.md` and `.json`: accuracy per category, median words per reply (shorter is more discreet) and LLM latency.
+
+Measured here (2026-12-17): the direct path answers **14 of 14** plain arithmetic items exactly with no LLM, in under 1 ms. It hands all 18 word problems and all English items to the LLM. Caveat: the arithmetic phrasing rules were written alongside this set, so 14/14 is not a held-out score; the word problems and English items are a fair test for any model. Model scores still need a run on the laptop, because model downloads are blocked here.
 
 ## How noisy ASR text is handled
 
@@ -90,7 +131,7 @@ On Bluetooth: this stage only plays audio and never opens the laptop's microphon
 | Spoken question (another TTS voice) through the simulated device and BLE link with 2% device-side loss, Whisper base.en, `respond`, spoken reply, Whisper again | Passes (`tests/test_e2e.py`) |
 | `bench` with the echo backend: 12 scripted noisy transcripts | 10 answered, 2 dropped as noise (both correctly) |
 
-Not measured yet: a real local LLM (Ollama model downloads are blocked in the cloud sessions, so the `ollama` and `openai` backends are tested against a local fake server that speaks their protocol), a live Claude call (tested through the real SDK with a mocked HTTP transport), and playback on real headphones.
+Not measured yet: a real local LLM's accuracy and latency (Ollama model downloads are blocked in the cloud sessions, so the `ollama` and `openai` backends are tested against a local fake server that speaks their protocol), a live Claude call (tested through the real SDK with a mocked HTTP transport), and playback on real headphones.
 
 To measure on your laptop:
 
@@ -114,15 +155,16 @@ python -m pytest -q tests
 
 | File | Covers |
 | --- | --- |
+| `test_math.py` | Spoken arithmetic, safe and exact calculator (injection attempts refused), number formatting, the `CALC` round trip, `CALC` never spoken, direct math skipping the LLM, the eval grader and an `evalqa` run |
 | `test_textclean.py` | Tag removal, hallucination drops, loop collapse, low-confidence rules, command snapping, number-aware WER |
 | `test_llm.py` | Loopback check, `--allow-cloud` refusals, Ollama and OpenAI-style request and reply against a local HTTP server, HTTP and connection errors, Claude request shape (effort, fallbacks, beta header) and refusal through the real SDK with a mocked transport |
 | `test_pipeline.py` | Cleanup before the LLM, low-confidence marking, history trimming, noise not sent to the LLM, command modes, LLM outage spoken and logged, a full turn with speech and timings |
-| `test_speech.py` | Markdown and emoji stripping, sentence splitting, deterministic TTS, WAV output, real-time player order and wake-up silence (with a stand-in audio device) |
+| `test_speech.py` | Markdown and emoji stripping, sentence splitting, deterministic TTS, WAV output, real-time player order and wake-up silence (with a stand-in audio device), the loudspeaker check, volume and tones |
 | `test_cli.py` | `respond` writing sidecars, missing transcripts, `follow` answering only new and complete transcripts, refusal without `--allow-cloud`, unreachable server |
-| `test_e2e.py` | TTS intelligibility through Whisper, and the whole chain from a spoken question through the simulated link to a spoken reply. Needs the voice and `receiver/models` (or `$INVISIRX_MODELS`); skipped otherwise. |
+| `test_e2e.py` | TTS intelligibility through Whisper (sentences and spelled words), and the whole chain from a spoken question through the simulated link to a spoken reply. Needs the voice and `receiver/models` (or `$INVISIRX_MODELS`); skipped otherwise. |
 
 ## Next steps
 
-- Run `bench` on the laptop with a local model and with Claude, and pick the default from latency and answer quality.
+- Run `evalqa` and `bench` on the laptop with qwen3.5:4b, gemma4:e4b and Claude, and confirm the default from accuracy, reply length and latency.
 - Live mode in the receiver: voice-activity segmentation while streaming, calling `Responder.handle` directly.
 - An evaluation set of real silent-speech transcripts with what was meant, once recordings exist, to measure how often the LLM gets the intent right or asks to confirm.

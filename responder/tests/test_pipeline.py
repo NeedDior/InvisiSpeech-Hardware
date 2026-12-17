@@ -51,13 +51,15 @@ def test_history_is_kept_and_trimmed():
 
 def test_noise_is_not_sent_to_llm(tts, tmp_path):
     b = Recorder()
-    r = Responder(b, tts, WavPlayer(tmp_path / "x.wav"))
+    r = Responder(b, tts, WavPlayer(tmp_path / "x.wav"), discreet=False)
     t = r.handle("Thank you.")
     assert b.calls == [] and t.outcome == "dropped" and t.reply_spoken == MISSED_REPLY
     t = r.handle("")
     assert t.outcome == "dropped" and t.reply_spoken is None  # nothing heard: stay silent
     t = Responder(b, tts, WavPlayer(tmp_path / "y.wav"), on_drop="silent").handle("Thank you.")
     assert t.reply_spoken is None
+    t = Responder(b, tts, WavPlayer(tmp_path / "z.wav")).handle("Thank you.")  # discreet default
+    assert t.reply_spoken == "(tone: missed)" and (tmp_path / "z.wav").stat().st_size < 20000
 
 
 def test_command_mode():
@@ -82,7 +84,7 @@ def test_snapped_short_command_is_confident():
 
 def test_llm_error_is_spoken_and_logged(tts, tmp_path):
     log = tmp_path / "turns.jsonl"
-    r = Responder(Recorder(fail=True), tts, WavPlayer(tmp_path / "e.wav"), log_path=log)
+    r = Responder(Recorder(fail=True), tts, WavPlayer(tmp_path / "e.wav"), log_path=log, discreet=False)
     t = r.handle("what is the weather like today")
     assert t.outcome == "llm_error" and t.reply_spoken == LLM_DOWN_REPLY and t.error == "down"
     assert r.history == []
