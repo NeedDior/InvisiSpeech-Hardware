@@ -1,4 +1,4 @@
-# InvisiSpeech laptop receiver (v0.1)
+# InvisiSpeech laptop receiver (v0.2)
 
 Receives the audio stream from firmware v0.2 over encrypted BLE, rebuilds it with the shared reference decoder [`protocol/packet_v2.py`](../protocol/packet_v2.py), accounts for every lost sample, saves WAV files with a JSON sidecar, and transcribes them offline with Whisper.
 
@@ -72,6 +72,59 @@ python -m invisirx simulate some_speech.wav --speed 20 --device-loss 0.03 --burs
 
 Like the firmware, the simulator restarts its info counters on every subscribe, and after a reconnect the audio continues where the last stream stopped.
 
+## Collect training data
+
+`collect` turns a bench session into labelled training data. It shows a prompt, you press Enter and mouth it (or whisper it), press Enter again, and the take is saved with the prompt as its label. It checks every take and offers a redo when something is wrong.
+
+```bash
+python -m invisirx collect                                   # all built-in sets, silent mouthing
+python -m invisirx collect --sets math english --limit 50    # a short 50-prompt session
+python -m invisirx collect --mode whisper --sets passages    # whispered paragraph chunks
+python -m invisirx collect --passage my_notes.txt            # your own text, cut into short chunks
+python -m invisirx collect --auto 0.6                        # stop each take after 1 s + 0.6 s per word
+python -m invisirx collect --simulate tts --limit 10         # try it with no hardware (./fetch_models.sh tts)
+```
+
+A session starts with 3 s of rest (keep still) to measure the sensor's quiet level. Then for each prompt:
+
+| Key, then Enter | When | What it does |
+| --- | --- | --- |
+| (just Enter) | prompt shown | start the take; Enter again stops it |
+| (just Enter) | after a good take | keep it and go to the next prompt |
+| `r` | after a take | redo the same prompt |
+| `x` | after a take | discard it and go on |
+| `k` | after a take with a problem | keep it anyway (the problem stays in the manifest) |
+| `s` | prompt shown | skip this prompt for now |
+| `b` | prompt shown | reject the previous take after all; its prompt comes back next |
+| `q` | anywhere | quit; every finished take is already saved |
+
+Each take is its own BLE stream (subscribe on start, unsubscribe on stop), so takes can never bleed into each other and a lost packet only damages its own take. Streaming starts 0.3 s before the "mouth it now" cue and continues 0.4 s after you stop, so onsets and endings are not cut.
+
+A take is flagged, and a redo offered, when more than 5% of samples were lost, the stream restarted or the link dropped, it is shorter than 0.4 s or hit the 30 s limit, more than 0.1% of samples clip, or its loudest part is less than 3 dB above the rest level (sensor not touching, or nothing mouthed). If the link drops, the take is discarded, the receiver reconnects, and the same prompt comes back.
+
+**Resuming.** The tool remembers what is done. The next session records only prompts that do not yet have `--repeats` accepted takes (default 1) in that `--mode`, the least-recorded first, in a new random order. Passage chunks always stay in reading order, and the previous chunk is shown above the current one for context.
+
+**Prompt sets** (`receiver/prompts/`, all written for this project): `commands` (30 control phrases such as "Repeat that."), `math` (190 short spoken math questions), `english` (80 vocabulary, spelling and grammar questions), `sentences` (40 everyday sentences for general coverage) and `passages` (8 short study paragraphs, 39 chunks). Labels are written the way Whisper writes: digits, normal punctuation, fractions as "3 over 4". A prompt file is one prompt per line; `# kind: passage` makes it a set of paragraphs to chunk. Prompt ids are a hash of the text, so editing a file never mixes up labels.
+
+### The dataset folder
+
+Everything goes to `recordings/dataset/` (git ignores it): `takes/<session>/` holds the WAV, JSON sidecar and raw packet log of every take, and `manifest.jsonl` is an append-only log of sessions, takes and later status changes. Nothing is deleted: a redone or discarded take stays on disk, marked rejected with its reasons. Session lines store the speaking mode, the sensor placement (`--placement "chin left, tape"`), notes, the device info and the hashes of the prompt files used.
+
+```bash
+python -m invisirx dataset stats                              # takes, minutes and prompts per mode and set
+python -m invisirx dataset reject <take_id> --reason "coughed" # mark a take bad later
+python -m invisirx dataset export --out export_v1             # Hugging Face audiofolder for Whisper fine-tuning
+python -m invisirx dataset eval --model base.en               # baseline WER on the test split
+```
+
+**Splits.** A prompt's split comes from a hash of its id (a passage's: of the whole passage), about 80% train, 10% dev and 10% test. A prompt never moves between splits as more data is added, all takes of a prompt land in the same split, and test sentences are never seen in training. So the test WER measures how well the model handles new sentences, which is what matters for real questions.
+
+**Export.** `export` writes `train/`, `dev/` and `test/` folders, each with 16 kHz WAVs and a `metadata.jsonl` (`file_name`, `text`, `mode`, `set`, `kind`, `prompt_id`, `speaker`, `session`, `duration_s`, `loss_ratio`), plus `export_info.json` with counts, hours and the manifest's SHA-256. This is the `audiofolder` layout: `datasets.load_dataset("audiofolder", data_dir="export_v1")` loads it for Whisper fine-tuning. Use `--modes silent,whisper` to choose. Simulated takes are left out unless `--include-simulated`.
+
+**Baseline.** `dataset eval` runs offline Whisper on accepted takes and reports WER and exact-match rate per mode and set. Run it before fine-tuning to have the number to beat. WER is computed on normalised text (lower case, no punctuation, digits as words, so "12" and "twelve" match).
+
+**Without hardware.** `--simulate tts` speaks each prompt with the offline voice from `sim/` and sends it through the simulated device, so the labels match the audio. On 120 prompts this way, Whisper base.en got 9.3% WER, which shows that the labels, files, splits and scoring line up. It is clean air speech, so it says nothing about silent speech.
+
 ## What gets saved
 
 Per segment, `<name>.wav` holds mono 16-bit audio at 8 kHz, with lost spans filled with zeros. `<name>.json` holds:
@@ -108,10 +161,13 @@ python -m pytest -q tests
 | `test_session.py` | Bit-exact reassembly, lost spans, a lost first packet, device `GAP`, a short stream followed by one with a lost first packet (each subscribe is its own stream), a restart without resubscribe, duplicates, a huge jump, 500 garbage packets, MTU 23 to 517, info with trailing bytes, the on-disk packet log while recording, a truncated log, replay with subscribe boundaries |
 | `test_sim_e2e.py` | Refusal before pairing, wrong passkey, bond reuse, the security policy for each mode, a clean bit-exact recording, faults plus a reconnect with exact loss accounting, device counters compared on the last stream only, the old firmware's lost start flag, a cancelled recording still saved (Ctrl-C on Windows), errors of any type during reconnect retried, an error mid-take still saved, pairing-error detection with real bleak exception types for BlueZ, WinRT and CoreBluetooth, BleakLink wiring on a fake bleak client, and `record` requiring the paired device |
 | `test_firmware_core.py` | Builds PR 2's `stream_harness` and checks that the receiver decodes the firmware's real C++ output bit-exact, with and without 10% laptop-side loss. Skipped without a C++ compiler. |
+| `test_collect.py` | Collection sessions on the simulated device: keep, redo, discard, skip, rejecting the previous take, resuming where the last session stopped, passages in reading order, loss and no-signal checks, a link drop mid-take with reconnect, and refusing weak security |
+| `test_dataset.py` | Manifest folding (including a line cut short by a crash), stable splits with passages kept together, audiofolder export, WER normalisation, evaluation |
+| `test_prompts.py` | Chunking (covers the text, in order, sensible lengths), stable ids, duplicates, own text files, built-in sets |
 | `test_transcribe.py` | Resampling. With `INVISIRX_TEST_SPEECH`, `INVISIRX_TEST_TEXT` and a model downloaded, it also checks speech through the simulated link into Whisper. |
 
 ## Next steps
 
 - Bench run on a real XIAO: pairing on each OS, loss and jitter, and checking the `timing` fields.
-- Prompted data collection: show a sentence, record a take, and save the prompt with it. This gives the paired data the paper's residual mapper needs.
+- Fine-tuning Whisper on exported takes, once there are a few hours of real silent and whispered data.
 - Live mode: voice-activity segmentation and transcription while streaming, then the LLM and TTS stages.
