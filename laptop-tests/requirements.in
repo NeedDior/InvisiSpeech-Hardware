@@ -1,0 +1,19 @@
+# Same pinned speech engine and Bluetooth library as receiver/ and responder/.
+bleak==3.1.0
+numpy>=2.0
+scipy>=1.13
+sherpa-onnx==1.13.8
+sounddevice>=0.5
+openai>=3.72
+# Holds the engine's native library. uv does not see this dependency in the wheel it reads, so it is named here.
+sherpa-onnx-core==1.13.8
+# bleak 3.1.0 is developed and tested against winrt 3.2.1; winrt 4 came later and is not used here.
+winrt-runtime==3.2.1 ; sys_platform == "win32"
+winrt-windows-devices-bluetooth==3.2.1 ; sys_platform == "win32"
+winrt-windows-devices-bluetooth-advertisement==3.2.1 ; sys_platform == "win32"
+winrt-windows-devices-bluetooth-genericattributeprofile==3.2.1 ; sys_platform == "win32"
+winrt-windows-devices-enumeration==3.2.1 ; sys_platform == "win32"
+winrt-windows-devices-radios==3.2.1 ; sys_platform == "win32"
+winrt-windows-foundation==3.2.1 ; sys_platform == "win32"
+winrt-windows-foundation-collections==3.2.1 ; sys_platform == "win32"
+winrt-windows-storage-streams==3.2.1 ; sys_platform == "win32"

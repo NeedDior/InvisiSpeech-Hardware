@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvisiSpeech tests</title>
+<link rel="stylesheet" href="/page.css">
+</head>
+<body>
+<header>
+  <h1>InvisiSpeech tests</h1>
+  <p>Everything runs on this computer. Your recordings are never uploaded.</p>
+  <nav id="nav">
+    <button data-step="1">1. Computer</button>
+    <button data-step="2">2. Whisper</button>
+    <button data-step="3">3. AI score</button>
+    <button data-step="4">4. Hear answers</button>
+    <button data-step="5">5. Results</button>
+  </nav>
+</header>
+<main>
+  <p id="problem" role="alert" hidden></p>
+
+  <section id="s1">
+    <h2>Check this computer</h2>
+    <p>This downloads the speech models once (about 900 MB), then checks Bluetooth, sound and speed. Turn Bluetooth on first, and leave the computer alone while it runs.</p>
+    <button class="go" id="prepare">Start the check</button>
+    <div class="job" id="prepare-job" hidden></div>
+    <dl id="checks"></dl>
+  </section>
+
+  <section id="s2" hidden>
+    <h2>Can it read your whisper?</h2>
+    <p>Sit in a quiet room, about 20 cm from the microphone. It takes about five minutes.</p>
+    <div class="row"><label for="mic">Microphone</label><select id="mic"></select><button id="allow-mic">Allow the microphone</button></div>
+    <p class="hint" id="mic-hint">Use the computer's own microphone, not the one in your earbuds.</p>
+    <div id="reader" hidden>
+      <p id="how"></p>
+      <p id="sentence"></p>
+      <button class="go" id="rec">Record</button>
+      <meter id="meter" min="-80" max="0" value="-80" aria-label="Microphone level"></meter>
+      <p id="take-note" aria-live="polite"></p>
+      <p class="hint"><span id="count"></span> You can press the space bar instead of the button. <button class="link" id="again">Do the last one again</button></p>
+    </div>
+    <p id="reader-done" hidden>All sentences are recorded. You can go to step 3.</p>
+    <div id="reads"></div>
+  </section>
+
+  <section id="s3" hidden>
+    <h2>How good is the AI at math and English?</h2>
+    <p>Each model gets the same 58 questions. Your own recordings and questions are not part of this.</p>
+    <h3>GPT</h3>
+    <p>Make a key at platform.openai.com and paste it here, never into a chat. It is kept in memory and forgotten when you close the program.</p>
+    <div class="row"><label for="key">OpenAI key</label><input type="password" id="key" autocomplete="off" spellcheck="false"></div>
+    <div class="row"><input type="checkbox" id="cloud"><label class="wide" for="cloud">Send test questions, and the text of questions I ask in step 4, to OpenAI</label></div>
+    <button id="save-key">Use this key</button> <span id="key-state"></span>
+    <div class="row" id="gpt"></div>
+    <h3>Model on this computer</h3>
+    <p id="local-state"></p>
+    <div class="row"><button id="pull" hidden>Download the local model (about 3 GB)</button><button id="local" hidden>Score the local model</button><button id="local-look">Look again</button></div>
+    <div class="job" id="score-job" hidden></div>
+    <table id="scores" hidden><thead><tr><th>Model</th><th>Math</th><th>English</th><th>All</th><th>Usual wait</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="s4" hidden>
+    <h2>Hear the answers in your earbuds</h2>
+    <p>Connect your earbuds to this computer first.</p>
+    <div class="row"><label for="out">Play through</label><select id="out"></select><button id="rescan">Look again</button></div>
+    <div class="row"><label for="vol">Volume</label><input type="range" id="vol" min="0.1" max="1" step="0.1" value="0.6"><output id="vol-out">0.6</output></div>
+    <div class="row"><input type="checkbox" id="speakers"><label class="wide" for="speakers">I am alone, loudspeakers are fine</label></div>
+    <h3>Three sample answers</h3>
+    <div id="lines"></div>
+    <h3>Ask your own question</h3>
+    <p>Whisper any question, long or short. The answer plays in your earbuds. Without an AI model from step 3, only plain arithmetic is answered.</p>
+    <button class="go" id="ask">Ask</button>
+    <div class="job" id="ask-job" hidden></div>
+    <div id="answer" hidden>
+      <p><b>It read:</b> <span id="heard"></span></p>
+      <p><b>It said:</b> <span id="said"></span></p>
+      <p class="rate" id="ask-rate"><button data-r="right">Good answer</button><button data-r="misheard">It misread me</button><button data-r="wrong">Wrong answer</button></p>
+    </div>
+  </section>
+
+  <section id="s5" hidden>
+    <h2>Send the results back</h2>
+    <p>Copy the text and paste it into the project thread. It has numbers and the test sentences. It has no recordings, no key, and none of the questions you made up.</p>
+    <button class="go" id="copy">Copy the results</button> <span id="copied" aria-live="polite"></span>
+    <pre id="report"></pre>
+    <p class="hint">Recordings are kept in <code id="folder"></code> so they can be read again with other models. <button class="link" id="wipe">Delete my recordings</button> <span id="wiped"></span></p>
+  </section>
+</main>
+<script src="/page.js"></script>
+</body>
+</html>
