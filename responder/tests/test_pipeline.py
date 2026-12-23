@@ -99,3 +99,11 @@ def test_full_turn_with_speech_and_timing(tts, tmp_path):
     assert (tmp_path / "t.wav").exists()
     tm = t.timing_s
     assert tm["sentences"] == 2 and 0 < tm["to_first_audio"] <= tm["total"] and tm["audio"] > 1.0
+
+
+def test_history_zero_keeps_no_context():
+    from invisitalk.llm import EchoBackend
+    r = Responder(EchoBackend(), max_history_turns=0)
+    r.handle("what is the capital of France")
+    r.handle("what is 2 plus 3")
+    assert r.history == []

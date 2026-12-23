@@ -191,7 +191,7 @@ class Responder:
             turn.calcs = [[sm.expression, str(sm.value)]]
             turn.reply_raw = sm.answer
             self.history += [{"role": "user", "content": c.text}, {"role": "assistant", "content": sm.answer}]
-            self.history = self.history[-2 * self.max_history_turns:]
+            self.history = self.history[-2 * self.max_history_turns:] if self.max_history_turns else []
             turn.reply_spoken = self._say(sm.answer, timing)
         else:
             msg = c.text
@@ -212,7 +212,7 @@ class Responder:
                 turn.llm.update(model=r.model, answered_by=r.backend, stop_reason=r.stop_reason, usage=r.usage)
                 spoken = text_for_speech(r.text) or MISSED_REPLY
                 self.history += [{"role": "user", "content": msg}, {"role": "assistant", "content": spoken}]
-                self.history = self.history[-2 * self.max_history_turns:]
+                self.history = self.history[-2 * self.max_history_turns:] if self.max_history_turns else []
                 turn.reply_spoken = self._say(spoken, timing)
 
         fa = timing.pop("first_audio_abs", None)

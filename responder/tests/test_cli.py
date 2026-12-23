@@ -88,6 +88,80 @@ def test_follow_waits_for_every_part_of_a_split_question(tmp_path):
         assert "response" not in json.loads((tmp_path / "q_seg0.json").read_text())
         _segment(tmp_path, 1, 2, "of France")
     threading.Thread(target=later, daemon=True).start()
-    assert main(["follow", str(tmp_path), "--backend", "echo", "--no-audio", "--poll", "0.05",
+    assert main(["follow", str(tmp_path), "--backend", "echo", "--no-audio", "--poll", "0.05", "--pause", "0.3",
                  "--exit-after", "1"]) == 0
     assert json.loads((tmp_path / "q_seg0.json").read_text())["response"]["input_text"] == "what is the capital of France"
+
+
+def _piece(folder, name, text, start, end):
+    """A finished recording as the receiver leaves it, made `start` to `end` seconds from now."""
+    now = time.time()
+    log, side = folder / f"{name}.packets.bin", folder / f"{name}.json"
+    log.write_bytes(b"x")
+    os.utime(log, (now + end, now + end))
+    started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now + start))
+    d = {"loss_ratio": 0.0, "duration_s": end - start, "raw_packet_log": log.name, "started_utc": started}
+    if text is not None:
+        d["transcript"] = {"text": text, "reliable": True}
+    side.write_text(json.dumps(d))
+    os.utime(side, (now + end, now + end))
+    return side
+
+
+def _heard(side):
+    return json.loads(side.read_text())["response"].get("input_text")
+
+
+def _follow(folder, *extra):
+    return main(["follow", str(folder), "--backend", "echo", "--no-audio", "--poll", "0.05", "--include-existing",
+                 *extra])
+
+
+def test_pieces_within_the_pause_are_one_question(tmp_path):
+    a = _piece(tmp_path, "z_first", "Tom is three years older than Anna.", -30, -25)
+    b = _piece(tmp_path, "b_second", "Together they are twenty seven.", -23, -18)
+    c = _piece(tmp_path, "a_third", "How old is Tom?", -16, -14)
+    other = _piece(tmp_path, "later", "what is the capital of France", -8, -6)   # 6 s after: a new question
+    assert _follow(tmp_path, "--exit-after", "2") == 0
+    assert _heard(a) == "Tom is three years older than Anna. Together they are twenty seven. How old is Tom?"
+    assert json.loads(a.read_text())["response"]["clean"]["low_confidence"] is False
+    assert json.loads(b.read_text())["response"] == json.loads(c.read_text())["response"] == {"answered_in": a.name}
+    assert _heard(other) == "what is the capital of France"
+
+
+def test_pause_is_adjustable(tmp_path):
+    a = _piece(tmp_path, "a", "the first question here", -20, -18)
+    b = _piece(tmp_path, "b", "the second question here", -16, -14)
+    assert _follow(tmp_path, "--pause", "0", "--exit-after", "2") == 0
+    assert (_heard(a), _heard(b)) == ("the first question here", "the second question here")
+    assert main(["follow", str(tmp_path), "--backend", "echo", "--no-audio", "--pause", "-1"]) == 2
+
+
+def test_silent_piece_is_left_out_of_the_question(tmp_path):
+    a = _piece(tmp_path, "a", "how old is Tom if Anna is nine", -20, -16)
+    _piece(tmp_path, "b", "[BLANK_AUDIO]", -15, -13)
+    assert _follow(tmp_path, "--exit-after", "1") == 0
+    assert _heard(a) == "how old is Tom if Anna is nine"
+
+
+def test_waits_while_the_next_piece_is_recorded_or_transcribed(tmp_path):
+    from invisitalk.cli import _next_request, _scan
+
+    _piece(tmp_path, "a", "Tom is three years older than Anna.", -20, -10)
+
+    def request():
+        ready, busy = _scan(tmp_path, set(), time.time() - 100)
+        return [x.sides[0].stem for x in _next_request(ready, busy, 3.0, time.time())]
+    assert request() == ["a"]
+    live = tmp_path / "b.packets.bin"          # b is being recorded: a raw log, no sidecar yet
+    live.write_bytes(b"x")
+    assert request() == []
+    _piece(tmp_path, "b", None, -8, -1)        # recorded, Whisper still working
+    assert request() == []
+    _piece(tmp_path, "b", "How old is Tom?", -8, -1)
+    assert request() == []                     # only 1 s since it ended
+    _piece(tmp_path, "b", "How old is Tom?", -8, -4)
+    assert request() == ["a", "b"]
+    (tmp_path / "c.packets.bin").write_bytes(b"x")
+    os.utime(tmp_path / "c.packets.bin", (time.time() - 90,) * 2)   # a crashed recording does not block for ever
+    assert request() == ["a", "b"]

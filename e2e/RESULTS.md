@@ -39,15 +39,21 @@ PRs 1 to 5 combined (no merge conflicts), run end to end without hardware. Raw d
 
 ## Long questions in chunks
 
-Each long question recorded as 3 or 4 separate pieces, against the same transcripts joined into one request
-(19 of 20 cases; the last one was cut off by a time limit).
+Each long question recorded as 3 or 4 separate pieces, 10 questions as clear speech and 10 through the vibration
+model.
 
-| | Pieces answered one by one (today) | Pieces joined |
-| --- | --- | --- |
-| Correct | 9/19 | 16/19 |
+| | Correct |
+| --- | --- |
+| Before: every piece answered by itself | 9/19 (one case cut off by a time limit) |
+| Now: `follow` joins the pieces and answers once, after a 3 s pause | 17/20 |
 
-Today the assistant answers after every piece, guesses from half a question, and then sticks to its guess. **Not
-fixed**: it needs a decision on how the wearer signals "I'm done".
+Before, the assistant guessed from half a question and then stuck to its guess. `--pause S` changes the wait and
+`--pause 0` turns joining off. The pause counts from the transcript of the last piece.
+
+In a live run at normal speed, with a link drop inside the second piece, pauses of 3 s and 8 s both gave one joined
+question. The 3 s run was close: restarting the `record` command took 2 to 3 s with the simulated link. A real
+Bluetooth connection takes longer, so until recording is continuous, use `--pause 8` or record the whole question
+in one go. One recording can now be any length.
 
 ## Faults
 
@@ -75,7 +81,9 @@ fixed**: it needs a decision on how the wearer signals "I'm done".
 5. The model sometimes said a different number from the calculator's result (17.2 became 8.64). Such replies are now
    retried, then replaced by the calculator's number.
 6. The calculator now understands the ways the local model refers to earlier results ("20 - RESULT").
-7. The grader did not understand "seventeen dollars and twenty cents".
+7. Long questions recorded in pieces are joined, as described above.
+8. `--history 0` kept the whole conversation instead of none of it.
+9. The grader did not understand "seventeen dollars and twenty cents".
 
 ## Still open
 

@@ -8,7 +8,8 @@
 
 `hear` makes the audio, streams it and writes what Whisper heard. `answer` runs each distinct
 transcript through the response stage, including speech output. `chunks` sends each long question as
-separate recordings in one conversation. `report` writes the tables.
+separate recordings in one conversation; `pause` sends them through `invisitalk follow`, which joins
+them. `report` writes the tables.
 Steps are separate because they have different costs; each one skips work already done.
 """
 
@@ -137,6 +138,47 @@ def cmd_chunks(a):
                 print(cond, q["id"], row["correct"], replies, "| joined:", row["joined_correct"], joined, flush=True)
 
 
+def cmd_pause(a):
+    """Long questions in pieces through the real `invisitalk follow`: recordings 1.5 s apart, 3 s pause."""
+    import os
+    import shutil
+    import time
+
+    from invisitalk.cli import main as talk
+
+    heard = {(h["utt"], h["condition"]): h for x in (a.out / "heard.jsonl").read_text().splitlines()
+             for h in [json.loads(x)] if h["asr"] == a.asr[-1]}
+    f = a.out / f"pause_{a.backend}.jsonl"
+    f.write_text("")
+    for cond in a.conditions:
+        for q in chain.load_questions(LONG):
+            d = a.out / "pause" / f"{q['id']}_{cond}"
+            shutil.rmtree(d, ignore_errors=True)
+            d.mkdir(parents=True)
+            t, sides = time.time() - 300, []
+            for i in range(len(q["chunks"])):
+                stem = f"{q['id']}_c{i}_{cond}"
+                meta = json.loads((a.out / "rec" / f"{stem}.json").read_text())
+                meta["transcript"] = {"text": heard[f"{q['id']}_c{i}", cond]["heard"], "reliable": True}
+                # The files were made faster than real time; give them the times a person would produce.
+                meta["started_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+                t += meta["duration_s"]
+                shutil.copy(a.out / "rec" / f"{stem}.packets.bin", d)
+                os.utime(d / f"{stem}.packets.bin", (t, t))
+                t += 1.5
+                sides.append(d / f"{stem}.json")
+                sides[-1].write_text(json.dumps(meta))
+                os.utime(sides[-1], (t, t))
+            assert talk(["follow", str(d), "--include-existing", "--exit-after", "1", "--backend", a.backend,
+                         "--out-wav", str(d)]) == 0
+            metas = [json.loads(s.read_text())["response"] for s in sides]
+            reply = metas[0]["reply_spoken"] or ""
+            row = {"id": q["id"], "condition": cond, "heard": metas[0]["input_text"], "reply": reply,
+                   "answers": sum("outcome" in m for m in metas), "correct": qa_eval.grade(q, reply)}
+            with open(f, "a") as fh:
+                fh.write(json.dumps(row) + "\n")
+
+
 def score(a):
     """(condition, asr) -> list of graded rows, one per question."""
     ans = {}
@@ -179,7 +221,7 @@ def cmd_report(a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=["hear", "answer", "chunks", "report"])
+    p.add_argument("cmd", choices=["hear", "answer", "chunks", "pause", "report"])
     p.add_argument("--which", choices=["short", "long", "all"], default="all")
     p.add_argument("--conditions", nargs="+", default=list(chain.CONDITIONS), choices=list(chain.CONDITIONS))
     p.add_argument("--asr", nargs="+", default=["base.en", "small.en"])
@@ -189,7 +231,7 @@ def main():
     p.add_argument("--out", type=Path, default=HERE / "runs" / "questions")
     a = p.parse_args()
     (a.out / "rec").mkdir(parents=True, exist_ok=True)
-    {"hear": cmd_hear, "answer": cmd_answer, "chunks": cmd_chunks, "report": cmd_report}[a.cmd](a)
+    {"hear": cmd_hear, "answer": cmd_answer, "chunks": cmd_chunks, "pause": cmd_pause, "report": cmd_report}[a.cmd](a)
 
 
 if __name__ == "__main__":

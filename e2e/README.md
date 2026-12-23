@@ -32,6 +32,7 @@ python run_faults.py        # packet loss and silence, about 4 minutes
 python run_questions.py hear                      # about 8 minutes on 4 cores
 python run_questions.py answer --asr small.en     # needs Ollama
 python run_questions.py chunks --asr small.en --conditions clear vibration
+python run_questions.py pause  --asr small.en --conditions clear vibration
 python run_questions.py report
 ```
 

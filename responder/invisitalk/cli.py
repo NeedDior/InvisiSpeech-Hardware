@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import calendar
 import re
 import json
 import statistics
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from . import __version__
@@ -16,6 +18,7 @@ from .metrics import wer as _wer
 from .llm import (BACKENDS, CLAUDE_DEFAULT_MODEL, GPT_DEFAULT_MODEL, CloudNotAllowed, LLMError,
                   cloud_allowed, make_backend)
 from .pipeline import Responder, Turn
+from .textclean import clean_asr_text
 from .speech import (DEFAULT_SPEAKER, DEFAULT_VOICE, NullPlayer, SoundDevicePlayer, Tts, WavPlayer,
                      list_output_devices, looks_like_loudspeaker, output_device_name, speak)
 
@@ -162,14 +165,35 @@ def _joined_input(metas: list[dict]) -> tuple[str, float | None, bool | None]:
     return " ".join(p[0].strip() for p in parts if p[0].strip()), loss, False
 
 
+def _joined_recordings(recordings: list[list[dict]]) -> tuple[str, float | None, bool | None]:
+    """One request from several recordings. Pieces that hold only silence or noise are left out."""
+    inputs = [_joined_input(m) for m in recordings]
+    if len(inputs) == 1:
+        return inputs[0]
+    kept = [(i, m) for i, m in zip(inputs, recordings) if clean_asr_text(i[0]).action != "drop"]
+    if not kept:
+        return inputs[0]
+    weights = [sum(x.get("duration_s") or 0 for x in m) for _, m in kept]
+    total = sum(weights)
+    loss = sum((i[1] or 0) * w for (i, _), w in zip(kept, weights)) / total if total else None
+    return " ".join(i[0].strip() for i, _ in kept), loss, False if any(i[2] is False for i, _ in kept) else None
+
+
 def _respond_recording(r: Responder, sides: list[Path], a) -> Turn | None:
-    metas = _load_transcribed(sides)
-    if metas is None:
+    return _respond_recordings(r, [sides], a)
+
+
+def _respond_recordings(r: Responder, recordings: list[list[Path]], a) -> Turn | None:
+    """Answer one request made of one or more recordings, each with one or more sidecars."""
+    loaded = [_load_transcribed(sides) for sides in recordings]
+    sides = [s for rec in recordings for s in rec]
+    if any(m is None for m in loaded):
         print(f"{', '.join(s.name for s in sides)}: no transcript yet (run `python -m invisirx transcribe` "
               "on the WAV)", file=sys.stderr)
         return None
     side = sides[0]
-    text, loss, reliable = _joined_input(metas)
+    text, loss, reliable = _joined_recordings(loaded)
+    metas = [m for rec in loaded for m in rec]
     if isinstance(r.player, WavPlayer):
         r.player.path = Path(a.out_wav) / f"{side.stem}_reply.wav" if Path(a.out_wav).suffix != ".wav" \
             else r.player.path
@@ -194,36 +218,101 @@ def cmd_respond(a) -> int:
     return 0
 
 
+# A recording that shows no sign of life for this long is treated as abandoned, not as still running.
+STALE_S = 60.0
+
+
+@dataclass
+class _Recording:
+    sides: list[Path]
+    start: float
+    end: float
+
+
+def _recording_times(sides: list[Path], metas: list[dict]) -> tuple[float, float]:
+    """When it started, and when its transcript was ready.
+
+    The pause counts from the transcript, not from the last sample: `record --transcribe` cannot start
+    the next recording before that, so counting earlier would cut a question short on a slow computer.
+    """
+    end = max(s.stat().st_mtime for s in sides)
+    try:
+        start = float(calendar.timegm(time.strptime(metas[0]["started_utc"], "%Y-%m-%dT%H:%M:%SZ")))
+    except (KeyError, TypeError, ValueError):
+        start = end - sum(m.get("duration_s") or 0 for m in metas)
+    return min(start, end), end
+
+
+def _scan(folder: Path, seen: set[Path], started: float) -> tuple[list[_Recording], bool]:
+    """(unanswered recordings in the order they were made, True if one is still running or being transcribed)."""
+    now, busy, ready = time.time(), False, []
+    for log in folder.glob("*.packets.bin"):
+        stem = log.name.removesuffix(".packets.bin")
+        if not any((folder / f"{stem}{x}.json").exists() for x in ("", "_seg0")):
+            busy |= started - STALE_S < log.stat().st_mtime and now - log.stat().st_mtime < STALE_S
+    done = set(seen)
+    for s in sorted(folder.glob("*.json")):
+        if s in done:
+            continue
+        age = now - s.stat().st_mtime
+        try:
+            meta = json.loads(s.read_text())
+        except (json.JSONDecodeError, OSError):
+            busy |= age < STALE_S    # still being written
+            continue
+        if "response" in meta:
+            seen.add(s)
+            continue
+        parts = _parts(s, meta)
+        done.update(parts)
+        metas = _load_transcribed(parts)
+        if metas is None or age < 0.5:
+            busy |= age < STALE_S    # the WAV is saved; its transcript (or its other half) comes a moment later
+            continue
+        ready.append(_Recording(parts, *_recording_times(parts, metas)))
+    return sorted(ready, key=lambda x: (x.end, x.sides[0].name)), busy
+
+
+def _next_request(ready: list[_Recording], busy: bool, pause: float, now: float) -> list[_Recording]:
+    """The recordings of the oldest finished request, or [] while more of it may still come.
+
+    Recordings belong together when the next one starts within `pause` seconds of the last one's end.
+    """
+    if not ready:
+        return []
+    n = 1
+    while n < len(ready) and pause > 0 and ready[n].start - ready[n - 1].end <= pause:
+        n += 1
+    if n == len(ready) and pause > 0 and (busy or now - ready[-1].end < pause):
+        return []
+    return ready[:n]
+
+
 def cmd_follow(a) -> int:
-    """Answer each new transcript that `invisirx record --transcribe` writes into a folder."""
+    """Answer new transcripts that `invisirx record --transcribe` writes into a folder.
+
+    Pieces of one long question are joined: nothing is answered until --pause seconds pass
+    without a new recording.
+    """
+    if a.pause < 0:
+        raise ValueError("--pause cannot be negative")
     r = _responder(a)
     folder = Path(a.folder)
-    seen: set[Path] = set()
-    if not a.include_existing:
-        seen = {p for p in folder.glob("*.json")}
-    answered = 0
-    print(f"Watching {folder} for new transcripts (Ctrl-C to stop).")
+    seen: set[Path] = set() if a.include_existing else set(folder.glob("*.json"))
+    answered, started = 0, time.time()
+    print(f"Watching {folder} for new transcripts, answering after a {a.pause:g} s pause (Ctrl-C to stop).")
     try:
         while True:
-            for s in sorted(folder.glob("*.json")):
-                if s in seen or time.time() - s.stat().st_mtime < 0.5:
-                    continue
-                try:
-                    meta = json.loads(s.read_text())
-                except (json.JSONDecodeError, OSError):
-                    continue  # still being written
-                if "response" in meta:
-                    seen.add(s)
-                    continue
-                parts = _parts(s, meta)
-                if _load_transcribed(parts) is None:
-                    continue  # the WAV is saved; its transcript (or its other half) comes a moment later
-                seen.update(parts)
-                _respond_recording(r, parts, a)
-                answered += 1
-                if a.exit_after and answered >= a.exit_after:
-                    return 0
-            time.sleep(a.poll)
+            ready, busy = _scan(folder, seen, started)
+            request = _next_request(ready, busy, a.pause, time.time())
+            if not request:
+                time.sleep(a.poll)
+                continue
+            seen.update(s for rec in request for s in rec.sides)
+            _respond_recordings(r, [rec.sides for rec in request], a)
+            answered += 1
+            if a.exit_after and answered >= a.exit_after:
+                return 0
     except KeyboardInterrupt:
         return 0
 
@@ -410,9 +499,12 @@ def main(argv=None) -> int:
 
     s = sub.add_parser("follow", help="watch a recordings folder and answer each new transcript")
     s.add_argument("folder", nargs="?", default="recordings")
-    s.add_argument("--poll", type=float, default=0.5)
+    s.add_argument("--poll", type=float, default=0.25)
+    s.add_argument("--pause", type=float, default=3.0, metavar="S",
+                   help="answer after this many seconds without a new recording; recordings closer together "
+                        "than this are one question (default 3, 0 answers every recording by itself)")
     s.add_argument("--include-existing", action="store_true", help="also answer transcripts already there")
-    s.add_argument("--exit-after", type=int, help="stop after answering this many transcripts")
+    s.add_argument("--exit-after", type=int, help="stop after answering this many questions")
     llm_args(s)
     voice_args(s)
     s.set_defaults(fn=cmd_follow)

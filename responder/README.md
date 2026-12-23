@@ -44,7 +44,7 @@ python -m invisitalk respond ../receiver/recordings/*.json     # answer saved tr
 python -m invisitalk follow ../receiver/recordings             # answer each new one as it appears
 ```
 
-With the receiver, the live loop today is two terminals: `python -m invisirx record --transcribe` in one, and `python -m invisitalk follow recordings` in the other. Each recording gets its reply when the receiver writes its transcript. Real-time segmentation inside one recording (voice activity detection while streaming) is the next step.
+With the receiver, the live loop today is two terminals: `python -m invisirx record --transcribe` in one, and `python -m invisitalk follow recordings` in the other. A long question can be recorded in pieces: `follow` joins recordings that are less than 3 seconds apart, counted from the transcript, and answers after that pause (`--pause S` changes it, `--pause 0` answers each recording by itself). Real-time segmentation inside one recording (voice activity detection while streaming) is the next step.
 
 `respond` and `follow` write a `response` block into each sidecar: what was heard, what the cleanup changed, what was sent to the LLM, the reply and the timings.
 
