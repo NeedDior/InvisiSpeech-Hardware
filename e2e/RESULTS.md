@@ -60,7 +60,7 @@ fixed**: it needs a decision on how the wearer signals "I'm done".
 | Link drop mid-question | Was answered as two questions. Fixed |
 | Recording over 30 s | The end, often the question itself, was silently lost. Fixed |
 | GPT rejects, rate-limits or errors | Local model answers |
-| GPT hangs | Took 32 s to switch to the local model. Now about 16 s |
+| GPT hangs | Took 32 s to switch to the local model. The wait is now capped at about 16 s (calculated, not timed) |
 | Headphones gone | Reported as answered, with no sound. Now reported as not played |
 
 ## Bugs fixed here
