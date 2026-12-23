@@ -24,6 +24,7 @@
 
 #include "block_queue.h"
 #include "config.h"
+#include "level_meter.h"
 #include "packet.h"
 #include "streamer.h"
 
@@ -44,7 +45,7 @@
 #endif
 
 static const uint16_t kSampleRateHz = 8000;
-static const uint16_t kInfoLen = 28;
+static const uint16_t kInfoLen = 30;
 
 BLEService gService(UUID_SERVICE);
 BLECharacteristic gAudioChr(UUID_AUDIO);
@@ -65,6 +66,7 @@ static volatile bool gPasskeyShown = false;
 
 static bool gStreaming = false;
 static bool gStreamerStarted = false;  // false until the first block after start
+static uint8_t gWarmupBlocks = 0;       // blocks still to discard after sensor power-on
 static uint32_t gLastStatsMs = 0;
 static uint32_t gLastInfoMs = 0;
 
@@ -108,7 +110,16 @@ static bool startPdm() {
   bq_reset(&gQueue);  // PDM is stopped here, so the interrupt cannot race this
   PDM.onReceive(onPdmData);
   PDM.setBufferSize(PDM_BLOCK_SAMPLES * 2);
-  return PDM.begin(1, 16000) == 1;
+#if SENSOR == SENSOR_V2S200D
+  PDM.setPins(SENSOR_PIN_DATA, SENSOR_PIN_CLK, SENSOR_PIN_PWR);
+#endif
+  gWarmupBlocks = SENSOR_WARMUP_BLOCKS;
+  // 16 kHz makes the library use a 1.280 MHz clock, inside the V2S200D's 1.2 to
+  // 3.3 MHz normal mode, and sample DATA on the falling edge, which is where the
+  // V2S200D is valid with SELECT high.
+  if (PDM.begin(1, 16000) != 1) return false;
+  PDM.setGain(SENSOR_PDM_GAIN);  // after begin(), which resets it to the default
+  return true;
 }
 
 // ------------------------------------------------------------- streaming ----
@@ -149,6 +160,11 @@ static void stopStreaming() {
 static void pumpAudio() {
   const AudioBlock* b;
   while ((b = bq_peek(&gQueue)) != nullptr) {
+    if (gWarmupBlocks > 0) {
+      gWarmupBlocks--;
+      bq_pop(&gQueue);
+      continue;
+    }
     if (!gStreamerStarted) {
       const uint16_t payload = streamer_payload_for_mtu(currentMtu(), PREFERRED_PAYLOAD_BYTES);
       streamer_start(&gStreamer, AUDIO_GAIN, payload, b->start16);
@@ -191,6 +207,8 @@ static void updateInfo() {
   put32(info + 16, gStreamer.stats.packets_failed);
   put32(info + 20, gStreamer.stats.samples_missing);
   put32(info + 24, gStreamer.stats.samples_clipped);
+  info[28] = SENSOR;
+  info[29] = SENSOR_PDM_GAIN;
   gInfoChr.write(info, kInfoLen);
 }
 
@@ -290,17 +308,68 @@ static void startAdvertising() {
   Bluefruit.Advertising.start(0);
 }
 
+// ---------------------------------------------------------- wiring test ----
+// Reads the sensor for about half a second and prints its raw level. Needs no
+// laptop software or pairing, only the serial monitor.
+static void wiringTest() {
+  if (gStreaming) {
+    Serial.println("Stop streaming first");
+    return;
+  }
+  if (!startPdm()) {
+    Serial.println("ERROR: PDM start failed");
+    return;
+  }
+  LevelMeter m;
+  level_reset(&m);
+  const uint32_t t0 = millis();
+  while (millis() - t0 < 600) {
+    const AudioBlock* b = bq_peek(&gQueue);
+    if (!b) {
+      delay(1);
+      continue;
+    }
+    if (gWarmupBlocks > 0)
+      gWarmupBlocks--;
+    else
+      level_push(&m, b->samples, b->n);
+    bq_pop(&gQueue);
+  }
+  PDM.end();
+  Serial.print("wiring test: samples=");
+  Serial.print(m.n);
+  if (m.n) {
+    Serial.print(" min=");
+    Serial.print(m.min);
+    Serial.print(" max=");
+    Serial.print(m.max);
+    Serial.print(" mean=");
+    Serial.print(level_mean(&m), 1);
+    Serial.print(" rms=");
+    Serial.print(level_ac_rms(&m), 1);
+  }
+  Serial.println();
+  switch (level_verdict(&m)) {
+    case LEVEL_NO_DATA: Serial.println("NO DATA: PDM did not run"); break;
+    case LEVEL_FLAT: Serial.println("FLAT: check power, CLK, DATA and which way the flex is inserted"); break;
+    case LEVEL_CLIPPING: Serial.println("CLIPPING: signal present but too loud, or a loose wire"); break;
+    case LEVEL_ALIVE: Serial.println("ALIVE: tap the sensor and run again, rms should rise"); break;
+  }
+}
+
 // ---------------------------------------------------------- serial menu ----
 static void handleSerial() {
   while (Serial.available()) {
     const int ch = Serial.read();
     if (ch == 's') {
       printStats();
+    } else if (ch == 'w') {
+      wiringTest();
     } else if (ch == 'c') {
       Bluefruit.Periph.clearBonds();
       Serial.println("All bonds cleared. Remove the device from the laptop's Bluetooth list too.");
     } else if (ch == 'h' || ch == '?') {
-      Serial.println("s = stats, c = clear bonds, h = help");
+      Serial.println("s = stats, w = wiring test, c = clear bonds, h = help");
     }
   }
 }
@@ -314,6 +383,17 @@ void setup() {
   led(LED_RED, false);
   led(LED_GREEN, false);
   led(LED_BLUE, false);
+
+  // Seeed: do not hold P0.14 high while a battery charges, or P0.31 can reach its
+  // 3.6 V limit. The core sets it high at boot. Low costs about 3 uA of battery.
+  pinMode(VBAT_ENABLE, OUTPUT);
+  digitalWrite(VBAT_ENABLE, LOW);
+
+#if SENSOR == SENSOR_V2S200D
+  // Keep the onboard air microphone unpowered.
+  pinMode(PIN_PDM_PWR, OUTPUT);
+  digitalWrite(PIN_PDM_PWR, LOW);
+#endif
 
   Bluefruit.autoConnLed(false);
   Bluefruit.configPrphBandwidth(BANDWIDTH_MAX);  // ATT MTU up to 247, larger event length
@@ -349,10 +429,15 @@ void setup() {
   startAdvertising();
 
   Serial.println("InvisiSpeech firmware v0.2");
+#if SENSOR == SENSOR_V2S200D
+  Serial.println("Sensor: external V2S200D (PWR D3, CLK D4, DATA D5)");
+#else
+  Serial.println("Sensor: onboard microphone");
+#endif
 #if SECURITY_MODE == SECURITY_OPEN
   Serial.println("WARNING: SECURITY_OPEN, audio is unencrypted. Debug only.");
 #endif
-  Serial.println("Advertising as " DEVICE_NAME ". Serial: s = stats, c = clear bonds");
+  Serial.println("Advertising as " DEVICE_NAME ". Serial: s = stats, w = wiring test, c = clear bonds");
 }
 
 // ------------------------------------------------------------------ loop ----

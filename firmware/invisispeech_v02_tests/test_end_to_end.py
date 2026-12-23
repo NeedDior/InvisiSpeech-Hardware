@@ -265,7 +265,11 @@ def test_malformed_packets_rejected(tmp_path):
 
 def test_info_characteristic_layout():
     data = struct.pack("<BBBBHHHHIIII", 2, 0, 2, 2, 8000, 400, 247, 1000, 10, 1, 128, 5)
-    assert pv.parse_info(data + b"\x64\x00") == pv.parse_info(data)  # unknown trailing fields are ignored
+    assert pv.parse_info(data).sensor is None and pv.parse_info(data).pdm_gain_db is None  # older 28-byte builds
+    new = pv.parse_info(data + b"\x01\x50")
+    assert new.sensor == 1 and new.pdm_gain_db == 20.0
+    assert pv.parse_info(data + b"\x00\x14").pdm_gain_db == -10.0
+    assert pv.parse_info(data + b"\x01\x50\x64\x00") == new  # unknown trailing fields are ignored
     with pytest.raises(pv.PacketError):
         pv.parse_info(data[:27])
     info = pv.parse_info(data)
