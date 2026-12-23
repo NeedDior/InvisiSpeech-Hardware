@@ -156,7 +156,7 @@ _PHRASES = [  # longest first; applied on the lower-cased, number-converted text
     (r"\b(?:a |one |1 )?third of\b", " 1/3 * "),
     (r"\bmultiplied by\b", " * "), (r"\btimes\b", " * "), (r"(?<=\d) time (?=\d)", " * "), (r"(?<=\d)\s*x\s*(?=\d)", " * "), (r"\bmultiply\b", " * "),
     (r"\bdivided by\b", " / "), (r"\bdivide by\b", " / "), (r"\bover\b", " / "),
-    (r"\bplus\b", " + "), (r"\badded to\b", " + "), (r"\band\b", " + "),
+    (r"\bplus\b", " + "), (r"\badded to\b", " + "),
     (r"\bminus\b", " - "), (r"\btake away\b", " - "), (r"\bless\b", " - "),
     (r"\bto the power of\b", " ** "), (r"\braised to the power of\b", " ** "), (r"\braised to\b", " ** "),
     (r"\bto the\b", " ** "),
@@ -176,17 +176,27 @@ def _words_to_number(ws: list[str]) -> str | None:
         if whole is None or not frac or len(frac) != len(ws) - i - 1:
             return None
         return f"{whole}.{''.join(frac)}"
-    total, cur = 0, 0
+    # `room` is what the next small word must stay under: "twenty five" is 25, but "twelve fifteen"
+    # and "one two three" are not one number, so they give None instead of a sum.
+    total, cur, room, last_scale = 0, 0, 100, 10**12
     for w in ws:
-        if w in _SMALL:
-            cur += _SMALL[w]
-        elif w in _TENS:
-            cur += _TENS[w]
+        if w in _SMALL or w in _TENS:
+            v = _SMALL.get(w, _TENS.get(w))
+            if v >= room or (v == 0 and len(ws) > 1):
+                return None
+            cur += v
+            room = 10 if w in _TENS else 0
         elif w == "hundred":
+            if cur >= 100:
+                return None
             cur = (cur or 1) * 100
+            room = 100
         elif w in _SCALES:
-            total += (cur or 1) * _SCALES[w]
-            cur = 0
+            if _SCALES[w] >= last_scale:
+                return None
+            last_scale = _SCALES[w]
+            total += (cur or 1) * last_scale
+            cur, room = 0, 100
         else:
             return None
     return str(total + cur)
@@ -204,14 +214,43 @@ def words_to_digits(text: str) -> str:
                 n = _words_to_number(run)
                 out.extend([n] if n is not None else run)
             run.clear()
-    for tok in re.findall(r"[a-z]+|[^a-z\s]+", text.lower().replace("-", " ")):
+    toks = re.findall(r"[a-z]+|[^a-z\s]+", text.lower().replace("-", " "))
+    for i, tok in enumerate(toks):
+        nxt = toks[i + 1] if i + 1 < len(toks) else ""
         if tok in _NUMWORDS:
             run.append(tok)
+        elif tok == "and" and run and run[-1] in _SCALES and nxt in _NUMWORDS and nxt not in ("a", "an"):
+            continue  # "one hundred and twenty five" is one number
         else:
             flush()
             out.append(tok)
     flush()
     return " ".join(out)
+
+
+def numbers_in(text: str) -> list[float]:
+    """Every number in a reply, in digits or words; "17 dollars and 20 cents" counts as 17.2 as well."""
+    t = words_to_digits(text or "")
+    t = re.sub(r"(?<=\d),(?=\d{3})", "", t)
+    t = re.sub(r"(?<=\d) \. (?=\d)", ".", t)
+    out = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", t)]
+    for d, c in re.findall(r"(\d+) (?:dollars?|euros?|pounds?) (?:and )?(\d{1,2}) (?:cents?|pence)", t):
+        out.append(int(d) + int(c) / 100)
+    return out
+
+
+def contradicts(reply: str, results: list[str]) -> bool:
+    """True if the reply names numbers but none is near any calculator result.
+
+    Near means within 1 or 1 percent, so rounding ("about 38", "3 buses" for 2.84) passes.
+    A reply without numbers cannot be checked and passes too. So does any reply after a failed
+    calculation: the model may have worked out the rest itself, and it is often right.
+    """
+    if any(v.startswith("error") for v in results):
+        return False
+    want = [float(v) for v in results if re.fullmatch(r"-?\d+(?:\.\d+)?", v)]
+    got = numbers_in(reply)
+    return bool(want and got) and not any(abs(g - w) <= max(1.0, abs(w) / 100) for g in got for w in want)
 
 
 @dataclass
@@ -237,6 +276,8 @@ def solve_spoken(text: str) -> SpokenMath | None:
     t = re.sub(r"\b(?:the )?cube root of\b", " cbrt ", t)
     for rx, rep in _PHRASES:
         t = re.sub(rx, rep, t)
+    if re.search(r"[-+]\s*\d+(?:\.\d+)?\s*(?:%|/100)(?!\s*\*)", t):
+        return None  # "100 plus 10 percent" means 110 to most people, not 100.1: let the LLM work it out
     t = t.replace("×", " * ").replace("÷", " / ").replace("^", " ** ")
     t = re.sub(r"\b(sqrt|cbrt)\s+(\d+(?:\.\d+)?)", r"\1(\2)", t)
     t = re.sub(r"\s+", " ", t).strip(" =")
@@ -274,12 +315,28 @@ def solve_spoken(text: str) -> SpokenMath | None:
 CALC_RE = re.compile(r"^\s*CALC:\s*(.+?)\s*$", re.M)
 
 
-def run_calcs(reply: str) -> list[tuple[str, str]]:
-    """Evaluate every 'CALC: expr' line in an LLM reply -> [(expr, result or error)]."""
+def _resolve(expr: str, results: list[str]) -> str:
+    """Small models write 'x = 15 / 3', '20 - RESULT' or '30 - (RESULT 1 + RESULT 2)'; turn those into plain math."""
+    e = re.sub(r"^\s*[A-Za-z_]\w*\s*=(?!=)", "", expr).replace("CALC:", "")
+
+    def value(m: re.Match) -> str:
+        i = int(m.group(1)) - 1 if m.group(1) else len(results) - 1
+        ok = 0 <= i < len(results) and re.fullmatch(r"-?\d+(?:\.\d+)?", results[i])
+        return f"({results[i]})" if ok else m.group()   # unknown: evaluate() reports the error
+    return re.sub(r"\bRESULT(?:[ _]?(\d+))?\b", value, e).strip()
+
+
+def run_calcs(reply: str, earlier: list[str] = ()) -> list[tuple[str, str]]:
+    """Evaluate every 'CALC: expr' line in an LLM reply -> [(expr, result or error)].
+
+    `earlier` holds the results of this turn's previous rounds, so that a line can refer to them:
+    RESULT is the latest one, RESULT 1 the first.
+    """
     out = []
     for expr in CALC_RE.findall(reply or "")[:6]:
         try:
-            out.append((expr, format_number(evaluate(expr), sig=10)))
+            known = [*earlier, *(v for _, v in out)]
+            out.append((expr, format_number(evaluate(_resolve(expr, known)), sig=10)))
         except MathError as e:
             out.append((expr, f"error: {e}"))
     return out

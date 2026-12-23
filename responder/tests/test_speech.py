@@ -1,3 +1,5 @@
+import sys
+import types
 import wave
 
 import numpy as np
@@ -33,8 +35,6 @@ def test_tts_deterministic_and_wav(tts, tmp_path):
 
 def test_sounddevice_player_order_and_wake_silence(monkeypatch):
     """Real-time player against a stand-in for python-sounddevice (no audio device in CI)."""
-    import sys
-    import types
 
     written, opened = [], {}
 
@@ -52,7 +52,8 @@ def test_sounddevice_player_order_and_wake_silence(monkeypatch):
             assert x.ndim == 2 and x.shape[1] == 1 and x.dtype == np.float32
             written.append(x[:, 0].copy())
 
-    monkeypatch.setitem(sys.modules, "sounddevice", types.SimpleNamespace(OutputStream=Stream))
+    monkeypatch.setitem(sys.modules, "sounddevice", types.SimpleNamespace(
+        OutputStream=Stream, _terminate=lambda: None, _initialize=lambda: None))
     from invisitalk.speech import SoundDevicePlayer
 
     p = SoundDevicePlayer(device="Headphones", wake_silence_s=0.25)
@@ -85,3 +86,51 @@ def test_volume_and_tones(tts, tmp_path):
     assert abs(peak(tmp_path / "b.wav") / peak(tmp_path / "a.wav") - 0.5) < 0.01
     t = tone("missed", 16000)
     assert 0 < np.abs(t).max() <= 0.15 and len(t) < 0.2 * 16000 and abs(t[0]) < 1e-3
+
+
+def _fake_sounddevice(monkeypatch, name, fail=None):
+    played = []
+
+    class Stream:
+        def __init__(self, **kw):
+            if fail:
+                raise fail
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def write(self, x):
+            played.append(len(x))
+    monkeypatch.setitem(sys.modules, "sounddevice", types.SimpleNamespace(
+        OutputStream=Stream, _terminate=lambda: None, _initialize=lambda: None,
+        query_devices=lambda device, kind: {"name": name()}))
+    return played
+
+
+def test_reply_is_refused_when_headphones_drop_and_a_loudspeaker_takes_over(tts, monkeypatch):
+    from invisitalk.llm import EchoBackend
+    from invisitalk.pipeline import Responder
+    from invisitalk.speech import SoundDevicePlayer
+
+    output = ["AirPods Pro"]
+    played = _fake_sounddevice(monkeypatch, lambda: output[0])
+    r = Responder(EchoBackend(), tts, SoundDevicePlayer(allow_speakers=False))
+    assert r.handle("what is 2 plus 3").played is True and played
+    played.clear()
+    output[0] = "MacBook Pro Speakers"
+    t = r.handle("what is 2 plus 4")
+    assert t.played is False and not played and "loudspeaker" in t.error
+    assert t.reply_raw == "2 plus 4 is 6."  # the answer itself is kept in the record
+
+
+def test_missing_output_device_is_reported(tts, monkeypatch):
+    from invisitalk.llm import EchoBackend
+    from invisitalk.pipeline import Responder
+    from invisitalk.speech import SoundDevicePlayer
+
+    _fake_sounddevice(monkeypatch, lambda: "x", fail=OSError("no output device"))
+    t = Responder(EchoBackend(), tts, SoundDevicePlayer()).handle("what is 2 plus 3")
+    assert t.played is False and "no output device" in t.error

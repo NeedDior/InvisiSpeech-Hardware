@@ -172,6 +172,8 @@ class Recorder:
             if per_stream_extra:
                 meta.update(per_stream_extra(s.stream))
             meta["wav"] = wav_path.name
+            # A link drop splits one question into several files; the response stage joins them again.
+            meta["recording"] = {"name": stem, "segment": i, "segments": len(segs)}
             if self.raw_log_path:
                 meta["raw_packet_log"] = self.raw_log_path.name
             wav_path.with_suffix(".json").write_text(json.dumps(meta, indent=2, default=str))

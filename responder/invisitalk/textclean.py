@@ -30,6 +30,11 @@ HALLUCINATIONS = frozenset({
     "please subscribe", "subscribe", "like and subscribe", "so", "uh", "um", "hmm", "mm", "oh",
     "the end", "subtitles by the amaraorg community", "okay", "i", "a",
 })
+# A repeated run made only of these is arithmetic ("five times five times five"), not a decoder loop.
+_MATH_WORDS = frozenset(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million "
+    "billion point half third quarter plus minus times over x multiplied divided by percent of squared cubed".split())
 # Below this many words the text alone rarely carries a clear request.
 SHORT_WORDS = 2
 
@@ -55,11 +60,16 @@ def normalize_key(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def _is_arithmetic(key: list[str]) -> bool:
+    return all(w in _MATH_WORDS or re.fullmatch(r"[\d ]+", w) for w in key)
+
+
 def collapse_repeats(words: list[str], max_n: int = 6) -> tuple[list[str], bool]:
     """Collapse immediate repeats of any 1..max_n word sequence ("a b a b a b" -> "a b").
 
     A single repeat of one word ("very very") is normal speech and kept; a run of
     three or more, or any repeated multi-word phrase, is treated as a decoder loop.
+    Runs of numbers and operators are kept: "2 plus 2 plus 2" must not become "2 plus 2".
     """
     changed = False
     out = list(words)
@@ -74,7 +84,8 @@ def collapse_repeats(words: list[str], max_n: int = 6) -> tuple[list[str], bool]
             while len(chunk) == n and [normalize_key(w) for w in out[j:j + n]] == key:
                 j += n
                 reps += 1
-            if reps >= (3 if n == 1 else 2) and all(key) and (n == 1 or len(set(key)) > 1):
+            if reps >= (3 if n == 1 else 2) and all(key) and (n == 1 or len(set(key)) > 1) \
+                    and not _is_arithmetic(key):
                 res.extend(chunk)
                 i = j
                 changed = True

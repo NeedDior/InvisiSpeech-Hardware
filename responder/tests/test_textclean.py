@@ -64,3 +64,11 @@ def test_wer_normalizes_numbers():
     assert wer("a high of twenty degrees", "A high of 20 degrees.") == 0
     assert wer("three hundred eighty four thousand kilometers", "384,000 kilometers") == 0
     assert wer("one two three", "one three") == 1 / 3
+
+
+def test_arithmetic_is_not_a_decoder_loop():
+    for q in ("what is 5 times 5 times 5", "2 plus 2 plus 2", "what is 50% of 50% of 200"):
+        r = clean_asr_text(q)
+        assert r.text == q and "collapsed_repeats" not in r.flags
+    r = clean_asr_text("what is 5 times 5 what is 5 times 5 what is 5 times 5")
+    assert r.text == "what is 5 times 5" and "collapsed_repeats" in r.flags

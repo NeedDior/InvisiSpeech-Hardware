@@ -3,7 +3,7 @@ from fractions import Fraction
 import pytest
 
 from invisitalk.llm import Backend, LLMReply
-from invisitalk.mathsolve import MathError, evaluate, format_number, run_calcs, solve_spoken
+from invisitalk.mathsolve import MathError, contradicts, evaluate, format_number, numbers_in, run_calcs, solve_spoken
 from invisitalk.pipeline import CALC_FAILED_REPLY, Responder
 
 
@@ -22,13 +22,18 @@ from invisitalk.pipeline import CALC_FAILED_REPLY, Responder
     ("What is 2 plus 3 times 4?", "2 plus 3 times 4 is 14."),
     ("what is 9 minus 15", "9 minus 15 is -6."),
     ("what is two point five times four", "2.5 times 4 is 10."),
+    ("what is one hundred and twenty five times four", "125 times 4 is 500."),
+    ("what is two hundred and five minus one hundred and ten", "205 minus 110 is 95."),
+    ("what is one thousand two hundred and thirty four plus one", "1234 plus 1 is 1235."),
 ])
 def test_spoken_math(q, ans):
     assert solve_spoken(q).answer == ans
 
 
 @pytest.mark.parametrize("q", ["what is the capital of France", "what is 5", "how do you spell necessary",
-                               "what is 3 apples plus 4 apples", "call my mother", "what is 5 divided by 0"])
+                               "what is 3 apples plus 4 apples", "call my mother", "what is 5 divided by 0",
+                               "what is 100 plus 10 percent", "what is 100 minus 10%",   # 110 and 90 to most people
+                               "one two three plus four", "what is twelve fifteen plus one", "what is 3 and 4"])
 def test_not_plain_math_goes_to_llm(q):
     assert solve_spoken(q) is None
 
@@ -110,3 +115,46 @@ def test_eval_runs_end_to_end(tmp_path):
     import json
     s = json.loads((tmp_path / "x.json").read_text())["summary"]["math_arithmetic"]
     assert s["direct_math"] == s["correct"] == s["n"] == 14
+
+
+def test_repeated_factors_reach_the_math_solver_intact():
+    b = Scripted([])
+    assert Responder(b).handle("what is five times five times five").reply_raw == "5 times 5 times 5 is 125."
+    assert Responder(b).handle("what is 2 plus 2 plus 2").reply_raw == "2 plus 2 plus 2 is 6."
+    assert b.calls == []
+
+
+def test_numbers_in_replies():
+    assert 17.2 in numbers_in("The tip is seventeen dollars and twenty cents.")
+    assert numbers_in("It is 1,250.") == [1250.0]
+
+
+def test_reply_that_contradicts_the_calculator_is_not_spoken():
+    # Seen with qwen3.5:4b: RESULT 17.2, reply "eight dollars and sixty-four cents".
+    wrong = "The tip is eight dollars and sixty-four cents."
+    b = Scripted(["CALC: 86*0.2", wrong, "The tip is 17.2 dollars."])
+    t = Responder(b).handle("what is a twenty percent tip on a bill of eighty six dollar")
+    assert t.reply_raw == "The tip is 17.2 dollars." and t.llm["contradicted_calculator"] == wrong
+    b = Scripted(["CALC: 86*0.2", wrong, wrong])
+    assert Responder(b).handle("a twenty percent tip on eighty six dollar").reply_raw == "The calculator says 17.2."
+    # After a failed calculation there is nothing sure to check against: keep the model's answer.
+    b = Scripted(["CALC: 156/12\nCALC: foo", "You need 9 rolls of fence."])
+    assert Responder(b).handle("how many rolls of fence").reply_raw == "You need 9 rolls of fence."
+
+
+def test_rounded_replies_do_not_count_as_contradictions():
+    assert not contradicts("You need 3 buses.", ["2.844444444"])
+    assert not contradicts("It is about 38 degrees.", ["37.77777778"])
+    assert not contradicts("Yes, that is cheaper.", ["12"])
+    assert not contradicts("The change is five dollars.", ["12", "3", "5"])
+    assert contradicts("It is 40.", ["12", "31.5"])
+
+
+def test_calculator_accepts_references_to_earlier_results():
+    # All of these came from qwen3.5:4b and used to be errors.
+    assert run_calcs("CALC: 4*3 + 2*1.5\nCALC: 20 - RESULT")[1][1] == "5"
+    assert run_calcs("CALC: 20 - RESULT", ["12", "15"])[0][1] == "5"
+    assert run_calcs("CALC: 30*0.4\nCALC: 30/3\nCALC: 30 - (RESULT 1 + RESULT 2)")[2][1] == "8"
+    assert run_calcs("CALC: 30 - (CALC: 30 * 0.40) - (CALC: 30 * (1/3))")[0][1] == "8"
+    assert run_calcs("CALC: x = 15 / 3")[0][1] == "5"
+    assert run_calcs("CALC: 20 - RESULT")[0][1].startswith("error")

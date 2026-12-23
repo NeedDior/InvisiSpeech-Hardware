@@ -57,3 +57,37 @@ def test_unreachable_local_llm_is_reported(tmp_path, capsys):
     assert main(["ask", "what time is it", "--backend", "ollama", "--llm-url", "http://127.0.0.1:9",
                  "--no-audio"]) == 1
     assert "cannot reach" in capsys.readouterr().err
+
+
+def _segment(folder, i, n, text, loss=0.0):
+    d = {"loss_ratio": loss, "duration_s": 4.0, "recording": {"name": "q", "segment": i, "segments": n}}
+    if text is not None:
+        d["transcript"] = {"text": text, "reliable": loss <= 0.05}
+    p = folder / f"q_seg{i}.json"
+    p.write_text(json.dumps(d))
+    os.utime(p, (time.time() - 2, time.time() - 2))
+    return p
+
+
+def test_question_split_by_a_link_drop_is_answered_once(tmp_path):
+    a = _segment(tmp_path, 0, 2, "Maria buys four notebooks that cost three dollars")
+    b = _segment(tmp_path, 1, 2, "each how much does she pay")
+    assert main(["respond", str(a), str(b), "--backend", "echo", "--no-audio"]) == 0
+    resp = json.loads(a.read_text())["response"]
+    assert resp["input_text"] == "Maria buys four notebooks that cost three dollars each how much does she pay"
+    assert resp["clean"]["low_confidence"] and "part of the audio was lost" in resp["sent_to_llm"]
+    assert json.loads(b.read_text())["response"] == {"answered_in": "q_seg0.json"}
+
+
+def test_follow_waits_for_every_part_of_a_split_question(tmp_path):
+    def later():
+        time.sleep(0.2)
+        _segment(tmp_path, 0, 2, "what is the capital")
+        _segment(tmp_path, 1, 2, None)
+        time.sleep(0.5)
+        assert "response" not in json.loads((tmp_path / "q_seg0.json").read_text())
+        _segment(tmp_path, 1, 2, "of France")
+    threading.Thread(target=later, daemon=True).start()
+    assert main(["follow", str(tmp_path), "--backend", "echo", "--no-audio", "--poll", "0.05",
+                 "--exit-after", "1"]) == 0
+    assert json.loads((tmp_path / "q_seg0.json").read_text())["response"]["input_text"] == "what is the capital of France"

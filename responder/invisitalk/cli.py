@@ -29,7 +29,7 @@ def _player(a, stem: str = "reply"):
     dev = a.device
     if dev is not None and dev.isdigit():
         dev = int(dev)
-    player = SoundDevicePlayer(dev)
+    player = SoundDevicePlayer(dev, allow_speakers=getattr(a, "allow_speakers", False))
     if not getattr(a, "allow_speakers", False):
         try:
             name = output_device_name(dev)
@@ -131,28 +131,66 @@ def _sidecar_input(meta: dict):
     return text, loss, tr.get("reliable")
 
 
-def _respond_file(r: Responder, side: Path, a) -> Turn | None:
-    meta = json.loads(side.read_text())
-    text, loss, reliable = _sidecar_input(meta)
-    if text is None:
-        print(f"{side.name}: no transcript yet (run `python -m invisirx transcribe` on its WAV)",
-              file=sys.stderr)
+def _parts(side: Path, meta: dict) -> list[Path]:
+    """Every sidecar of the recording `side` belongs to: a link drop splits one question into several."""
+    rec = meta.get("recording") or {}
+    n = rec.get("segments", 1)
+    return [side.with_name(f"{rec['name']}_seg{i}.json") for i in range(n)] if n > 1 else [side]
+
+
+def _load_transcribed(paths: list[Path]) -> list[dict] | None:
+    """The sidecars' contents, or None while any of them is missing, half written or not transcribed."""
+    metas = []
+    for p in paths:
+        try:
+            m = json.loads(p.read_text())
+        except (json.JSONDecodeError, OSError):
+            return None
+        if _sidecar_input(m)[0] is None:
+            return None
+        metas.append(m)
+    return metas
+
+
+def _joined_input(metas: list[dict]) -> tuple[str, float | None, bool | None]:
+    if len(metas) == 1:
+        return _sidecar_input(metas[0])
+    parts = [_sidecar_input(m) for m in metas]
+    length = sum(m.get("duration_s") or 0 for m in metas)
+    loss = sum((p[1] or 0) * (m.get("duration_s") or 0) for p, m in zip(parts, metas)) / length if length else None
+    # What was mouthed while the link was down is missing and not in the loss figures.
+    return " ".join(p[0].strip() for p in parts if p[0].strip()), loss, False
+
+
+def _respond_recording(r: Responder, sides: list[Path], a) -> Turn | None:
+    metas = _load_transcribed(sides)
+    if metas is None:
+        print(f"{', '.join(s.name for s in sides)}: no transcript yet (run `python -m invisirx transcribe` "
+              "on the WAV)", file=sys.stderr)
         return None
+    side = sides[0]
+    text, loss, reliable = _joined_input(metas)
     if isinstance(r.player, WavPlayer):
         r.player.path = Path(a.out_wav) / f"{side.stem}_reply.wav" if Path(a.out_wav).suffix != ".wav" \
             else r.player.path
     t = r.handle(text, loss_ratio=loss, reliable=reliable, source=str(side))
-    meta["response"] = {"responder_version": __version__, **t.to_dict()}
-    side.write_text(json.dumps(meta, indent=2))
-    print(f"--- {side.name}")
+    for i, (s, meta) in enumerate(zip(sides, metas)):
+        meta["response"] = {"responder_version": __version__, **t.to_dict()} if i == 0 else {"answered_in": side.name}
+        s.write_text(json.dumps(meta, indent=2))
+    print(f"--- {', '.join(s.name for s in sides)}")
     _print_turn(t, a.verbose)
     return t
 
 
 def cmd_respond(a) -> int:
     r = _responder(a)
+    done: set[Path] = set()
     for s in sorted(Path(p) for p in a.sidecars):
-        _respond_file(r, s, a)
+        if s in done:
+            continue
+        parts = _parts(s, json.loads(s.read_text()))
+        done.update(parts)
+        _respond_recording(r, parts, a)
     return 0
 
 
@@ -177,10 +215,11 @@ def cmd_follow(a) -> int:
                 if "response" in meta:
                     seen.add(s)
                     continue
-                if (meta.get("transcript") or {}).get("text") is None:
-                    continue  # the WAV is saved; its transcript comes a moment later
-                seen.add(s)
-                _respond_file(r, s, a)
+                parts = _parts(s, meta)
+                if _load_transcribed(parts) is None:
+                    continue  # the WAV is saved; its transcript (or its other half) comes a moment later
+                seen.update(parts)
+                _respond_recording(r, parts, a)
                 answered += 1
                 if a.exit_after and answered >= a.exit_after:
                     return 0

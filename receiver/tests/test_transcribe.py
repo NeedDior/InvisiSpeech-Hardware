@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from invisirx.session import read_wav
-from invisirx.transcribe import DEFAULT_MODELS, to_whisper_input
+from invisirx.transcribe import DEFAULT_MODELS, MAX_PIECE_S, split_at_pauses, to_whisper_input
 
 MODEL = os.environ.get("INVISIRX_TEST_MODEL", "tiny.en")
 
@@ -18,6 +18,18 @@ MODEL = os.environ.get("INVISIRX_TEST_MODEL", "tiny.en")
 def test_resample_to_16k():
     y = to_whisper_input(np.zeros(8000, np.int16), 8000)
     assert y.dtype == np.float32 and len(y) == 16000 + 2 * 4800
+
+
+def test_long_recordings_are_cut_at_pauses_without_losing_audio():
+    x = np.random.default_rng(0).integers(-5000, 5000, 70 * 8000).astype(np.int16)
+    x[20 * 8000:21 * 8000] = 0
+    x[45 * 8000:46 * 8000] = 0
+    pieces = split_at_pauses(x, 8000)
+    assert np.array_equal(np.concatenate(pieces), x)
+    assert max(len(p) for p in pieces) <= MAX_PIECE_S * 8000
+    cuts = np.cumsum([len(p) for p in pieces])[:-1] / 8000
+    assert len(cuts) == 2 and 20 < cuts[0] < 21 and 45 < cuts[1] < 46
+    assert len(split_at_pauses(x[:20 * 8000], 8000)) == 1
 
 
 @pytest.mark.skipif(not (DEFAULT_MODELS / f"sherpa-onnx-whisper-{MODEL}").exists(), reason="model not downloaded")

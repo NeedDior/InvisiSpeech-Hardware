@@ -20,20 +20,13 @@ import re
 import statistics
 from pathlib import Path
 
-from .mathsolve import words_to_digits
+from .mathsolve import numbers_in
 
 DEFAULT_SET = Path(__file__).resolve().parents[1] / "eval" / "math_english_v1.jsonl"
 
 
 def load(path: Path = DEFAULT_SET) -> list[dict]:
     return [json.loads(ln) for ln in Path(path).read_text(encoding="utf-8").splitlines() if ln.strip()]
-
-
-def numbers_in(text: str) -> list[float]:
-    t = words_to_digits(text or "")
-    t = re.sub(r"(?<=\d),(?=\d{3})", "", t)
-    t = re.sub(r"(?<=\d) \. (?=\d)", ".", t)
-    return [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", t)]
 
 
 def spelled_letters(text: str) -> list[str]:

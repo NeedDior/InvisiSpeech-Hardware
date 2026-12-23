@@ -47,8 +47,8 @@ with only lines of the form
 CALC: <expression>
 using numbers, + - * / ** % ( ) and sqrt, cbrt, log, ln, log10, exp, sin, cos, tan \
 (radians), factorial, round, abs, pi, e. Write percentages as division by 100. You \
-will get back RESULT lines; then give the final answer using those exact values. For \
-word problems, set up each step as its own CALC line.
+will get back RESULT lines; then give the final answer with those exact values, in \
+digits. For word problems, set up each step as its own CALC line.
 
 English: be precise. For spelling, say the letters separated by hyphens, like \
 N-E-C-E-S-S-A-R-Y. For definitions, give the most common meaning in plain words. For \
@@ -283,7 +283,7 @@ class GPTBackend(Backend):
     leaves_laptop = True
 
     def __init__(self, model: str = GPT_DEFAULT_MODEL, allow_cloud: bool = False, effort: str = "low",
-                 max_tokens: int = 2000, timeout: float = 15.0, client=None):
+                 max_tokens: int = 2000, timeout: float = 8.0, client=None):
         if not allow_cloud:
             raise CloudNotAllowed("the gpt backend sends transcripts to OpenAI; pass --allow-cloud "
                                   "(or set INVISITALK_ALLOW_CLOUD=1) to allow that")
@@ -294,6 +294,7 @@ class GPTBackend(Backend):
                 raise LLMError("the gpt backend needs the SDK: pip install openai") from e
             if not os.environ.get("OPENAI_API_KEY"):
                 raise LLMError("the gpt backend needs OPENAI_API_KEY")
+            # One retry, so a stalled connection costs 2 x timeout before the local model takes over.
             client = openai.OpenAI(timeout=timeout, max_retries=1)
         self.client, self.model, self.effort, self.max_tokens = client, model, effort, max_tokens
 

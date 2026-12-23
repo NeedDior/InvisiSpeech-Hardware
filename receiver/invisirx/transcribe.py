@@ -21,6 +21,10 @@ from .protocol import SAMPLE_RATE_HZ
 
 DEFAULT_MODELS = Path(os.environ.get("INVISIRX_MODELS", Path(__file__).resolve().parents[1] / "models"))
 WHISPER_RATE = 16000
+# Whisper reads at most 30 s and sherpa-onnx drops the rest without an error, so longer
+# recordings are cut into pieces at a quiet moment (0.6 s of padding is added to each piece).
+MAX_PIECE_S = 28.0
+MIN_PIECE_S = 14.0
 
 
 def to_whisper_input(pcm: np.ndarray, rate: int = SAMPLE_RATE_HZ) -> np.ndarray:
@@ -33,6 +37,19 @@ def to_whisper_input(pcm: np.ndarray, rate: int = SAMPLE_RATE_HZ) -> np.ndarray:
     # Whisper drops onsets when speech starts at sample 0; pad 0.3 s each side.
     pad = np.zeros(int(0.3 * WHISPER_RATE), dtype=np.float32)
     return np.concatenate([pad, x.astype(np.float32), pad])
+
+
+def split_at_pauses(pcm: np.ndarray, rate: int = SAMPLE_RATE_HZ) -> list[np.ndarray]:
+    """Pieces of at most MAX_PIECE_S that add up to the input, cut in the quietest 0.4 s available."""
+    pcm = np.asarray(pcm)
+    pieces, start, win = [], 0, int(0.4 * rate)
+    while len(pcm) - start > MAX_PIECE_S * rate:
+        lo, hi = start + int(MIN_PIECE_S * rate), start + int(MAX_PIECE_S * rate)
+        power = np.concatenate([[0.0], np.cumsum(pcm[lo:hi].astype(np.float64) ** 2)])
+        cut = lo + int(np.argmin(power[win:] - power[:-win])) + win // 2
+        pieces.append(pcm[start:cut])
+        start = cut
+    return [*pieces, pcm[start:]]
 
 
 def _sha256_files(paths) -> str:
@@ -67,7 +84,10 @@ class WhisperTranscriber:
             num_threads=num_threads)
 
     def transcribe(self, pcm: np.ndarray, rate: int = SAMPLE_RATE_HZ) -> str:
-        s = self._rec.create_stream()
-        s.accept_waveform(WHISPER_RATE, to_whisper_input(pcm, rate))
-        self._rec.decode_stream(s)
-        return s.result.text.strip()
+        texts = []
+        for piece in split_at_pauses(pcm, rate):
+            s = self._rec.create_stream()
+            s.accept_waveform(WHISPER_RATE, to_whisper_input(piece, rate))
+            self._rec.decode_stream(s)
+            texts.append(s.result.text.strip())
+        return " ".join(t for t in texts if t)

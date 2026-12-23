@@ -130,6 +130,10 @@ class Tts:
 
 # --------------------------------------------------------------------------- players
 
+class PlaybackError(RuntimeError):
+    """The reply was made but could not be played (headphones gone, or only a loudspeaker left)."""
+
+
 class Player:
     """Plays float32 chunks in order. ``play`` queues; ``wait`` blocks until done."""
 
@@ -167,9 +171,14 @@ class SoundDevicePlayer(Player):
 
     ``device`` is an index or part of a device name; None uses the system default,
     which is the Bluetooth headphones when they are the selected output.
+
+    The output is looked up again for every reply, because the system switches to the
+    laptop's speakers when headphones disconnect. With ``allow_speakers=False`` such a
+    reply is refused. Failures are raised by ``wait`` as PlaybackError.
     """
 
-    def __init__(self, device: int | str | None = None, wake_silence_s: float = WAKE_SILENCE_S):
+    def __init__(self, device: int | str | None = None, wake_silence_s: float = WAKE_SILENCE_S,
+                 allow_speakers: bool = True):
         try:
             import sounddevice as sd
         except (ImportError, OSError) as e:
@@ -178,6 +187,8 @@ class SoundDevicePlayer(Player):
         self._sd = sd
         self.device = device
         self.wake_silence_s = wake_silence_s
+        self.allow_speakers = allow_speakers
+        self._error: Exception | None = None
         self._q: queue.Queue = queue.Queue()
         self._t: threading.Thread | None = None
         self.first_audio_at: float | None = None
@@ -185,13 +196,30 @@ class SoundDevicePlayer(Player):
     def start(self, sample_rate):
         self.sample_rate = sample_rate
         self.first_audio_at = None
+        self._error = None
         self._q = queue.Queue()
         self._t = threading.Thread(target=self._run, daemon=True)
         self._t.start()
         if self.wake_silence_s > 0:
             self._q.put(np.zeros(int(self.wake_silence_s * sample_rate), np.float32))
 
+    def _check_output(self) -> None:
+        self._sd._terminate()   # PortAudio lists devices once, at start-up; list them again
+        self._sd._initialize()
+        if self.allow_speakers:
+            return
+        name = output_device_name(self.device)
+        if looks_like_loudspeaker(name):
+            raise PlaybackError(f"the output is now {name!r}, which looks like a loudspeaker")
+
     def _run(self):
+        try:
+            self._check_output()
+            self._stream()
+        except Exception as e:  # noqa: BLE001 - PortAudio, unknown device, loudspeaker
+            self._error = e
+
+    def _stream(self):
         with self._sd.OutputStream(samplerate=self.sample_rate, channels=1, dtype="float32",
                                    device=self.device) as s:
             while True:
@@ -210,6 +238,9 @@ class SoundDevicePlayer(Player):
             self._q.put(None)
             self._t.join()
             self._t = None
+        if self._error is not None:
+            e, self._error = self._error, None
+            raise e if isinstance(e, PlaybackError) else PlaybackError(f"{type(e).__name__}: {e}") from e
 
 
 def list_output_devices() -> list[tuple[int, str, bool]]:

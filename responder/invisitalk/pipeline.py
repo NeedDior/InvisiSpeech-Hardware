@@ -18,8 +18,8 @@ from pathlib import Path
 from . import __version__
 from .commands import CommandSet
 from .llm import SYSTEM_PROMPT, Backend, LLMError
-from .mathsolve import CALC_RE, run_calcs, solve_spoken
-from .speech import NullPlayer, Player, Tts, play_tone, speak, text_for_speech
+from .mathsolve import CALC_RE, contradicts, run_calcs, solve_spoken
+from .speech import NullPlayer, PlaybackError, Player, Tts, play_tone, speak, text_for_speech
 from .textclean import clean_asr_text
 
 MISSED_REPLY = "Sorry, I didn't catch that."
@@ -44,6 +44,7 @@ class Turn:
     calcs: list = field(default_factory=list)   # [[expression, result], ...] from the calculator step
     timing_s: dict = field(default_factory=dict)
     error: str | None = None
+    played: bool | None = None   # False: the reply was made but the headphones did not get it; None: nothing to play
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -84,7 +85,11 @@ class Responder:
         """Discreet mode plays a soft tone for 'missed' and 'error'; otherwise says the words."""
         if self.discreet:
             if self.tts is not None:
-                play_tone(kind, self.player, self.tts.sample_rate, self.volume)
+                self._spoke = True
+                try:
+                    play_tone(kind, self.player, self.tts.sample_rate, self.volume)
+                except PlaybackError as e:
+                    self._playback_error = str(e)
             return f"(tone: {kind})"
         return self._say(words, timing)
 
@@ -93,7 +98,7 @@ class Responder:
         r = self.backend.chat(self.system_prompt, convo)
         rounds = 0
         while self.calculator and CALC_RE.search(r.text or "") and rounds < MAX_CALC_ROUNDS:
-            results = run_calcs(r.text)
+            results = run_calcs(r.text, [v for _, v in turn.calcs])
             turn.calcs += [list(x) for x in results]
             convo = [*convo, {"role": "assistant", "content": r.text},
                      {"role": "user", "content": "\n".join(f"RESULT: {e} = {v}" for e, v in results)
@@ -104,13 +109,27 @@ class Responder:
             # Still asking for a calculation: never speak a CALC line.
             left = CALC_RE.sub("", r.text).strip()
             r.text = left or CALC_FAILED_REPLY
+        elif contradicts(r.text, [v for _, v in turn.calcs]):
+            # Small models sometimes get the right RESULT and then say another number.
+            turn.llm["contradicted_calculator"] = r.text
+            r = self.backend.chat(self.system_prompt, [
+                *convo, {"role": "assistant", "content": r.text},
+                {"role": "user", "content": "That does not match the RESULT lines. Give the final spoken answer "
+                                            "again, using the RESULT value exactly, in digits."}])
+            if CALC_RE.search(r.text or "") or contradicts(r.text, [v for _, v in turn.calcs]):
+                r.text = f"The calculator says {turn.calcs[-1][1]}."
         turn.llm["calc_rounds"] = rounds
         return r
 
     def _say(self, text: str, timing: dict) -> str | None:
         if not text or self.tts is None:
             return None
-        st = speak(self.tts, text, self.player, self.volume)
+        self._spoke = True
+        try:
+            st = speak(self.tts, text, self.player, self.volume)
+        except PlaybackError as e:
+            self._playback_error = str(e)
+            return text
         timing.update(tts_first_sentence=st.first_chunk_ready_s, tts_total=st.synth_total_s,
                       audio=st.audio_s, sentences=st.sentences)
         fa = getattr(self.player, "first_audio_at", None)
@@ -119,6 +138,21 @@ class Responder:
         return text
 
     def handle(self, text: str, loss_ratio: float | None = None, reliable: bool | None = None,
+               source: str | None = None) -> Turn:
+        self._playback_error: str | None = None
+        self._spoke = False
+        turn = self._handle(text, loss_ratio, reliable, source)
+        if self._spoke:
+            turn.played = self._playback_error is None
+        if self._playback_error:
+            turn.error = "; ".join(x for x in (turn.error, f"reply not played: {self._playback_error}") if x)
+        if self.log_path:
+            self.log_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.log_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"responder_version": __version__, **turn.to_dict()}) + "\n")
+        return turn
+
+    def _handle(self, text: str, loss_ratio: float | None = None, reliable: bool | None = None,
                source: str | None = None) -> Turn:
         t0 = time.perf_counter()
         timing: dict = {}
@@ -189,8 +223,4 @@ class Responder:
             timing["to_first_audio"] = timing["clean"] + timing.get("llm", 0) + timing["tts_first_sentence"]
         timing["total"] = time.perf_counter() - t0
         turn.timing_s = {k: round(v, 4) if isinstance(v, float) else v for k, v in timing.items()}
-        if self.log_path:
-            self.log_path.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.log_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps({"responder_version": __version__, **turn.to_dict()}) + "\n")
         return turn
