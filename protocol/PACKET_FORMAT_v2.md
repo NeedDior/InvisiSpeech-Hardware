@@ -96,3 +96,7 @@ If the laptop's Bluetooth stack cannot do passkey entry, build with `SECURITY_MO
 ## Versioning
 
 Any change to the header layout or the meaning of a field bumps `version`. New flag bits or new trailing info bytes do not, and receivers must ignore bits and bytes they do not know.
+
+## Licence
+
+The files in `protocol/` are MIT licensed (see `protocol/LICENSE`). The original repository files keep CC BY-NC-ND 4.0.
