@@ -1,0 +1,24 @@
+{
+  "note": "Original text. No money signs, decimals or symbols, so a correct transcript has only one sensible spelling. 'math' is the exact answer, when plain arithmetic should give one. 'long' prompts are full questions of 20 words or more.",
+  "voiced": ["m1", "m3", "e1", "l1"],
+  "whisper": ["m1", "e1", "m2", "e2", "l1", "m3", "e3", "l2", "m4", "e4", "l3", "m5", "l4", "l5"],
+  "silent": ["s1", "s2"],
+  "prompts": {
+    "m1": {"kind": "math", "text": "What is seventeen times twenty three?", "math": 391},
+    "m2": {"kind": "math", "text": "What is fifteen percent of eighty?", "math": 12},
+    "m3": {"kind": "math", "text": "What is the square root of one hundred forty four?", "math": 12},
+    "m4": {"kind": "math", "text": "What is nine hundred minus three hundred fifty seven?", "math": 543},
+    "m5": {"kind": "math", "text": "What is two to the power of ten?", "math": 1024},
+    "e1": {"kind": "english", "text": "How do you spell necessary?"},
+    "e2": {"kind": "english", "text": "What does the word reluctant mean?"},
+    "e3": {"kind": "english", "text": "Give me another word for important."},
+    "e4": {"kind": "english", "text": "Is it correct to say he don't like it?"},
+    "l1": {"kind": "long", "text": "If a train leaves at nine in the morning and travels for three hours at eighty kilometers per hour, how far does it go?"},
+    "l2": {"kind": "long", "text": "Can you explain the difference between a metaphor and a simile, and give me one short example of each that I can remember easily?"},
+    "l3": {"kind": "long", "text": "A shirt costs forty dollars and it is on sale for twenty five percent off, so how much money do I need to pay in total?"},
+    "l4": {"kind": "long", "text": "I want to write a better opening sentence for my essay about climate change, so can you suggest something short that sounds strong and clear?"},
+    "l5": {"kind": "long", "text": "The area of a rectangle is forty eight square meters and one side is six meters long, so what is the length of the other side and what is the perimeter?"},
+    "s1": {"kind": "silent", "text": "What is seventeen times twenty three?"},
+    "s2": {"kind": "silent", "text": "What does the word reluctant mean?"}
+  }
+}
