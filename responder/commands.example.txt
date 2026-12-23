@@ -1,0 +1,20 @@
+# Example closed command set for --commands (one per line).
+# The paper's 91.5% is for a fixed set of 50 commands; replace these with the set you record.
+yes
+no
+help
+stop
+repeat that
+what time is it
+what is the weather tomorrow
+set a timer for ten minutes
+cancel the timer
+call my mother
+turn on the lights
+turn off the lights
+I am thirsty
+I am hungry
+I am in pain
+I need the bathroom
+I am tired
+thank you

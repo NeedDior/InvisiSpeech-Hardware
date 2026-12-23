@@ -1,0 +1,1039 @@
+{
+ "asr": "small.en",
+ "loss": [
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is 17 times 23",
+   "heard": "What is 17 times 23?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.02753303964757709,
+   "said": "what is 17 times 23",
+   "heard": "What is 17 times 23?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.06883259911894272,
+   "said": "what is 17 times 23",
+   "heard": "What is 17 times 23?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.12389867841409692,
+   "said": "what is 17 times 23",
+   "heard": "but it's 17 times 23.",
+   "wer": 0.3333333333333333,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.12389867841409692,
+   "said": "what is 17 times 23",
+   "heard": "but it's 17 times 23.",
+   "wer": 0.3333333333333333,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.2753303964757709,
+   "said": "what is 17 times 23",
+   "heard": "7 times 23.",
+   "wer": 0.5,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is the square root of 144",
+   "heard": "What is the square root of 144?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.011748120300751879,
+   "said": "what is the square root of 144",
+   "heard": "What is the square root of 144?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.0587406015037594,
+   "said": "what is the square root of 144",
+   "heard": "What is the square root of 144?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.07058823529411765,
+   "said": "what is the square root of 144",
+   "heard": "What is the square root of 144?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.07058823529411765,
+   "said": "what is the square root of 144",
+   "heard": "What is the square root of 144?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.1762218045112782,
+   "said": "what is the square root of 144",
+   "heard": "What is the square root of 144?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is 2 to the power of 10",
+   "heard": "What is 2 to the power of 10?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is 2 to the power of 10",
+   "heard": "What is 2 to the power of 10?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.0,
+   "said": "what is 2 to the power of 10",
+   "heard": "What is 2 to the power of 10?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.05040322580645161,
+   "said": "what is 2 to the power of 10",
+   "heard": "What is 2 to the power of 10?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.05040322580645161,
+   "said": "what is 2 to the power of 10",
+   "heard": "What is 2 to the power of 10?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.08400537634408602,
+   "said": "what is 2 to the power of 10",
+   "heard": "What is 2 to the power of 10?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is twelve point five percent of six hundred forty",
+   "heard": "What is 12.5% of 640?",
+   "wer": 0.2,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.011042402826855124,
+   "said": "what is twelve point five percent of six hundred forty",
+   "heard": "What is 12.5% of 640?",
+   "wer": 0.2,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.055212014134275615,
+   "said": "what is twelve point five percent of six hundred forty",
+   "heard": "What is 12.5% of 640?",
+   "wer": 0.2,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.08833922261484099,
+   "said": "what is twelve point five percent of six hundred forty",
+   "heard": "What is 12.5% of 640?",
+   "wer": 0.2,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.08833922261484099,
+   "said": "what is twelve point five percent of six hundred forty",
+   "heard": "What is 12.5% of 640?",
+   "wer": 0.2,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.11042402826855123,
+   "said": "what is twelve point five percent of six hundred forty",
+   "heard": "What is 12.5% of 640?",
+   "wer": 0.2,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is 7 cubed",
+   "heard": "What is 7 cubed?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is 7 cubed",
+   "heard": "What is 7 cubed?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.0,
+   "said": "what is 7 cubed",
+   "heard": "What is 7 cubed?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.0196078431372549,
+   "said": "what is 7 cubed",
+   "heard": "What is 7 cubed?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.0196078431372549,
+   "said": "what is 7 cubed",
+   "heard": "What is 7 cubed?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.0,
+   "said": "what is 7 cubed",
+   "heard": "What is 7 cubed?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is seventeen time twenty three",
+   "heard": "What is 17 x 23?",
+   "wer": 0.16666666666666666,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.044642857142857144,
+   "said": "what is seventeen time twenty three",
+   "heard": "What is 17 x 23?",
+   "wer": 0.16666666666666666,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.0744047619047619,
+   "said": "what is seventeen time twenty three",
+   "heard": "What is 7 times 23?",
+   "wer": 0.3333333333333333,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.13392857142857142,
+   "said": "what is seventeen time twenty three",
+   "heard": "What is 17 x 23?",
+   "wer": 0.16666666666666666,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.13392857142857142,
+   "said": "what is seventeen time twenty three",
+   "heard": "What is 17 x 23?",
+   "wer": 0.16666666666666666,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.22321428571428573,
+   "said": "what is seventeen time twenty three",
+   "heard": "What is 1723?",
+   "wer": 0.6666666666666666,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is 3456 plus 7891",
+   "heard": "What is 3,456 plus 7,891?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.014671361502347418,
+   "said": "what is 3456 plus 7891",
+   "heard": "What is 3456 plus 7891?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.0733568075117371,
+   "said": "what is 3456 plus 7891",
+   "heard": "What is 3,406 plus 7,891?",
+   "wer": 0.06666666666666667,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.0806924882629108,
+   "said": "what is 3456 plus 7891",
+   "heard": "What is 3456 plus 7891?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.0806924882629108,
+   "said": "what is 3456 plus 7891",
+   "heard": "What is 3456 plus 7891?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.0733568075117371,
+   "said": "what is 3456 plus 7891",
+   "heard": "What is 3,406 plus 7,891?",
+   "wer": 0.06666666666666667,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "if I buy three coffees at four dollars twenty five each how much do I spend",
+   "heard": "If I buy three coffees at $4.25 each how much do I spend?",
+   "wer": 0.0625,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.027252906976744186,
+   "said": "if I buy three coffees at four dollars twenty five each how much do I spend",
+   "heard": "If I buy three coffees at $4.25 each how much do I spend?",
+   "wer": 0.0625,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.09084302325581395,
+   "said": "if I buy three coffees at four dollars twenty five each how much do I spend",
+   "heard": "If I buy three coffees, $4.25 each, how much do I spend?",
+   "wer": 0.125,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.09992732558139535,
+   "said": "if I buy three coffees at four dollars twenty five each how much do I spend",
+   "heard": "If I buy three coffees at $4.25 each how much do I spend?",
+   "wer": 0.0625,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.09992732558139535,
+   "said": "if I buy three coffees at four dollars twenty five each how much do I spend",
+   "heard": "If I buy three coffees at $4.25 each how much do I spend?",
+   "wer": 0.0625,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.18867924528301888,
+   "said": "if I buy three coffees at four dollars twenty five each how much do I spend",
+   "heard": "If I buy three coffees, four dollars, twenty-five each, how much do I spend?",
+   "wer": 0.0625,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "a train travels 240 kilometers in three hours what is its average speed",
+   "heard": "A train travels to, 140 kilometers in 3 hours what is its average speed.",
+   "wer": 0.13333333333333333,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.018063583815028903,
+   "said": "a train travels 240 kilometers in three hours what is its average speed",
+   "heard": "A train travels to 140 kilometers in three hours what is its average speed.",
+   "wer": 0.13333333333333333,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.0,
+   "said": "a train travels 240 kilometers in three hours what is its average speed",
+   "heard": "A train travels to, 140 kilometers in 3 hours what is its average speed.",
+   "wer": 0.13333333333333333,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.08128612716763006,
+   "said": "a train travels 240 kilometers in three hours what is its average speed",
+   "heard": "A train travels to 140 kilometers in three hours what is its average speed.",
+   "wer": 0.13333333333333333,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.08128612716763006,
+   "said": "a train travels 240 kilometers in three hours what is its average speed",
+   "heard": "A train travels to 140 kilometers in three hours what is its average speed.",
+   "wer": 0.13333333333333333,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.046296296296296294,
+   "said": "a train travels 240 kilometers in three hours what is its average speed",
+   "heard": "A train travels to 140 kilometers in three hours what is its average speed.",
+   "wer": 0.13333333333333333,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "I have 45 dollars and spend 17.80 how much is left",
+   "heard": "I have $45 and spend 17.80. How much is left?",
+   "wer": 0.08333333333333333,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.03387533875338753,
+   "said": "I have 45 dollars and spend 17.80 how much is left",
+   "heard": "I have $45 and spend 17.80. How much is left?",
+   "wer": 0.08333333333333333,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.08468834688346884,
+   "said": "I have 45 dollars and spend 17.80 how much is left",
+   "heard": "I have $45 and spend $17.80. How much is left?",
+   "wer": 0.08333333333333333,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.1016260162601626,
+   "said": "I have 45 dollars and spend 17.80 how much is left",
+   "heard": "I have $45 and spend 17.80. How much is left?",
+   "wer": 0.08333333333333333,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.1016260162601626,
+   "said": "I have 45 dollars and spend 17.80 how much is left",
+   "heard": "I have $45 and spend 17.80. How much is left?",
+   "wer": 0.08333333333333333,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.2117208672086721,
+   "said": "I have 45 dollars and spend 17.80 how much is left",
+   "heard": "$45 and spend 17.80 how much is left?",
+   "wer": 0.25,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "convert 100 degrees Fahrenheit to Celsius",
+   "heard": "Convert 1, 100 degrees Fahrenheit to Celsius.",
+   "wer": 0.14285714285714285,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "convert 100 degrees Fahrenheit to Celsius",
+   "heard": "Convert 1, 100 degrees Fahrenheit to Celsius.",
+   "wer": 0.14285714285714285,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.0,
+   "said": "convert 100 degrees Fahrenheit to Celsius",
+   "heard": "Convert 1, 100 degrees Fahrenheit to Celsius.",
+   "wer": 0.14285714285714285,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.03260869565217391,
+   "said": "convert 100 degrees Fahrenheit to Celsius",
+   "heard": "Convert 100 degrees Fahrenheit to Celsius.",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.03260869565217391,
+   "said": "convert 100 degrees Fahrenheit to Celsius",
+   "heard": "Convert 100 degrees Fahrenheit to Celsius.",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.0,
+   "said": "convert 100 degrees Fahrenheit to Celsius",
+   "heard": "Convert 1, 100 degrees Fahrenheit to Celsius.",
+   "wer": 0.14285714285714285,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "a shirt costs 40 dollars and is 30 percent off what is the sale price",
+   "heard": "The shirt costs $40 and is 30% off what is the sale price.",
+   "wer": 0.21428571428571427,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.018168604651162792,
+   "said": "a shirt costs 40 dollars and is 30 percent off what is the sale price",
+   "heard": "The shirt costs $40 and is 30% off what is the sale price.",
+   "wer": 0.21428571428571427,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.0,
+   "said": "a shirt costs 40 dollars and is 30 percent off what is the sale price",
+   "heard": "The shirt costs $40 and is 30% off what is the sale price.",
+   "wer": 0.21428571428571427,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.14534883720930233,
+   "said": "a shirt costs 40 dollars and is 30 percent off what is the sale price",
+   "heard": "The shirt costs $40 and is 30% off what is the sale price.",
+   "wer": 0.21428571428571427,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.14534883720930233,
+   "said": "a shirt costs 40 dollars and is 30 percent off what is the sale price",
+   "heard": "The shirt costs $40 and is 30% off what is the sale price.",
+   "wer": 0.21428571428571427,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.3179505813953488,
+   "said": "a shirt costs 40 dollars and is 30 percent off what is the sale price",
+   "heard": "The shirt costs $40 and is $0.3 on what is the sale price.",
+   "wer": 0.35714285714285715,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is the average of 12 15 and 21",
+   "heard": "What is the average of 12, 15 and 21?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.013020833333333334,
+   "said": "what is the average of 12 15 and 21",
+   "heard": "What is the average of 12, 15 and 21?",
+   "wer": 0.0,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.06510416666666667,
+   "said": "what is the average of 12 15 and 21",
+   "heard": "What is the average of 12, 15 and 21?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.052083333333333336,
+   "said": "what is the average of 12 15 and 21",
+   "heard": "What is the average of 12, 15 and 21?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.052083333333333336,
+   "said": "what is the average of 12 15 and 21",
+   "heard": "What is the average of 12, 15 and 21?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.13020833333333334,
+   "said": "what is the average of 12 15 and 21",
+   "heard": "What is the average of 12, 15 and 21?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "how much is 5000 dollars after one year at 4 percent interest",
+   "heard": "How much is $5,000 after one year at 4% interest?",
+   "wer": 0.15384615384615385,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.0175561797752809,
+   "said": "how much is 5000 dollars after one year at 4 percent interest",
+   "heard": "How much is $5,000 after one year at 4% interest?",
+   "wer": 0.15384615384615385,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.0877808988764045,
+   "said": "how much is 5000 dollars after one year at 4 percent interest",
+   "heard": "How much is $5,000 after 1 year 4% interest?",
+   "wer": 0.23076923076923078,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.0877808988764045,
+   "said": "how much is 5000 dollars after one year at 4 percent interest",
+   "heard": "How much is $5,000 after one year at 4% interest?",
+   "wer": 0.15384615384615385,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.0877808988764045,
+   "said": "how much is 5000 dollars after one year at 4 percent interest",
+   "heard": "How much is $5,000 after one year at 4% interest?",
+   "wer": 0.15384615384615385,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.175561797752809,
+   "said": "how much is 5000 dollars after one year at 4 percent interest",
+   "heard": "How much is $5,000 after one year, 4% in the past?",
+   "wer": 0.38461538461538464,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "if I walk 5 kilometers an hour how many minutes does it take to walk 12 kilometers",
+   "heard": "If I walk 5 km/h how many minutes does it take to walk 12 km?",
+   "wer": 0.23529411764705882,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.009328358208955223,
+   "said": "if I walk 5 kilometers an hour how many minutes does it take to walk 12 kilometers",
+   "heard": "If I walk 5 km/h how many minutes does it take to walk 12 km?",
+   "wer": 0.23529411764705882,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.04664179104477612,
+   "said": "if I walk 5 kilometers an hour how many minutes does it take to walk 12 kilometers",
+   "heard": "If I walk 5 kilometers an hour, how many minutes does it take to walk kilometers?",
+   "wer": 0.058823529411764705,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.11194029850746269,
+   "said": "if I walk 5 kilometers an hour how many minutes does it take to walk 12 kilometers",
+   "heard": "If I walk 5 kilometers an hour how many minutes does it take to walk 12 kilometers?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.11194029850746269,
+   "said": "if I walk 5 kilometers an hour how many minutes does it take to walk 12 kilometers",
+   "heard": "If I walk 5 kilometers an hour how many minutes does it take to walk 12 kilometers?",
+   "wer": 0.0,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.1865671641791045,
+   "said": "if I walk 5 kilometers an hour how many minutes does it take to walk 12 kilometers",
+   "heard": "If I walk 12 kilometers an hour, how many minutes does it take to walk 12 kilometers?",
+   "wer": 0.058823529411764705,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.0,
+   "burst": 1,
+   "measured_loss": 0.0,
+   "said": "what is twenty percent tip on a bill of eighty six dollar",
+   "heard": "What is 20% tip on a bill of $86?",
+   "wer": 0.16666666666666666,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.02,
+   "burst": 1,
+   "measured_loss": 0.010964912280701754,
+   "said": "what is twenty percent tip on a bill of eighty six dollar",
+   "heard": "What is 20% tip on a bill of $86?",
+   "wer": 0.16666666666666666,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.05,
+   "burst": 5,
+   "measured_loss": 0.0,
+   "said": "what is twenty percent tip on a bill of eighty six dollar",
+   "heard": "What is 20% tip on a bill of $86?",
+   "wer": 0.16666666666666666,
+   "low_confidence": false
+  },
+  {
+   "where": "device",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.09868421052631579,
+   "said": "what is twenty percent tip on a bill of eighty six dollar",
+   "heard": "What is 20% tip on a bill of $86?",
+   "wer": 0.16666666666666666,
+   "low_confidence": true
+  },
+  {
+   "where": "laptop",
+   "loss": 0.1,
+   "burst": 1,
+   "measured_loss": 0.09868421052631579,
+   "said": "what is twenty percent tip on a bill of eighty six dollar",
+   "heard": "What is 20% tip on a bill of $86?",
+   "wer": 0.16666666666666666,
+   "low_confidence": true
+  },
+  {
+   "where": "device",
+   "loss": 0.2,
+   "burst": 5,
+   "measured_loss": 0.16447368421052633,
+   "said": "what is twenty percent tip on a bill of eighty six dollar",
+   "heard": "That is 20% tip of the bill of $56.",
+   "wer": 0.5,
+   "low_confidence": true
+  }
+ ],
+ "noise": [
+  {
+   "seconds": 1,
+   "noise_rms": 3,
+   "heard": "(static)",
+   "action": "drop"
+  },
+  {
+   "seconds": 2,
+   "noise_rms": 30,
+   "heard": "(static)",
+   "action": "drop"
+  },
+  {
+   "seconds": 4,
+   "noise_rms": 100,
+   "heard": "(static)",
+   "action": "drop"
+  },
+  {
+   "seconds": 8,
+   "noise_rms": 3,
+   "heard": "[BLANK_AUDIO]",
+   "action": "drop"
+  },
+  {
+   "seconds": 1,
+   "noise_rms": 30,
+   "heard": "(static)",
+   "action": "drop"
+  },
+  {
+   "seconds": 2,
+   "noise_rms": 100,
+   "heard": "(explosion)",
+   "action": "drop"
+  },
+  {
+   "seconds": 4,
+   "noise_rms": 3,
+   "heard": "(static)",
+   "action": "drop"
+  },
+  {
+   "seconds": 8,
+   "noise_rms": 30,
+   "heard": "[BLANK_AUDIO]",
+   "action": "drop"
+  },
+  {
+   "seconds": 1,
+   "noise_rms": 100,
+   "heard": "(gunshot)",
+   "action": "drop"
+  },
+  {
+   "seconds": 2,
+   "noise_rms": 3,
+   "heard": "(static)",
+   "action": "drop"
+  },
+  {
+   "seconds": 4,
+   "noise_rms": 30,
+   "heard": "(static)",
+   "action": "drop"
+  },
+  {
+   "seconds": 8,
+   "noise_rms": 100,
+   "heard": "(static)",
+   "action": "drop"
+  }
+ ]
+}

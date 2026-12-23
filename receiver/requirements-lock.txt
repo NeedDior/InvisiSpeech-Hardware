@@ -1,0 +1,14 @@
+# Exact versions the receiver was tested with (Python 3.13, Linux), 2026-12-16.
+# Use as constraints:  pip install -r requirements.txt -c requirements-lock.txt
+# Backend packages for other OSes (winrt-*, pyobjc-*) are pulled in by bleak and are not pinned here.
+bleak==3.1.0
+dbus-fast==5.2.0
+iniconfig==2.3.1
+numpy==2.5.5
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+scipy==1.18.1
+sherpa-onnx-core==1.13.8
+sherpa_onnx==1.13.8
