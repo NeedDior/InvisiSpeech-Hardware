@@ -6,12 +6,55 @@
 
 #define DEVICE_NAME "InvisiSpeech-v02"
 
+// --------------------------------------------------------------- sensor ----
+// SENSOR_ONBOARD_MIC (default)
+//   The XIAO Sense's own air microphone. Use it to check the board, BLE and the
+//   laptop software before any sensor is wired.
+// SENSOR_V2S200D
+//   External Knowles/Syntiant V2S200D vibration sensor (flex KAS-700-0177 on
+//   adapter KC20074-A01), bench-top use on the outside of the body only.
+//   Wiring, adapter pad -> XIAO pin (see README.md):
+//     P -> D3, SEL -> P (on the adapter), K -> D4, O -> D5, G -> GND, WS -> nothing
+#define SENSOR_ONBOARD_MIC 0
+#define SENSOR_V2S200D 1
+
+#ifndef SENSOR
+#define SENSOR SENSOR_ONBOARD_MIC
+#endif
+
+#if SENSOR == SENSOR_V2S200D
+// CLK and DATA must stay on D4 and D5 (P0.04, P0.05). Nordic limits every other
+// XIAO edge pin to signals up to 10 kHz, because they sit next to the radio.
+// The sensor draws under 1 mA, so a GPIO can power it.
+#define SENSOR_PIN_PWR D3
+#define SENSOR_PIN_CLK D4
+#define SENSOR_PIN_DATA D5
+// PDM hardware gain, 0.5 dB steps: 0x28 = 0 dB, 0x50 = +20 dB. The PDM library's
+// default (20 = -10 dB) would push this sensor's noise floor down to the 16-bit
+// rounding error. At 0x50, 1 g peak gives about -2 dBFS (sensor -25 dBFS, plus 20,
+// plus the PDM block's fixed 3.2 dB).
+#define SENSOR_PDM_GAIN 0x50
+// Blocks (16 ms each) thrown away after power-on. The datasheet allows 20 ms.
+#define SENSOR_WARMUP_BLOCKS 3
+#elif SENSOR == SENSOR_ONBOARD_MIC
+#define SENSOR_PDM_GAIN 20  // the PDM library's default, as in v0.1
+#define SENSOR_WARMUP_BLOCKS 0
+#else
+#error "Unknown SENSOR"
+#endif
+
 // ---------------------------------------------------------------- audio ----
 // Digital gain after DC removal, before ADPCM. v0.1 used x10. Every packet
 // reports clipping (PKT_FLAG_CLIPPED), and the info characteristic reports the
 // gain, so recordings can be calibrated afterwards. Re-tune on the bench once
 // the real sensor level is known.
+#ifndef AUDIO_GAIN
+#if SENSOR == SENSOR_V2S200D
+#define AUDIO_GAIN 1.0f  // SENSOR_PDM_GAIN already adds the ~20 dB Knowles suggests
+#else
 #define AUDIO_GAIN 10.0f
+#endif
+#endif
 
 // Preferred ADPCM payload per packet. 200 bytes = 400 samples = 50 ms at 8 kHz,
 // the same packet duration as v0.1. The firmware shrinks it automatically if

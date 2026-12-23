@@ -261,6 +261,8 @@ class DeviceInfo:
     packets_failed: int
     samples_missing: int
     samples_clipped: int
+    sensor: int | None = None  # 0 onboard mic, 1 V2S200D; None = firmware did not say
+    pdm_gain_db: float | None = None  # PDM hardware gain; the reported gain comes on top
 
 
 _INFO = struct.Struct("<BBBBHHHHIIII")
@@ -272,4 +274,6 @@ def parse_info(data: bytes) -> DeviceInfo:
     if len(data) < _INFO.size:
         raise PacketError(f"info length {len(data)}, expected at least {_INFO.size}")
     f = _INFO.unpack_from(data)
-    return DeviceInfo(f[0], f"{f[1]}.{f[2]}", f[3], f[4], f[5], f[6], f[7] / 100.0, f[8], f[9], f[10], f[11])
+    return DeviceInfo(f[0], f"{f[1]}.{f[2]}", f[3], f[4], f[5], f[6], f[7] / 100.0, f[8], f[9], f[10], f[11],
+                      data[28] if len(data) > 28 else None,
+                      (data[29] - 40) / 2.0 if len(data) > 29 else None)

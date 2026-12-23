@@ -60,7 +60,7 @@ To rebuild the stream, place each packet at `sample_index`:
 
 What changed from v0.1: the v0.1 sketch sent bare 200-byte ADPCM payloads with no header. One lost notification left the laptop's decoder in the wrong state until reconnect, and the laptop could not tell that anything was missing. In simulation, 5% packet loss doubled the word error rate for that reason.
 
-## Info characteristic (28 bytes, read)
+## Info characteristic (30 bytes, read)
 
 The device refreshes it once per second. The counters are for the current stream.
 
@@ -78,8 +78,10 @@ The device refreshes it once per second. The counters are for the current stream
 | 16 | u32 | packets the device failed to send |
 | 20 | u32 | 8 kHz samples lost to audio queue overflow |
 | 24 | u32 | samples clipped |
+| 28 | u8 | sensor: 0 onboard microphone, 1 external V2S200D |
+| 29 | u8 | PDM hardware gain in 0.5 dB steps, 40 = 0 dB. Applied before the gain at offset 10 |
 
-Use `parse_info()` to read it. It reads the first 28 bytes and ignores any bytes after them. Record the gain and firmware version with every recording so that data stays comparable.
+Use `parse_info()` to read it. Bytes 28 and 29 were added later, so builds without them send 28 bytes and `parse_info()` returns `None` for both fields. It ignores any bytes after the ones it knows. Record the gain and firmware version with every recording so that data stays comparable.
 
 ## Pairing
 

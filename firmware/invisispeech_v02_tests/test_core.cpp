@@ -11,6 +11,7 @@
 
 #include <vector>
 
+#include "level_meter.h"
 #include "adpcm.h"
 #include "block_queue.h"
 #include "decimator.h"
@@ -394,7 +395,38 @@ static void test_header_roundtrip() {
   CHECK(!pkt_read_header(buf, sizeof(buf), &r), "wrong version accepted");
 }
 
+static void test_level_meter() {
+  printf("level meter: tells a dead PDM line from a quiet sensor\n");
+  LevelMeter m;
+  level_reset(&m);
+  CHECK(level_verdict(&m) == LEVEL_NO_DATA, "verdict %d", (int)level_verdict(&m));
+  CHECK(level_ac_rms(&m) == 0.0f, "rms %f", level_ac_rms(&m));
+
+  int16_t buf[1600];
+  for (int16_t stuck : {(int16_t)0, (int16_t)INT16_MIN, (int16_t)INT16_MAX}) {
+    for (int16_t& v : buf) v = stuck;
+    level_reset(&m);
+    level_push(&m, buf, 1600);
+    CHECK(level_verdict(&m) == LEVEL_FLAT, "stuck at %d", stuck);
+  }
+
+  // 1000-peak sine on a DC offset: RMS must ignore the offset.
+  for (int i = 0; i < 1600; i++) buf[i] = (int16_t)lround(255 + 1000 * sin(2 * M_PI * i / 16.0));
+  level_reset(&m);
+  level_push(&m, buf, 800);
+  level_push(&m, buf + 800, 800);
+  CHECK(m.n == 1600, "n %u", (unsigned)m.n);
+  CHECK(level_verdict(&m) == LEVEL_ALIVE, "verdict %d", (int)level_verdict(&m));
+  CHECK(fabs(level_mean(&m) - 255) < 1, "mean %f", level_mean(&m));
+  CHECK(fabs(level_ac_rms(&m) - 707.1) < 2, "rms %f", level_ac_rms(&m));
+
+  buf[5] = INT16_MAX;
+  level_push(&m, buf, 1600);
+  CHECK(level_verdict(&m) == LEVEL_CLIPPING, "verdict %d", (int)level_verdict(&m));
+}
+
 int main() {
+  test_level_meter();
   test_adpcm_roundtrip();
   test_adpcm_no_wrap();
   test_decimator();
