@@ -277,8 +277,8 @@ def cmd_report(args, questions):
             print(f"| {spec} | {s['english']} | {s['asked_again']} | {s['wrong']} |")
 
 
-SCORED = ["typed", "vibration:small.en", "unvoiced:small.en", "unvoiced:turbo", "fuse:unvoiced:turbo:parakeet",
-          "context:turbo", "slow:turbo", "twice:turbo", "g_2500_30:parakeet"]
+SCORED = ["typed", "vibration:small.en", "unvoiced:small.en", "unvoiced:turbo", "context:turbo",
+          "fuse:unvoiced:turbo:parakeet", "g_2500_30:parakeet"]
 
 
 def main():

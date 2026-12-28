@@ -1,4 +1,95 @@
-# Whole-system test results, 2026-12-23
+# Whole-system test results
+
+Round 2 (2026-12-28) comes first; round 1 (2026-12-23) follows.
+
+# Round 2: what limits the no-voice result
+
+**All of this is simulated.** The person is a synthetic voice, and the sensor is a filter and noise model nobody has
+measured. "No-voice proxy" means that voice made breathy, cut off above 1.5 kHz, with noise 20 dB below the speech.
+It is not silent mouthing. Use these numbers to compare settings, not to predict how well the device will work.
+
+150 new questions (80 math, 70 English) and ten voices, none used before. Reports and raw data:
+`results/report_limits.md`, `results/limits_*.jsonl`. Commands: `run_limits.py`.
+
+## Correct answers, local model
+
+| Input | Math /80 | English /70 | All /150 | Asked to repeat | Wrong answer |
+| --- | --- | --- | --- | --- | --- |
+| Typed | 79 | 68 | 147 | 0 | 3 |
+| Vibration model, Whisper small.en | 67 | 32 | 99 | 11 | 40 |
+| No-voice proxy, small.en | 53 | 17 | 70 | 16 | 64 |
+| No-voice proxy, Whisper turbo | 62 | 21 | 83 | 14 | 53 |
+| No-voice proxy, turbo and Parakeet both shown to the model | 46 | 18 | 64 | 58 | 28 |
+| No-voice proxy with a better sensor (2.5 kHz, 30 dB), Parakeet | 69 | 47 | 116 | 6 | 28 |
+
+Showing the model two transcripts did not make it more accurate, but it halved the wrong answers: when the two
+disagreed, it usually asked again.
+
+## The sensor matters more than the recognizer
+
+Losing the voice alone costs little (9% word errors, small.en). So does the 1.5 kHz limit alone (18%) or the noise alone
+(13%). Together they give 36%. Larger recognizers barely help: small.en 36%, medium.en 35%, turbo 33%, and
+Parakeet 0.6B 38% at under half the time of small.en.
+
+Word errors for the no-voice proxy, Parakeet, by what the sensor delivers:
+
+| Bandwidth | 10 dB | 20 dB | 30 dB |
+| --- | --- | --- | --- |
+| 1.0 kHz | 73% | 56% | 43% |
+| 1.5 kHz | 58% | 38% | 23% |
+| 2.5 kHz | 42% | 19% | 11% |
+| 4.0 kHz (the link's limit) | 34% | 13% | 8% |
+
+On the real sensor, measure these two things first: how high in frequency speech is still above the noise, and by how
+many dB. Going from 1.5 kHz and 20 dB to 2.5 kHz and 30 dB took correct answers from about half to 116 of 150.
+
+## How the question is asked
+
+English questions that hang on one word are the weak spot. For 64 of them, no-voice proxy, turbo:
+
+| Wording | Key word heard | Answered correctly |
+| --- | --- | --- |
+| "what does candid mean" | 27 | 19 |
+| Same, slower (0.7 speed) | 34 | not scored |
+| Same, said twice | 33 | not scored |
+| "can you please tell me what the word candid means" | 36 | not scored |
+| "what does candid mean as in a candid photo" | 52 | 33 |
+
+Adding an everyday phrase is the best improvement found, and it costs nothing. The phrase also repeats the word, but
+repetition alone gave only 33. Shorter questions do worse: 54% word errors up to 5 words, 15% above 12 (turbo; the
+short ones are also mostly English vocabulary).
+
+## Packet loss (Parakeet)
+
+| | No loss | 10% lost | 30% lost |
+| --- | --- | --- | --- |
+| Vibration model | 13% | 25% | 48 to 50% |
+| No-voice proxy | 38% | 49% | 71% |
+
+Single losses and bursts of five were about equally harmful.
+
+## Bugs found and fixed
+
+1. **The assistant's voice paused inside numbers.** "250" could sound like "2, 150". Numbers now reach the voice as
+   words. The same voice plays the person in these tests, so round 1's math scores were slightly too low (11 of its 32
+   short math questions have a number of three or more digits). Round 1 was not re-run.
+2. **Irregular words came out wrong, letter by letter** ("T-E-A-C-H-E-D"). The spelling rule in the prompt caused it.
+   On 30 English questions written after the fix: 30 right, against 23 with the old prompt.
+3. **"67 + 88" was ignored** because it contained no letters.
+4. **Garbled questions got invented answers.** The prompt now says to ask again. It helps only partly: see the "wrong
+   answer" column.
+
+Before the fixes: typed 138, vibration 83 of 150. Fixes 2 to 4 were prompted by answers to these same 150 questions,
+so the "after" scores are not strictly held out; the 30 fresh questions are. The grader is strict: at least two of the
+three typed "wrong" answers are right ("30 cents" for 0.30 dollars).
+
+## Only the real sensor can show
+
+- Whether silent mouthing on the outside of the skin gives any usable signal.
+- Its real bandwidth and noise, so which cell of the table above applies.
+- Accuracy for a real person, real Bluetooth, real headphones. GPT itself is also still untested.
+
+# Round 1, 2026-12-23
 
 PRs 1 to 5 combined (no merge conflicts), run end to end without hardware. Raw data: `results/`.
 

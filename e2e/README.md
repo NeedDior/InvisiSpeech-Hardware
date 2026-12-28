@@ -36,5 +36,10 @@ python run_questions.py pause  --asr small.en --conditions clear vibration
 python run_questions.py report
 ```
 
+`run_limits.py` compares sensor quality, recognizers, packet loss and ways of asking on 150 held-out questions
+(`make`, `hear`, `answer`, `report`; several hours in all). Whisper medium.en, turbo and
+`sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8` come from the k2-fsa/sherpa-onnx `asr-models` release; unpack them in
+one folder and pass it with `--models`.
+
 Do not run anything heavy next to `answer`: the local model slows down a lot when it shares the CPU.
 Output goes to `runs/` (not committed). New code, MIT licence (`LICENSE`).

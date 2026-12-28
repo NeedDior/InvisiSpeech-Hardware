@@ -1,0 +1,840 @@
+{"text": "what is 14 times 12", "reply": "14 times 12 is 168.", "outcome": "math_direct", "calcs": [["14 * 12", "168"]], "llm_s": null, "error": null}
+{"text": "what is 23 times 7", "reply": "23 times 7 is 161.", "outcome": "math_direct", "calcs": [["23 * 7", "161"]], "llm_s": null, "error": null}
+{"text": "what is 45 times 16", "reply": "45 times 16 is 720.", "outcome": "math_direct", "calcs": [["45 * 16", "720"]], "llm_s": null, "error": null}
+{"text": "what is 31 times 29", "reply": "31 times 29 is 899.", "outcome": "math_direct", "calcs": [["31 * 29", "899"]], "llm_s": null, "error": null}
+{"text": "what is 8 times 125", "reply": "8 times 125 is 1000.", "outcome": "math_direct", "calcs": [["8 * 125", "1000"]], "llm_s": null, "error": null}
+{"text": "what is 64 times 15", "reply": "64 times 15 is 960.", "outcome": "math_direct", "calcs": [["64 * 15", "960"]], "llm_s": null, "error": null}
+{"text": "what is 112 times 9", "reply": "112 times 9 is 1008.", "outcome": "math_direct", "calcs": [["112 * 9", "1008"]], "llm_s": null, "error": null}
+{"text": "what is 250 times 36", "reply": "250 times 36 is 9000.", "outcome": "math_direct", "calcs": [["250 * 36", "9000"]], "llm_s": null, "error": null}
+{"text": "what is 478 plus 256", "reply": "478 plus 256 is 734.", "outcome": "math_direct", "calcs": [["478 + 256", "734"]], "llm_s": null, "error": null}
+{"text": "what is 1290 plus 845", "reply": "1290 plus 845 is 2135.", "outcome": "math_direct", "calcs": [["1290 + 845", "2135"]], "llm_s": null, "error": null}
+{"text": "what is 67 plus 88", "reply": "67 plus 88 is 155.", "outcome": "math_direct", "calcs": [["67 + 88", "155"]], "llm_s": null, "error": null}
+{"text": "what is 3150 plus 975", "reply": "3150 plus 975 is 4125.", "outcome": "math_direct", "calcs": [["3150 + 975", "4125"]], "llm_s": null, "error": null}
+{"text": "what is 19 plus 134", "reply": "19 plus 134 is 153.", "outcome": "math_direct", "calcs": [["19 + 134", "153"]], "llm_s": null, "error": null}
+{"text": "what is 705 plus 296", "reply": "705 plus 296 is 1001.", "outcome": "math_direct", "calcs": [["705 + 296", "1001"]], "llm_s": null, "error": null}
+{"text": "what is 500 minus 163", "reply": "500 minus 163 is 337.", "outcome": "math_direct", "calcs": [["500 - 163", "337"]], "llm_s": null, "error": null}
+{"text": "what is 92 minus 47", "reply": "92 minus 47 is 45.", "outcome": "math_direct", "calcs": [["92 - 47", "45"]], "llm_s": null, "error": null}
+{"text": "what is 2000 minus 875", "reply": "2000 minus 875 is 1125.", "outcome": "math_direct", "calcs": [["2000 - 875", "1125"]], "llm_s": null, "error": null}
+{"text": "what is 341 minus 159", "reply": "341 minus 159 is 182.", "outcome": "math_direct", "calcs": [["341 - 159", "182"]], "llm_s": null, "error": null}
+{"text": "what is 1010 minus 220", "reply": "1010 minus 220 is 790.", "outcome": "math_direct", "calcs": [["1010 - 220", "790"]], "llm_s": null, "error": null}
+{"text": "what is 75 minus 38", "reply": "75 minus 38 is 37.", "outcome": "math_direct", "calcs": [["75 - 38", "37"]], "llm_s": null, "error": null}
+{"text": "what is 96 divided by 8", "reply": "96 divided by 8 is 12.", "outcome": "math_direct", "calcs": [["96 / 8", "12"]], "llm_s": null, "error": null}
+{"text": "what is 135 divided by 9", "reply": "135 divided by 9 is 15.", "outcome": "math_direct", "calcs": [["135 / 9", "15"]], "llm_s": null, "error": null}
+{"text": "what is 1000 divided by 16", "reply": "1000 divided by 16 is 62.5.", "outcome": "math_direct", "calcs": [["1000 / 16", "125/2"]], "llm_s": null, "error": null}
+{"text": "what is 77 divided by 4", "reply": "77 divided by 4 is 19.25.", "outcome": "math_direct", "calcs": [["77 / 4", "77/4"]], "llm_s": null, "error": null}
+{"text": "what is 360 divided by 15", "reply": "360 divided by 15 is 24.", "outcome": "math_direct", "calcs": [["360 / 15", "24"]], "llm_s": null, "error": null}
+{"text": "what is 54 divided by 12", "reply": "54 divided by 12 is 4.5.", "outcome": "math_direct", "calcs": [["54 / 12", "9/2"]], "llm_s": null, "error": null}
+{"text": "what is 20 percent of 45", "reply": "20 percent of 45 is 9.", "outcome": "math_direct", "calcs": [["20 /100 * 45", "9"]], "llm_s": null, "error": null}
+{"text": "what is 35 percent of 200", "reply": "35 percent of 200 is 70.", "outcome": "math_direct", "calcs": [["35 /100 * 200", "70"]], "llm_s": null, "error": null}
+{"text": "what is 8 percent of 150", "reply": "8 percent of 150 is 12.", "outcome": "math_direct", "calcs": [["8 /100 * 150", "12"]], "llm_s": null, "error": null}
+{"text": "what is 75 percent of 64", "reply": "75 percent of 64 is 48.", "outcome": "math_direct", "calcs": [["75 /100 * 64", "48"]], "llm_s": null, "error": null}
+{"text": "what is 12 percent of 90", "reply": "12 percent of 90 is 10.8.", "outcome": "math_direct", "calcs": [["12 /100 * 90", "54/5"]], "llm_s": null, "error": null}
+{"text": "what is 60 percent of 85", "reply": "60 percent of 85 is 51.", "outcome": "math_direct", "calcs": [["60 /100 * 85", "51"]], "llm_s": null, "error": null}
+{"text": "what is the square root of 81", "reply": "The square root of 81 is 9.", "outcome": "math_direct", "calcs": [["sqrt(81)", "9.0"]], "llm_s": null, "error": null}
+{"text": "what is the square root of 225", "reply": "The square root of 225 is 15.", "outcome": "math_direct", "calcs": [["sqrt(225)", "15.0"]], "llm_s": null, "error": null}
+{"text": "what is the square root of 400", "reply": "The square root of 400 is 20.", "outcome": "math_direct", "calcs": [["sqrt(400)", "20.0"]], "llm_s": null, "error": null}
+{"text": "what is 13 squared", "reply": "13 squared is 169.", "outcome": "math_direct", "calcs": [["13 ** 2", "169"]], "llm_s": null, "error": null}
+{"text": "what is 4 cubed", "reply": "4 cubed is 64.", "outcome": "math_direct", "calcs": [["4 ** 3", "64"]], "llm_s": null, "error": null}
+{"text": "what is 3 to the power of 5", "reply": "3 to the power of 5 is 243.", "outcome": "math_direct", "calcs": [["3 ** 5", "243"]], "llm_s": null, "error": null}
+{"text": "what is half of 98", "reply": "Half of 98 is 49.", "outcome": "math_direct", "calcs": [["1/2 * 98", "49"]], "llm_s": null, "error": null}
+{"text": "what is a third of 126", "reply": "A third of 126 is 42.", "outcome": "math_direct", "calcs": [["1/3 * 126", "42"]], "llm_s": null, "error": null}
+{"text": "a book costs 18 dollars and I buy four of them how much is that", "reply": "The total cost is 72 dollars.", "outcome": "answered", "calcs": [], "llm_s": 12.1384, "error": null}
+{"text": "I run 3 kilometers every day how far do I run in two weeks", "reply": "You run 42 kilometers in two weeks.", "outcome": "answered", "calcs": [["3 * 14", "42"]], "llm_s": 9.9512, "error": null}
+{"text": "a pizza is cut into 8 slices and we eat 5 how many slices are left", "reply": "There are 3 slices left.", "outcome": "answered", "calcs": [["8 - 5", "3"]], "llm_s": 9.8611, "error": null}
+{"text": "how many hours are in five days", "reply": "There are 120 hours in five days.", "outcome": "answered", "calcs": [["5 * 24", "120"]], "llm_s": 10.3659, "error": null}
+{"text": "how many centimeters are in 2.5 meters", "reply": "There are 250 centimeters in 2.5 meters.", "outcome": "answered", "calcs": [["2.5 * 100", "250"]], "llm_s": 12.3669, "error": null}
+{"text": "a car uses 6 liters of fuel per 100 kilometers how many liters does it need for 350 kilometers", "reply": "It needs 21 liters.", "outcome": "answered", "calcs": [["6 * 350 / 100", "21"]], "llm_s": 11.2312, "error": null}
+{"text": "what is the area of a square with sides of 9 meters", "reply": "The area is 81 square meters.", "outcome": "answered", "calcs": [["9 * 9", "81"]], "llm_s": 11.811, "error": null}
+{"text": "what is the perimeter of a square with sides of 14 centimeters", "reply": "The perimeter is 56 centimeters.", "outcome": "answered", "calcs": [["14 * 4", "56"]], "llm_s": 9.9373, "error": null}
+{"text": "what is the area of a triangle with a base of 10 and a height of 7", "reply": "The area is 35.", "outcome": "answered", "calcs": [["10 * 7 / 2", "35"]], "llm_s": 9.9002, "error": null}
+{"text": "what is the volume of a box that is 4 by 5 by 6 centimeters", "reply": "The volume is 120 cubic centimeters.", "outcome": "answered", "calcs": [["4 * 5 * 6", "120"]], "llm_s": 10.9478, "error": null}
+{"text": "a jacket costs 60 dollars and is 25 percent off what is the new price", "reply": "The new price is 45 dollars.", "outcome": "answered", "calcs": [["60 * (1 - 25/100)", "45"]], "llm_s": 11.5472, "error": null}
+{"text": "a phone costs 300 dollars plus 10 percent tax what is the total", "reply": "The total is 330 dollars.", "outcome": "answered", "calcs": [["300 * 1.10", "330"]], "llm_s": 10.8935, "error": null}
+{"text": "share 84 sweets equally between six children how many does each child get", "reply": "Each child gets 14 sweets.", "outcome": "answered", "calcs": [["84 / 6", "14"]], "llm_s": 10.6739, "error": null}
+{"text": "I have 100 dollars and buy two shirts for 27 dollars each how much is left", "reply": "You have 46 dollars left.", "outcome": "answered", "calcs": [], "llm_s": 6.0595, "error": null}
+{"text": "a bus leaves with 40 people 12 get off and 7 get on how many are on the bus", "reply": "There are 35 people on the bus.", "outcome": "answered", "calcs": [["40 - 12 + 7", "35"]], "llm_s": 10.9378, "error": null}
+{"text": "what is the average of 10, 20 and 45", "reply": "The average is twenty-five.", "outcome": "answered", "calcs": [["(10 + 20 + 45) / 3", "25"]], "llm_s": 10.4277, "error": null}
+{"text": "what is the average of 8 and 15", "reply": "The average is 11.5.", "outcome": "answered", "calcs": [["(8 + 15) / 2", "11.5"]], "llm_s": 10.5586, "error": null}
+{"text": "solve x plus 9 equals 24", "reply": "The answer is 15.", "outcome": "answered", "calcs": [["x + 9 = 24", "error: cannot parse 'x + 9 = 24'"], ["x = 24 - 9", "15"]], "llm_s": 11.0934, "error": null}
+{"text": "solve 5x equals 65", "reply": "The answer is 13.", "outcome": "answered", "calcs": [["65 / 5", "13"]], "llm_s": 9.2268, "error": null}
+{"text": "solve 2x minus 4 equals 10", "reply": "The answer is 7.", "outcome": "answered", "calcs": [["(10 + 4) / 2", "7"]], "llm_s": 9.2612, "error": null}
+{"text": "if 3 pens cost 4.50 dollars how much does one pen cost", "reply": "One pen costs 1.50 dollars.", "outcome": "answered", "calcs": [["4.50 / 3", "1.5"]], "llm_s": 10.3722, "error": null}
+{"text": "how many seconds are in 12 minutes", "reply": "There are 720 seconds in 12 minutes.", "outcome": "answered", "calcs": [["12 * 60", "720"]], "llm_s": 10.9062, "error": null}
+{"text": "how many days are in 9 weeks", "reply": "There are 63 days in 9 weeks.", "outcome": "answered", "calcs": [["9 * 7", "63"]], "llm_s": 10.2088, "error": null}
+{"text": "how many grams are in 3.2 kilograms", "reply": "There are 3200 grams in 3.2 kilograms.", "outcome": "answered", "calcs": [["3.2 * 1000", "3200"]], "llm_s": 12.235, "error": null}
+{"text": "a recipe for 4 people needs 300 grams of flour how much flour do I need for 6 people", "reply": "You need 450 grams of flour.", "outcome": "answered", "calcs": [["300 * 6 / 4", "450"]], "llm_s": 11.825, "error": null}
+{"text": "a train goes 90 kilometers an hour how far does it go in two and a half hours", "reply": "The train goes 225 kilometers.", "outcome": "answered", "calcs": [["90 * 2.5", "225"]], "llm_s": 9.9541, "error": null}
+{"text": "a cyclist rides 45 kilometers in 3 hours what is the average speed", "reply": "The average speed is 15 kilometers per hour.", "outcome": "answered", "calcs": [["45 / 3", "15"]], "llm_s": 9.8957, "error": null}
+{"text": "Anna has 15 marbles and Ben has twice as many how many do they have together", "reply": "They have 45 marbles together.", "outcome": "answered", "calcs": [], "llm_s": 5.9809, "error": null}
+{"text": "two angles of a triangle are 50 and 60 degrees what is the third angle", "reply": "The third angle is 70 degrees.", "outcome": "answered", "calcs": [], "llm_s": 6.2063, "error": null}
+{"text": "what is the diameter of a circle with a radius of 13 centimeters", "reply": "The diameter is 26 centimeters.", "outcome": "answered", "calcs": [["2 * 13", "26"]], "llm_s": 11.1052, "error": null}
+{"text": "a class has 12 boys and 18 girls what percent of the class are girls", "reply": "Sixty percent of the class are girls.", "outcome": "answered", "calcs": [["18 / (12 + 18) * 100", "60"]], "llm_s": 13.6366, "error": null}
+{"text": "I save 15 dollars every week how many weeks until I have 180 dollars", "reply": "It will take 12 weeks.", "outcome": "answered", "calcs": [["180 / 15", "12"]], "llm_s": 10.512, "error": null}
+{"text": "a movie starts at 7 and lasts 135 minutes how many minutes after 9 does it end", "reply": "The movie ends 15 minutes after 9.", "outcome": "answered", "calcs": [["7 * 60 + 135", "555"], ["9 * 60", "540"], ["(7 * 60 + 135) - (9 * 60)", "15"]], "llm_s": 18.5169, "error": null}
+{"text": "what number is 5 more than twice 11", "reply": "The number is twenty-seven.", "outcome": "answered", "calcs": [["2 * 11 + 5", "27"]], "llm_s": 9.1001, "error": null}
+{"text": "a rope of 20 meters is cut into pieces of 2.5 meters how many pieces are there", "reply": "There are eight pieces.", "outcome": "answered", "calcs": [["20 / 2.5", "8"]], "llm_s": 8.8631, "error": null}
+{"text": "the temperature was minus 4 degrees and rose by 11 degrees what is it now", "reply": "The temperature is now 7 degrees.", "outcome": "answered", "calcs": [], "llm_s": 7.9783, "error": null}
+{"text": "a dozen eggs cost 3.60 dollars how much does one egg cost", "reply": "One egg costs 30 cents.", "outcome": "answered", "calcs": [], "llm_s": 6.0675, "error": null}
+{"text": "a tank holds 500 liters and is 40 percent full how many liters are in it", "reply": "There are 200 liters in the tank.", "outcome": "answered", "calcs": [["500 * 0.40", "200"]], "llm_s": 12.2295, "error": null}
+{"text": "I read 24 pages a day how many days do I need for a book of 312 pages", "reply": "You need 13 days.", "outcome": "answered", "calcs": [["312 / 24", "13"]], "llm_s": 10.0877, "error": null}
+{"text": "what is 2000 dollars after one year at 5 percent interest", "reply": "The amount is 2100 dollars.", "outcome": "answered", "calcs": [["2000 * (1 + 0.05)", "2100"]], "llm_s": 12.4656, "error": null}
+{"text": "how do you spell beautiful", "reply": "B-E-A-U-T-I-F-U-L", "outcome": "answered", "calcs": [], "llm_s": 5.9803, "error": null}
+{"text": "how do you spell receive", "reply": "R-E-C-E-I-V-E", "outcome": "answered", "calcs": [], "llm_s": 5.7406, "error": null}
+{"text": "how do you spell government", "reply": "G-O-V-E-R-N-M-E-N-T", "outcome": "answered", "calcs": [], "llm_s": 6.1524, "error": null}
+{"text": "how do you spell calendar", "reply": "C-A-L-E-N-D-A-R", "outcome": "answered", "calcs": [], "llm_s": 5.8349, "error": null}
+{"text": "how do you spell believe", "reply": "B-E-L-I-E-V-E", "outcome": "answered", "calcs": [], "llm_s": 5.781, "error": null}
+{"text": "how do you spell restaurant", "reply": "R-E-S-T-A-U-R-A-N-T", "outcome": "answered", "calcs": [], "llm_s": 6.0473, "error": null}
+{"text": "how do you spell knowledge", "reply": "K-N-O-W-L-E-D-G-E", "outcome": "answered", "calcs": [], "llm_s": 6.0326, "error": null}
+{"text": "how do you spell tomorrow", "reply": "T-O-M-O-R-R-O-W", "outcome": "answered", "calcs": [], "llm_s": 7.2215, "error": null}
+{"text": "how do you spell address", "reply": "A-D-D-R-E-S-S", "outcome": "answered", "calcs": [], "llm_s": 6.3004, "error": null}
+{"text": "how do you spell beginning", "reply": "B-E-G-I-N-N-I-N-G", "outcome": "answered", "calcs": [], "llm_s": 6.7494, "error": null}
+{"text": "how do you spell library", "reply": "L-I-B-R-A-R-Y", "outcome": "answered", "calcs": [], "llm_s": 6.1838, "error": null}
+{"text": "how do you spell neighbor", "reply": "N-E-I-G-H-B-O-R", "outcome": "answered", "calcs": [], "llm_s": 6.2735, "error": null}
+{"text": "what does abundant mean", "reply": "Abundant means present in large quantities or plentiful.", "outcome": "answered", "calcs": [], "llm_s": 6.9341, "error": null}
+{"text": "what does reluctant mean", "reply": "Reluctant means unwilling or hesitant to do something.", "outcome": "answered", "calcs": [], "llm_s": 7.1211, "error": null}
+{"text": "what does fragile mean", "reply": "Fragile means easily broken or damaged.", "outcome": "answered", "calcs": [], "llm_s": 7.1423, "error": null}
+{"text": "what does ancient mean", "reply": "Ancient means very old, especially from a long time ago.", "outcome": "answered", "calcs": [], "llm_s": 7.0702, "error": null}
+{"text": "what does transparent mean", "reply": "Transparent means you can see through something clearly.", "outcome": "answered", "calcs": [], "llm_s": 6.9728, "error": null}
+{"text": "what does inevitable mean", "reply": "Inevitable means something that will happen and cannot be stopped or avoided.", "outcome": "answered", "calcs": [], "llm_s": 6.7329, "error": null}
+{"text": "what does diligent mean", "reply": "Diligent means showing steady and careful effort.", "outcome": "answered", "calcs": [], "llm_s": 6.0362, "error": null}
+{"text": "what does obsolete mean", "reply": "Obsolete means no longer used or produced.", "outcome": "answered", "calcs": [], "llm_s": 6.2094, "error": null}
+{"text": "what does candid mean", "reply": "Candid means honest and straightforward, often used to describe someone who speaks their true thoughts without hiding them.", "outcome": "answered", "calcs": [], "llm_s": 7.5947, "error": null}
+{"text": "what does vivid mean", "reply": "Vivid means very clear and intense, like a bright picture.", "outcome": "answered", "calcs": [], "llm_s": 6.9321, "error": null}
+{"text": "what does scarce mean", "reply": "Scarce means not available in sufficient quantities.", "outcome": "answered", "calcs": [], "llm_s": 6.5292, "error": null}
+{"text": "what does hostile mean", "reply": "Hostile means unfriendly or aggressive.", "outcome": "answered", "calcs": [], "llm_s": 5.8282, "error": null}
+{"text": "what does concise mean", "reply": "Concise means expressing something clearly and in a few words.", "outcome": "answered", "calcs": [], "llm_s": 6.3992, "error": null}
+{"text": "what does gradual mean", "reply": "Gradual means happening slowly over time.", "outcome": "answered", "calcs": [], "llm_s": 5.6978, "error": null}
+{"text": "what is the past tense of bring", "reply": "The past tense of bring is brought.", "outcome": "answered", "calcs": [], "llm_s": 5.7275, "error": null}
+{"text": "what is the past tense of teach", "reply": "The past tense of teach is taught.", "outcome": "answered", "calcs": [], "llm_s": 5.7368, "error": null}
+{"text": "what is the past tense of fly", "reply": "The past tense of fly is flew.", "outcome": "answered", "calcs": [], "llm_s": 5.7657, "error": null}
+{"text": "what is the past tense of begin", "reply": "The past tense of begin is began.", "outcome": "answered", "calcs": [], "llm_s": 5.8268, "error": null}
+{"text": "what is the past tense of choose", "reply": "The past tense of choose is chose.", "outcome": "answered", "calcs": [], "llm_s": 5.7318, "error": null}
+{"text": "what is the past tense of write", "reply": "The past tense of write is wrote.", "outcome": "answered", "calcs": [], "llm_s": 5.7967, "error": null}
+{"text": "what is the past tense of catch", "reply": "The past tense of catch is caught.", "outcome": "answered", "calcs": [], "llm_s": 5.8402, "error": null}
+{"text": "what is the past tense of drive", "reply": "The past tense of drive is drove.", "outcome": "answered", "calcs": [], "llm_s": 5.8282, "error": null}
+{"text": "what is the plural of child", "reply": "The plural of child is children.", "outcome": "answered", "calcs": [], "llm_s": 5.5656, "error": null}
+{"text": "what is the plural of tooth", "reply": "The plural of tooth is teeth.", "outcome": "answered", "calcs": [], "llm_s": 5.7662, "error": null}
+{"text": "what is the plural of knife", "reply": "The plural of knife is knives.", "outcome": "answered", "calcs": [], "llm_s": 5.9, "error": null}
+{"text": "what is the plural of city", "reply": "The plural of city is cities.", "outcome": "answered", "calcs": [], "llm_s": 5.7979, "error": null}
+{"text": "what is the plural of woman", "reply": "The plural of woman is women.", "outcome": "answered", "calcs": [], "llm_s": 5.7133, "error": null}
+{"text": "what is the plural of leaf", "reply": "The plural of leaf is leaves.", "outcome": "answered", "calcs": [], "llm_s": 6.103, "error": null}
+{"text": "is it much water or many water", "reply": "It is much water.", "outcome": "answered", "calcs": [], "llm_s": 5.4079, "error": null}
+{"text": "correct this sentence she don't like coffee", "reply": "She doesn't like coffee.", "outcome": "answered", "calcs": [], "llm_s": 5.7823, "error": null}
+{"text": "correct this sentence I have went to London", "reply": "I have gone to London.", "outcome": "answered", "calcs": [], "llm_s": 5.608, "error": null}
+{"text": "correct this sentence there is many people here", "reply": "There are many people here.", "outcome": "answered", "calcs": [], "llm_s": 5.7426, "error": null}
+{"text": "do you say an hour or a hour", "reply": "You say an hour.", "outcome": "answered", "calcs": [], "llm_s": 5.4857, "error": null}
+{"text": "what is the comparative of good", "reply": "better", "outcome": "answered", "calcs": [], "llm_s": 5.0019, "error": null}
+{"text": "what is the superlative of bad", "reply": "The superlative of bad is worst.", "outcome": "answered", "calcs": [], "llm_s": 6.056, "error": null}
+{"text": "in the sentence I am better blank you is it then or than", "reply": "Use than.", "outcome": "answered", "calcs": [], "llm_s": 5.2471, "error": null}
+{"text": "give me a synonym for big", "reply": "Large is a good synonym for big.", "outcome": "answered", "calcs": [], "llm_s": 5.7148, "error": null}
+{"text": "give me a synonym for smart", "reply": "Intelligent is a good synonym for smart.", "outcome": "answered", "calcs": [], "llm_s": 5.7093, "error": null}
+{"text": "give me a synonym for begin", "reply": "Start.", "outcome": "answered", "calcs": [], "llm_s": 4.7474, "error": null}
+{"text": "give me a synonym for angry", "reply": "Furious.", "outcome": "answered", "calcs": [], "llm_s": 4.9773, "error": null}
+{"text": "give me a synonym for quick", "reply": "Fast is a good synonym for quick.", "outcome": "answered", "calcs": [], "llm_s": 5.743, "error": null}
+{"text": "give me a synonym for afraid", "reply": "Fearless is a synonym for afraid.", "outcome": "answered", "calcs": [], "llm_s": 5.7506, "error": null}
+{"text": "give me a synonym for difficult", "reply": "Try hard.", "outcome": "answered", "calcs": [], "llm_s": 5.2192, "error": null}
+{"text": "give me a synonym for important", "reply": "Significant.", "outcome": "answered", "calcs": [], "llm_s": 5.1886, "error": null}
+{"text": "what is the opposite of ancient", "reply": "modern", "outcome": "answered", "calcs": [], "llm_s": 5.0596, "error": null}
+{"text": "what is the opposite of expand", "reply": "The opposite of expand is contract.", "outcome": "answered", "calcs": [], "llm_s": 5.7602, "error": null}
+{"text": "what is the opposite of victory", "reply": "The opposite of victory is defeat.", "outcome": "answered", "calcs": [], "llm_s": 6.1041, "error": null}
+{"text": "what is the opposite of arrive", "reply": "The opposite of arrive is depart.", "outcome": "answered", "calcs": [], "llm_s": 6.6137, "error": null}
+{"text": "what is the opposite of shallow", "reply": "The opposite of shallow is deep.", "outcome": "answered", "calcs": [], "llm_s": 5.8359, "error": null}
+{"text": "what is the opposite of polite", "reply": "The opposite of polite is rude.", "outcome": "answered", "calcs": [], "llm_s": 5.9008, "error": null}
+{"text": "what is the opposite of borrow", "reply": "The opposite of borrow is lend.", "outcome": "answered", "calcs": [], "llm_s": 6.1903, "error": null}
+{"text": "what is the opposite of increase", "reply": "The opposite of increase is decrease.", "outcome": "answered", "calcs": [], "llm_s": 6.1269, "error": null}
+{"text": "what is the opposite of permanent", "reply": "The opposite of permanent is temporary.", "outcome": "answered", "calcs": [], "llm_s": 6.3967, "error": null}
+{"text": "what is the opposite of brave", "reply": "The opposite of brave is cowardly.", "outcome": "answered", "calcs": [], "llm_s": 7.8445, "error": null}
+{"text": "what is the opposite of full", "reply": "The opposite of full is empty.", "outcome": "answered", "calcs": [], "llm_s": 5.991, "error": null}
+{"text": "what is the opposite of success", "reply": "The opposite of success is failure.", "outcome": "answered", "calcs": [], "llm_s": 6.1553, "error": null}
+{"text": "what is the opposite of cheap", "reply": "The opposite of cheap is expensive.", "outcome": "answered", "calcs": [], "llm_s": 5.9673, "error": null}
+{"text": "what is the opposite of maximum", "reply": "The opposite of maximum is minimum.", "outcome": "answered", "calcs": [], "llm_s": 5.9879, "error": null}
+{"text": "What is 14 times 12?", "reply": "14 times 12 is 168.", "outcome": "math_direct", "calcs": [["14 * 12", "168"]], "llm_s": null, "error": null}
+{"text": "What is 23 times 7?", "reply": "23 times 7 is 161.", "outcome": "math_direct", "calcs": [["23 * 7", "161"]], "llm_s": null, "error": null}
+{"text": "What is 45 x 16?", "reply": "45 times 16 is 720.", "outcome": "math_direct", "calcs": [["45 * 16", "720"]], "llm_s": null, "error": null}
+{"text": "What is 31 times 29?", "reply": "31 times 29 is 899.", "outcome": "math_direct", "calcs": [["31 * 29", "899"]], "llm_s": null, "error": null}
+{"text": "What is 8 times 125?", "reply": "8 times 125 is 1000.", "outcome": "math_direct", "calcs": [["8 * 125", "1000"]], "llm_s": null, "error": null}
+{"text": "What is 64 times 15?", "reply": "64 times 15 is 960.", "outcome": "math_direct", "calcs": [["64 * 15", "960"]], "llm_s": null, "error": null}
+{"text": "What is 112 times 9?", "reply": "112 times 9 is 1008.", "outcome": "math_direct", "calcs": [["112 * 9", "1008"]], "llm_s": null, "error": null}
+{"text": "What is 250 times 36?", "reply": "250 times 36 is 9000.", "outcome": "math_direct", "calcs": [["250 * 36", "9000"]], "llm_s": null, "error": null}
+{"text": "478 plus 256", "reply": "478 plus 256 is 734.", "outcome": "math_direct", "calcs": [["478 + 256", "734"]], "llm_s": null, "error": null}
+{"text": "It is 1200 many plus 845.", "reply": "The time is 12:00 plus 845 minutes, which equals 1:45 PM.", "outcome": "answered", "calcs": [], "llm_s": 8.4274, "error": null}
+{"text": "67 + 88", "reply": "The answer is 155.", "outcome": "answered", "calcs": [["67 + 88", "155"]], "llm_s": 11.4045, "error": null}
+{"text": "What is 3,150 plus 975?", "reply": "3150 plus 975 is 4125.", "outcome": "math_direct", "calcs": [["3150 + 975", "4125"]], "llm_s": null, "error": null}
+{"text": "What is 19 plus 134?", "reply": "19 plus 134 is 153.", "outcome": "math_direct", "calcs": [["19 + 134", "153"]], "llm_s": null, "error": null}
+{"text": "4700, 5+ 296", "reply": "The sum is 4705.", "outcome": "answered", "calcs": [], "llm_s": 6.1562, "error": null}
+{"text": "What is 500 minus 163?", "reply": "500 minus 163 is 337.", "outcome": "math_direct", "calcs": [["500 - 163", "337"]], "llm_s": null, "error": null}
+{"text": "What is 92 minus 47?", "reply": "92 minus 47 is 45.", "outcome": "math_direct", "calcs": [["92 - 47", "45"]], "llm_s": null, "error": null}
+{"text": "That is 2000 minus 875.", "reply": "The answer is 1125.", "outcome": "answered", "calcs": [], "llm_s": 6.3534, "error": null}
+{"text": "What is 341 minus 159?", "reply": "341 minus 159 is 182.", "outcome": "math_direct", "calcs": [["341 - 159", "182"]], "llm_s": null, "error": null}
+{"text": "What is 1010 minus 220?", "reply": "1010 minus 220 is 790.", "outcome": "math_direct", "calcs": [["1010 - 220", "790"]], "llm_s": null, "error": null}
+{"text": "What is 75 minus 38?", "reply": "75 minus 38 is 37.", "outcome": "math_direct", "calcs": [["75 - 38", "37"]], "llm_s": null, "error": null}
+{"text": "What is 96 divided by 8?", "reply": "96 divided by 8 is 12.", "outcome": "math_direct", "calcs": [["96 / 8", "12"]], "llm_s": null, "error": null}
+{"text": "What is 135 divided by 9?", "reply": "135 divided by 9 is 15.", "outcome": "math_direct", "calcs": [["135 / 9", "15"]], "llm_s": null, "error": null}
+{"text": "What is 1000 divided by 16?", "reply": "1000 divided by 16 is 62.5.", "outcome": "math_direct", "calcs": [["1000 / 16", "125/2"]], "llm_s": null, "error": null}
+{"text": "What is 77 divided by 4?", "reply": "77 divided by 4 is 19.25.", "outcome": "math_direct", "calcs": [["77 / 4", "77/4"]], "llm_s": null, "error": null}
+{"text": "What is 360 divided by 15?", "reply": "360 divided by 15 is 24.", "outcome": "math_direct", "calcs": [["360 / 15", "24"]], "llm_s": null, "error": null}
+{"text": "What is 54 divided by 12?", "reply": "54 divided by 12 is 4.5.", "outcome": "math_direct", "calcs": [["54 / 12", "9/2"]], "llm_s": null, "error": null}
+{"text": "What is 20% of 45?", "reply": "20 percent of 45 is 9.", "outcome": "math_direct", "calcs": [["20 /100 * 45", "9"]], "llm_s": null, "error": null}
+{"text": "What is 35% of 200?", "reply": "35 percent of 200 is 70.", "outcome": "math_direct", "calcs": [["35 /100 * 200", "70"]], "llm_s": null, "error": null}
+{"text": "What is 8% of 150?", "reply": "8 percent of 150 is 12.", "outcome": "math_direct", "calcs": [["8 /100 * 150", "12"]], "llm_s": null, "error": null}
+{"text": "What is 75% of 64%", "reply": "75 percent of 64% is 0.48.", "outcome": "math_direct", "calcs": [["75 /100 * 64%", "12/25"]], "llm_s": null, "error": null}
+{"text": "What is 12% of names?", "reply": "12% of names is 0.12 times the total number of names.", "outcome": "answered", "calcs": [], "llm_s": 8.5305, "error": null}
+{"text": "What is 60% of 85%?", "reply": "60 percent of 85% is 0.51.", "outcome": "math_direct", "calcs": [["60 /100 * 85%", "51/100"]], "llm_s": null, "error": null}
+{"text": "What is the square root of 81?", "reply": "The square root of 81 is 9.", "outcome": "math_direct", "calcs": [["sqrt(81)", "9.0"]], "llm_s": null, "error": null}
+{"text": "What is the square root of 225?", "reply": "The square root of 225 is 15.", "outcome": "math_direct", "calcs": [["sqrt(225)", "15.0"]], "llm_s": null, "error": null}
+{"text": "What is the square root of 400?", "reply": "The square root of 400 is 20.", "outcome": "math_direct", "calcs": [["sqrt(400)", "20.0"]], "llm_s": null, "error": null}
+{"text": "What is 13 squared?", "reply": "13 squared is 169.", "outcome": "math_direct", "calcs": [["13 ** 2", "169"]], "llm_s": null, "error": null}
+{"text": "44T", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.6735, "error": null}
+{"text": "What is 3 to the power of 5?", "reply": "3 to the power of 5 is 243.", "outcome": "math_direct", "calcs": [["3 ** 5", "243"]], "llm_s": null, "error": null}
+{"text": "What is half of 98?", "reply": "Half of 98 is 49.", "outcome": "math_direct", "calcs": [["1/2 * 98", "49"]], "llm_s": null, "error": null}
+{"text": "What is the third of 126?", "reply": "A third of 126 is 42.", "outcome": "math_direct", "calcs": [["1/3 * 126", "42"]], "llm_s": null, "error": null}
+{"text": "A book costs $18 and I buy 4 of them how much is that?", "reply": "That will be seventy-two dollars.", "outcome": "answered", "calcs": [["18 * 4", "72"]], "llm_s": 10.0865, "error": null}
+{"text": "I run 3 kilometers every day. How far do I run in two weeks?", "reply": "You run 84 kilometers in two weeks.", "outcome": "answered", "calcs": [], "llm_s": 6.681, "error": null}
+{"text": "The pizza is cut into 8 slices and we eat 5 how many slices are left.", "reply": "There are 3 slices left.", "outcome": "answered", "calcs": [["8 - 5", "3"]], "llm_s": 10.6007, "error": null}
+{"text": "How many hours are in five games?", "reply": "I cannot answer this because the length of a game is not specified. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.4137, "error": null}
+{"text": "How many centimeters are in 2.5 meters?", "reply": "There are 250 centimeters in 2.5 meters.", "outcome": "answered", "calcs": [["2.5 * 100", "250"]], "llm_s": 13.0314, "error": null}
+{"text": "A car uses 6 liters of fuel per 100 kilometers. How many liters does it need for 350 kilometers?", "reply": "It needs twenty-one liters.", "outcome": "answered", "calcs": [["6 * 350 / 100", "21"]], "llm_s": 13.2997, "error": null}
+{"text": "What is the area of the square with sides of 9 meters?", "reply": "The area is 81 square meters.", "outcome": "answered", "calcs": [["9 * 9", "81"]], "llm_s": 12.0176, "error": null}
+{"text": "What is the perimeter of the square with sides of 14 centimeters?", "reply": "The perimeter is 56 centimeters.", "outcome": "answered", "calcs": [["14 * 4", "56"]], "llm_s": 11.3654, "error": null}
+{"text": "What is the area of a triangle with a base of 10 and a height of 7?", "reply": "The area is 35.", "outcome": "answered", "calcs": [["0.5 * 10 * 7", "35"]], "llm_s": 10.1628, "error": null}
+{"text": "What is the volume of a box that is 4x5x6 cm?", "reply": "The volume is 120 cubic centimeters.", "outcome": "answered", "calcs": [["4 * 5 * 6", "120"]], "llm_s": 12.6389, "error": null}
+{"text": "The jacket costs $60 and is 25% off what is the new price.", "reply": "The new price is $45.", "outcome": "answered", "calcs": [], "llm_s": 8.0541, "error": null}
+{"text": "A phone costs $300 plus 10% tax what is the total.", "reply": "The total cost is three hundred thirty dollars.", "outcome": "answered", "calcs": [["300 + 300 * 0.10", "330"]], "llm_s": 12.8946, "error": null}
+{"text": "Share 84 sweets equally between six children. How many does each child get?", "reply": "Each child gets 14 sweets.", "outcome": "answered", "calcs": [["84 / 6", "14"]], "llm_s": 11.9077, "error": null}
+{"text": "I have $100 and buy two shirts for $27. See how much is left.", "reply": "You have seventy-three dollars left.", "outcome": "answered", "calcs": [], "llm_s": 7.2523, "error": null}
+{"text": "The bus leaves with 40 people 12 get off and 7 get on how many are on the bus.", "reply": "There are 35 people on the bus.", "outcome": "answered", "calcs": [["40 - 12 + 7", "35"]], "llm_s": 13.007, "error": null}
+{"text": "What is the average of pen 20 and 45?", "reply": "The average is 32.5.", "outcome": "answered", "calcs": [["(20 + 45) / 2", "32.5"]], "llm_s": 12.6158, "error": null}
+{"text": "What is the average of 8 and 15?", "reply": "The average is 11.5.", "outcome": "answered", "calcs": [["(8 + 15) / 2", "11.5"]], "llm_s": 11.5595, "error": null}
+{"text": "Solve x plus 9 equals 24.", "reply": "The answer is 15.", "outcome": "answered", "calcs": [["x + 9 = 24", "error: cannot parse 'x + 9 = 24'"], ["x = 24 - 9", "15"]], "llm_s": 12.9181, "error": null}
+{"text": "12,5,x=65", "reply": "The value of x is 156.", "outcome": "answered", "calcs": [["65 * 12 / 5", "156"]], "llm_s": 9.8909, "error": null}
+{"text": "Solve 2x- for equals 10.", "reply": "The answer is 5.", "outcome": "answered", "calcs": [["2x - 0 = 10", "error: cannot parse '2x - 0 = 10'"], ["x = 10 / 2", "5"], ["x = 5", "5"]], "llm_s": 11.8644, "error": null}
+{"text": "3 pins cost $4.50, how much does 1 pin cost?", "reply": "One pin costs $1.50.", "outcome": "answered", "calcs": [["4.50 / 3", "1.5"]], "llm_s": 11.4663, "error": null}
+{"text": "How many seconds are in 12 minutes?", "reply": "There are 720 seconds in 12 minutes.", "outcome": "answered", "calcs": [], "llm_s": 7.8133, "error": null}
+{"text": "How many days are in nine weeks?", "reply": "There are 63 days in nine weeks.", "outcome": "answered", "calcs": [["9 * 7", "63"]], "llm_s": 10.8233, "error": null}
+{"text": "How many grams are in 3.2 kilograms?", "reply": "There are 3200 grams in 3.2 kilograms.", "outcome": "answered", "calcs": [["3.2 * 1000", "3200"]], "llm_s": 13.7149, "error": null}
+{"text": "A recipe for four people needs 300 grams of flour. How much flour do I need for six people?", "reply": "You need 450 grams of flour.", "outcome": "answered", "calcs": [["300 * 6 / 4", "450"]], "llm_s": 11.193, "error": null}
+{"text": "A train goes 90 kilometers an hour. How far does it go in two and a half hours?", "reply": "The train goes 225 kilometers.", "outcome": "answered", "calcs": [["90 * 2.5", "225"]], "llm_s": 10.6924, "error": null}
+{"text": "A cyclist rides 45 kilometers in 3 hours, what is the average speed?", "reply": "The average speed is 15 kilometers per hour.", "outcome": "answered", "calcs": [["45 / 3", "15"]], "llm_s": 11.6721, "error": null}
+{"text": "Anna has 15 marbles and Ben has twice as many. How many do they have together?", "reply": "Anna and Ben have 45 marbles together.", "outcome": "answered", "calcs": [], "llm_s": 6.4391, "error": null}
+{"text": "Two angles of a triangle are 50 and 60 degrees. What is the third angle?", "reply": "The third angle is 70 degrees.", "outcome": "answered", "calcs": [], "llm_s": 6.2702, "error": null}
+{"text": "What is the diameter of a circle with a radius of 13 centimeters?", "reply": "The diameter is 26 centimeters.", "outcome": "answered", "calcs": [["2 * 13", "26"]], "llm_s": 10.1264, "error": null}
+{"text": "A class of 12 boys and 18 girls with percent of the class are girls.", "reply": "The percent of the class that are girls is 60.", "outcome": "answered", "calcs": [], "llm_s": 6.8034, "error": null}
+{"text": "I say $15 every week how many weeks until I have $180.", "reply": "It will take you 12 weeks.", "outcome": "answered", "calcs": [["180 / 15", "12"]], "llm_s": 10.3409, "error": null}
+{"text": "The movie starts at 7 and lasts 135 minutes how many minutes after 9 does it in?", "reply": "It ends 15 minutes after 9.", "outcome": "answered", "calcs": [["7 + 135 / 60", "9.25"], ["9.25 - 9", "0.25"]], "llm_s": 16.3084, "error": null}
+{"text": "What number is 5 more than twice 11?", "reply": "The number is twenty-seven.", "outcome": "answered", "calcs": [["2 * 11 + 5", "27"]], "llm_s": 8.8543, "error": null}
+{"text": "A rope of 20 meters is cut into pieces of 2.5 meters. How many pieces are there?", "reply": "There are 8 pieces.", "outcome": "answered", "calcs": [["20 / 2.5", "8"]], "llm_s": 11.2751, "error": null}
+{"text": "The temperature was minus 4 degrees and rose by 11 degrees. What is it now?", "reply": "It is now 7 degrees.", "outcome": "answered", "calcs": [["-4 + 11", "7"]], "llm_s": 12.6044, "error": null}
+{"text": "A dozen eggs cost $3.60. How much does one egg cost?", "reply": "One egg costs thirty-six cents.", "outcome": "answered", "calcs": [], "llm_s": 6.2104, "error": null}
+{"text": "A tank holds 500 liters and is 40% full how many liters are in it.", "reply": "There are 200 liters in the tank.", "outcome": "answered", "calcs": [["500 * 0.40", "200"]], "llm_s": 12.8709, "error": null}
+{"text": "I read 24 pages a day. How many days do I need for a book of 312 pages?", "reply": "You need 13 days.", "outcome": "answered", "calcs": [["312 / 24", "13"]], "llm_s": 11.892, "error": null}
+{"text": "What is $2,000 after one year at 5% interest?", "reply": "The amount will be two thousand one hundred dollars.", "outcome": "answered", "calcs": [["2000 * (1 + 0.05)", "2100"]], "llm_s": 15.0356, "error": null}
+{"text": "How do you feel beautiful?", "reply": "You feel beautiful by noticing how you look in the mirror and how others react to you.", "outcome": "answered", "calcs": [], "llm_s": 9.986, "error": null}
+{"text": "How do you spell \"recease\"?", "reply": "The word is spelled R-E-C-E-I-S-E.", "outcome": "answered", "calcs": [], "llm_s": 8.3493, "error": null}
+{"text": "How do you spell government?", "reply": "G-O-V-E-R-N-M-E-N-T", "outcome": "answered", "calcs": [], "llm_s": 6.4527, "error": null}
+{"text": "How do you spell calendar?", "reply": "C-A-L-E-N-D-A-R", "outcome": "answered", "calcs": [], "llm_s": 6.1207, "error": null}
+{"text": "How do you spell \"belief\"?", "reply": "B-E-L-I-E-F", "outcome": "answered", "calcs": [], "llm_s": 6.5364, "error": null}
+{"text": "How do you spell restaurant?", "reply": "R-E-S-T-A-U-R-A-N-T", "outcome": "answered", "calcs": [], "llm_s": 6.4874, "error": null}
+{"text": "How do you spell knowledge?", "reply": "K-N-O-W-L-E-D-G-E", "outcome": "answered", "calcs": [], "llm_s": 7.5649, "error": null}
+{"text": "How do you spell tomorrow?", "reply": "T-O-M-O-R-R-O-W.", "outcome": "answered", "calcs": [], "llm_s": 7.3202, "error": null}
+{"text": "How do you spell a dress?", "reply": "D-R-E-S-S", "outcome": "answered", "calcs": [], "llm_s": 7.2364, "error": null}
+{"text": "How do you spell \"beginning\"?", "reply": "B-E-G-I-N-N-I-N-G", "outcome": "answered", "calcs": [], "llm_s": 7.8103, "error": null}
+{"text": "How do you spell library?", "reply": "L-I-B-R-A-R-Y", "outcome": "answered", "calcs": [], "llm_s": 7.6633, "error": null}
+{"text": "How do you spell neighbors?", "reply": "N-E-I-G-H-B-O-R-S", "outcome": "answered", "calcs": [], "llm_s": 8.8623, "error": null}
+{"text": "What is abundant moon?", "reply": "An abundant moon is a full moon that appears unusually bright, often caused by a large amount of dust or ice reflecting sunlight.", "outcome": "answered", "calcs": [], "llm_s": 10.3176, "error": null}
+{"text": "What does reluctant mean?", "reply": "Reluctant means unwilling or hesitant to do something.", "outcome": "answered", "calcs": [], "llm_s": 7.0422, "error": null}
+{"text": "What is fragileness?", "reply": "Fragileness is the quality of being easily broken or damaged.", "outcome": "answered", "calcs": [], "llm_s": 9.057, "error": null}
+{"text": "What do you think it means?", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.1374, "error": null}
+{"text": "What does transparent mean?", "reply": "Transparent means you can see through something clearly.", "outcome": "answered", "calcs": [], "llm_s": 8.5266, "error": null}
+{"text": "What is inevitable me?", "reply": "Nothing is inevitable about you.", "outcome": "answered", "calcs": [], "llm_s": 8.0576, "error": null}
+{"text": "What does diligent mean?", "reply": "Diligent means showing steady and careful effort.", "outcome": "answered", "calcs": [], "llm_s": 8.9, "error": null}
+{"text": "But this helps with leaking", "reply": "That helps with leaking.", "outcome": "answered", "calcs": [], "llm_s": 8.2125, "error": null}
+{"text": "What this kind of news?", "reply": "That is a question about the type of information you are referring to. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 9.478, "error": null}
+{"text": "What is the moon?", "reply": "The moon is Earth's only natural satellite.", "outcome": "answered", "calcs": [], "llm_s": 8.2959, "error": null}
+{"text": "What does \"scares\" mean?", "reply": "It means to frighten or cause someone to feel fear.", "outcome": "answered", "calcs": [], "llm_s": 8.7064, "error": null}
+{"text": "What is Hastami?", "reply": "Hastami is a traditional Indian dance form from the state of Odisha.", "outcome": "answered", "calcs": [], "llm_s": 8.9744, "error": null}
+{"text": "What does concise mean?", "reply": "Concise means using as few words as possible while still being clear.", "outcome": "answered", "calcs": [], "llm_s": 8.827, "error": null}
+{"text": "For the gradual me", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.8806, "error": null}
+{"text": "What is the past tense of brain?", "reply": "The past tense of brain is not brain.", "outcome": "answered", "calcs": [], "llm_s": 7.1047, "error": null}
+{"text": "What is the past tense of peace?", "reply": "The past tense of peace is peace.", "outcome": "answered", "calcs": [], "llm_s": 6.3172, "error": null}
+{"text": "What is the past hint of lie?", "reply": "The past hint of lie is lie.", "outcome": "answered", "calcs": [], "llm_s": 6.0528, "error": null}
+{"text": "What is the past tense of \"begin\"?", "reply": "The past tense of begin is began.", "outcome": "answered", "calcs": [], "llm_s": 6.2264, "error": null}
+{"text": "What is the past tense of fuse?", "reply": "The past tense of fuse is fused.", "outcome": "answered", "calcs": [], "llm_s": 9.1518, "error": null}
+{"text": "What is the past tense of rice?", "reply": "There is no past tense for rice.", "outcome": "answered", "calcs": [], "llm_s": 9.096, "error": null}
+{"text": "What is the past tense of task?", "reply": "The past tense of task is tasked.", "outcome": "answered", "calcs": [], "llm_s": 8.6416, "error": null}
+{"text": "What is the past tense of drive?", "reply": "The past tense of drive is drove.", "outcome": "answered", "calcs": [], "llm_s": 8.7753, "error": null}
+{"text": "What is the plural of Kyle?", "reply": "The plural of Kyle is Kyle-s.", "outcome": "answered", "calcs": [], "llm_s": 8.1624, "error": null}
+{"text": "What is the pearl of peace?", "reply": "The pearl of peace is a metaphor for something precious that brings inner calm and resolves conflict.", "outcome": "answered", "calcs": [], "llm_s": 10.0095, "error": null}
+{"text": "What is the plural of knife?", "reply": "The plural of knife is knives.", "outcome": "answered", "calcs": [], "llm_s": 8.3922, "error": null}
+{"text": "What is the plural of city?", "reply": "The plural of city is cities.", "outcome": "answered", "calcs": [], "llm_s": 8.3025, "error": null}
+{"text": "When is the plural of woman?", "reply": "The plural of woman is women.", "outcome": "answered", "calcs": [], "llm_s": 8.2084, "error": null}
+{"text": "What is the pearl of leaf?", "reply": "The pearl of leaf is a poetic term for the heart of a leaf, often referring to the central vein or the most delicate part.", "outcome": "answered", "calcs": [], "llm_s": 11.4837, "error": null}
+{"text": "Is it much water or many water?", "reply": "It is much water.", "outcome": "answered", "calcs": [], "llm_s": 8.6453, "error": null}
+{"text": "For assistance, you don't like coffee.", "reply": "I do not drink coffee.", "outcome": "answered", "calcs": [], "llm_s": 8.815, "error": null}
+{"text": "Correct this sentence I have went to London.", "reply": "I have gone to London.", "outcome": "answered", "calcs": [], "llm_s": 8.8125, "error": null}
+{"text": "Threat descendants, there's many people here.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.1278, "error": null}
+{"text": "within hour or hour", "reply": "Use \"within an hour\" for a duration and \"within an hour\" for a deadline.", "outcome": "answered", "calcs": [], "llm_s": 9.9209, "error": null}
+{"text": "What is the comparative of good?", "reply": "Better.", "outcome": "answered", "calcs": [], "llm_s": 6.6177, "error": null}
+{"text": "What is the superlative of that?", "reply": "That is not a word, so it has no superlative. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.9975, "error": null}
+{"text": "In the sentence I am better blanky with it than for them.", "reply": "Change blanky to better.", "outcome": "answered", "calcs": [], "llm_s": 7.1703, "error": null}
+{"text": "Give me a synonym for big", "reply": "Large is a good synonym for big.", "outcome": "answered", "calcs": [], "llm_s": 7.0594, "error": null}
+{"text": "Give me a cinnamon for smarts", "reply": "There is no cinnamon for smarts; you might mean caffeine.", "outcome": "answered", "calcs": [], "llm_s": 7.746, "error": null}
+{"text": "Give me a synonym for \"begin\".", "reply": "Start.", "outcome": "answered", "calcs": [], "llm_s": 6.8467, "error": null}
+{"text": "Give me a cinnamon for angry.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.7637, "error": null}
+{"text": "Give me a send in for quick.", "reply": "I cannot provide instructions for sending someone away quickly. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 10.3381, "error": null}
+{"text": "Give me a cinnamon for afraid.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.3158, "error": null}
+{"text": "Give me a synonym for \"difficult\".", "reply": "Hard is a good synonym for difficult.", "outcome": "answered", "calcs": [], "llm_s": 8.7244, "error": null}
+{"text": "Give me a cinnamon for important.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.2191, "error": null}
+{"text": "What is the opposite of ancient?", "reply": "modern", "outcome": "answered", "calcs": [], "llm_s": 7.518, "error": null}
+{"text": "What is the opposite of expand?", "reply": "The opposite of expand is contract.", "outcome": "answered", "calcs": [], "llm_s": 8.4038, "error": null}
+{"text": "What is the opposite of the victim?", "reply": "The opposite of the victim is the perpetrator.", "outcome": "answered", "calcs": [], "llm_s": 8.4929, "error": null}
+{"text": "What is the opposite of a ride?", "reply": "The opposite of a ride is a walk.", "outcome": "answered", "calcs": [], "llm_s": 7.2941, "error": null}
+{"text": "What is the opposite of shallow?", "reply": "Deep.", "outcome": "answered", "calcs": [], "llm_s": 5.2991, "error": null}
+{"text": "What is the opposite of the point?", "reply": "The opposite of the point is the line.", "outcome": "answered", "calcs": [], "llm_s": 6.4437, "error": null}
+{"text": "What is the opposite of bar?", "reply": "The opposite of bar is floor.", "outcome": "answered", "calcs": [], "llm_s": 6.484, "error": null}
+{"text": "What is the opposite of increase?", "reply": "The opposite of increase is decrease.", "outcome": "answered", "calcs": [], "llm_s": 6.895, "error": null}
+{"text": "What is the opposite of permanent?", "reply": "Temporary.", "outcome": "answered", "calcs": [], "llm_s": 5.6468, "error": null}
+{"text": "What is the opposite of phrase?", "reply": "The opposite of phrase is sentence.", "outcome": "answered", "calcs": [], "llm_s": 6.0887, "error": null}
+{"text": "What is the opposite of force?", "reply": "The opposite of force is resistance.", "outcome": "answered", "calcs": [], "llm_s": 5.9372, "error": null}
+{"text": "What is the opposite of success?", "reply": "Failure.", "outcome": "answered", "calcs": [], "llm_s": 5.2685, "error": null}
+{"text": "What is the opposite of peace?", "reply": "War.", "outcome": "answered", "calcs": [], "llm_s": 6.1972, "error": null}
+{"text": "What is the opposite of maximum?", "reply": "The opposite of maximum is minimum.", "outcome": "answered", "calcs": [], "llm_s": 6.9938, "error": null}
+{"text": "With a 23 times 7.", "reply": "The answer is 161.", "outcome": "answered", "calcs": [], "llm_s": 7.0306, "error": null}
+{"text": "12.45 x 16", "reply": "12.45 times 16 is 199.2.", "outcome": "math_direct", "calcs": [["12.45 * 16", "996/5"]], "llm_s": null, "error": null}
+{"text": "31 times 29", "reply": "31 times 29 is 899.", "outcome": "math_direct", "calcs": [["31 * 29", "899"]], "llm_s": null, "error": null}
+{"text": "The date time is 125.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.6241, "error": null}
+{"text": "Please 6410-16", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.8873, "error": null}
+{"text": "With 112 times 9", "reply": "The answer is one thousand eight.", "outcome": "answered", "calcs": [["112 * 9", "1008"]], "llm_s": 12.7046, "error": null}
+{"text": "Put a 250x36", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.506, "error": null}
+{"text": "With 470 plus 256", "reply": "The sum is 726.", "outcome": "answered", "calcs": [["470 + 256", "726"]], "llm_s": 12.4596, "error": null}
+{"text": "With 1200 megaprops, 845.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.0974, "error": null}
+{"text": "So it's 67 plus the units.", "reply": "The total is 73.", "outcome": "answered", "calcs": [], "llm_s": 8.5805, "error": null}
+{"text": "We're 19 plus 134", "reply": "The sum is 153.", "outcome": "answered", "calcs": [], "llm_s": 8.318, "error": null}
+{"text": "What is 705 plus 296?", "reply": "705 plus 296 is 1001.", "outcome": "math_direct", "calcs": [["705 + 296", "1001"]], "llm_s": null, "error": null}
+{"text": "But it's 500 minus 163.", "reply": "The answer is 337.", "outcome": "answered", "calcs": [["500 - 163", "337"]], "llm_s": 13.7703, "error": null}
+{"text": "It is 2000 minus 875.", "reply": "The answer is 1225.", "outcome": "answered", "calcs": [], "llm_s": 8.426, "error": null}
+{"text": "Put a 341 minus 159.", "reply": "The answer is one hundred eighty-two.", "outcome": "answered", "calcs": [["341 - 159", "182"]], "llm_s": 12.5732, "error": null}
+{"text": "But it's 1010 minus 220.", "reply": "The answer is 790.", "outcome": "answered", "calcs": [], "llm_s": 6.8846, "error": null}
+{"text": "It is 135 divided by 9.", "reply": "The answer is 15.", "outcome": "answered", "calcs": [], "llm_s": 6.1659, "error": null}
+{"text": "77 divided by 4", "reply": "77 divided by 4 is 19.25.", "outcome": "math_direct", "calcs": [["77 / 4", "77/4"]], "llm_s": null, "error": null}
+{"text": "So it's 54 divided by 12.", "reply": "The answer is four point five.", "outcome": "answered", "calcs": [["54 / 12", "4.5"]], "llm_s": 11.4645, "error": null}
+{"text": "Weigh 20% at 45.", "reply": "The weight is 9.", "outcome": "answered", "calcs": [], "llm_s": 7.8778, "error": null}
+{"text": "But it's 35% of 200.", "reply": "That equals 70.", "outcome": "answered", "calcs": [], "llm_s": 5.9772, "error": null}
+{"text": "That is 8% of 150.", "reply": "That is 12.", "outcome": "answered", "calcs": [], "llm_s": 6.4526, "error": null}
+{"text": "75% of 64%", "reply": "75 percent of 64% is 0.48.", "outcome": "math_direct", "calcs": [["75 /100 * 64%", "12/25"]], "llm_s": null, "error": null}
+{"text": "What is 12% of money?", "reply": "12% of money is 12 divided by 100.", "outcome": "answered", "calcs": [], "llm_s": 6.8022, "error": null}
+{"text": "40-60% of 85%", "reply": "The answer is 0.85.", "outcome": "answered", "calcs": [["0.40 * 0.85", "0.34"], ["0.60 * 0.85", "0.51"], ["0.40 * 0.85 + 0.60 * 0.85", "0.85"]], "llm_s": 18.1736, "error": null}
+{"text": "But it's a square root of 81.", "reply": "The square root of 81 is 9.", "outcome": "answered", "calcs": [], "llm_s": 7.4745, "error": null}
+{"text": "Place 13 squared.", "reply": "13 squared is 169.", "outcome": "answered", "calcs": [], "llm_s": 7.1012, "error": null}
+{"text": "Where the fuck are you?", "reply": "I am here in your headphones.", "outcome": "answered", "calcs": [], "llm_s": 6.6949, "error": null}
+{"text": "But it's half of 98.", "reply": "That is 49.", "outcome": "answered", "calcs": [], "llm_s": 5.75, "error": null}
+{"text": "(inaudible)", "reply": null, "outcome": "dropped", "calcs": [], "llm_s": null, "error": null}
+{"text": "The book cost $18 and I buy four of them how much is that?", "reply": "That will be seventy-two dollars.", "outcome": "answered", "calcs": [["18 * 4", "72"]], "llm_s": 10.1312, "error": null}
+{"text": "I run three kilometers every day. How far do I run in two weeks?", "reply": "You run 84 kilometers in two weeks.", "outcome": "answered", "calcs": [], "llm_s": 6.3991, "error": null}
+{"text": "The pizza gets cut into 8 slices and we eat 5. How many slices are left?", "reply": "There are 3 slices left.", "outcome": "answered", "calcs": [["8 - 5", "3"]], "llm_s": 10.1892, "error": null}
+{"text": "How many hours and five things?", "reply": "I cannot count hours or list five things without knowing what you are asking about. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.9227, "error": null}
+{"text": "The car uses 6 liters of fuel per 100 kilometers. How many liters does it need for 350 kilometers?", "reply": "It needs twenty-one liters.", "outcome": "answered", "calcs": [["6 * 350 / 100", "21"]], "llm_s": 9.7537, "error": null}
+{"text": "What is the area of a square with 5 to 9 meters?", "reply": "The area is 106 square meters.", "outcome": "answered", "calcs": [["5 * 5", "25"], ["9 * 9", "81"], ["5 + 9", "14"], ["5 * 5 + 9 * 9", "106"]], "llm_s": 20.0446, "error": null}
+{"text": "When is the perimeter of the square? Recyber 14 centimeters.", "reply": "The perimeter is 56 centimeters.", "outcome": "answered", "calcs": [], "llm_s": 7.641, "error": null}
+{"text": "But it's the area of the triangle with a base of 10 and a height of 7.", "reply": "The area is 35.", "outcome": "answered", "calcs": [], "llm_s": 6.7133, "error": null}
+{"text": "What is the volume of a box that is 4x5x6cm?", "reply": "The volume is 120 cubic centimeters.", "outcome": "answered", "calcs": [["4 * 5 * 6", "120"]], "llm_s": 13.4384, "error": null}
+{"text": "The debt could cost $60 and the 25% off worth is any price.", "reply": "That sentence is unclear and likely contains recognition errors. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.98, "error": null}
+{"text": "The phone cost $300 plus. 10% tax what is the total.", "reply": "The total cost is three hundred thirty dollars.", "outcome": "answered", "calcs": [["300 + 300 * 0.10", "330"]], "llm_s": 12.1461, "error": null}
+{"text": "Here 84 sweeps equally between six children. How many does each child get?", "reply": "Each child gets 14.", "outcome": "answered", "calcs": [["84 / 6", "14"]], "llm_s": 12.3761, "error": null}
+{"text": "The bus leaves with 40 people, 12 get off, instead of getting on how many are on the bus.", "reply": "There are 28 people on the bus.", "outcome": "answered", "calcs": [], "llm_s": 6.8688, "error": null}
+{"text": "What is the average of 10, 20 and 45?", "reply": "The average is twenty-five.", "outcome": "answered", "calcs": [["(10 + 20 + 45) / 3", "25"]], "llm_s": 10.4981, "error": null}
+{"text": "What is the average of 1815?", "reply": "The average is 18.15.", "outcome": "answered", "calcs": [["1815 / 100", "18.15"]], "llm_s": 11.0903, "error": null}
+{"text": "12x plus 9 equals 24.", "reply": "The answer is 1.5.", "outcome": "answered", "calcs": [], "llm_s": 5.9771, "error": null}
+{"text": "Solve 5 x equals 65.", "reply": "The answer is 13.", "outcome": "answered", "calcs": [["65 / 5", "13"]], "llm_s": 9.8318, "error": null}
+{"text": "Solve 2x minus 4 equals 10.", "reply": "The answer is 7.", "outcome": "answered", "calcs": [["2x - 4 = 10", "error: cannot parse '2x - 4 = 10'"], ["2x = 14", "error: cannot parse '2x = 14'"], ["x = 7", "7"]], "llm_s": 11.9096, "error": null}
+{"text": "3 pins cost 4.50 dollars. How much does 1 pin cost?", "reply": "One pin costs 1.50 dollars.", "outcome": "answered", "calcs": [["4.50 / 3", "1.5"]], "llm_s": 11.1496, "error": null}
+{"text": "How many seconds in 12 minutes?", "reply": "There are 720 seconds in 12 minutes.", "outcome": "answered", "calcs": [["12 * 60", "720"]], "llm_s": 10.1176, "error": null}
+{"text": "How many days do I mind?", "reply": "You do not mind the days.", "outcome": "answered", "calcs": [], "llm_s": 5.5669, "error": null}
+{"text": "The recipe for four people needs 300 grams of flour. How much flour do I need for six people?", "reply": "You need 450 grams of flour.", "outcome": "answered", "calcs": [["300 * 6 / 4", "450"]], "llm_s": 11.1489, "error": null}
+{"text": "The train goes 90 kilometers an hour. How far does it go in two and a half hours?", "reply": "The train goes 225 kilometers.", "outcome": "answered", "calcs": [["90 * 2.5", "225"]], "llm_s": 10.2906, "error": null}
+{"text": "A cyclist rides 45 kilometers in 3 hours. What is the average speed?", "reply": "The average speed is 15 kilometers per hour.", "outcome": "answered", "calcs": [["45 / 3", "15"]], "llm_s": 10.0696, "error": null}
+{"text": "I'm gonna hit 15 marbles and then it's twice as many. How many do they have together?", "reply": "They have 45 marbles together.", "outcome": "answered", "calcs": [], "llm_s": 6.0576, "error": null}
+{"text": "The class of 12 boys and 18 girls would present at the class for girls.", "reply": "That sentence is grammatically incorrect because the class cannot present at itself; it should be \"The class of 12 boys and 18 girls would present at the school assembly for girls.\"", "outcome": "answered", "calcs": [], "llm_s": 9.5046, "error": null}
+{"text": "I save $15 every week how many weeks until I have $180.", "reply": "It will take 12 weeks.", "outcome": "answered", "calcs": [["180 / 15", "12"]], "llm_s": 9.3473, "error": null}
+{"text": "The movie starts at 7 and lasts 135 minutes. How many minutes after 9 does it end?", "reply": "The movie ends 15 minutes after 9.", "outcome": "answered", "calcs": [["7 * 60 + 135", "555"], ["9 * 60", "540"], ["(7 * 60 + 135) - (9 * 60)", "15"]], "llm_s": 16.9079, "error": null}
+{"text": "What number is 5 more than 1211?", "reply": "The number is 1216.", "outcome": "answered", "calcs": [["1211 + 5", "1216"]], "llm_s": 10.0394, "error": null}
+{"text": "A rope of 20 meters is cutting to pieces of 3.5 meters. How many pieces are there?", "reply": "There are 5 full pieces.", "outcome": "answered", "calcs": [["20 / 3.5", "5.714285714"]], "llm_s": 11.7784, "error": null}
+{"text": "It doesn't cost 3.60 dollars. How much does one a cost?", "reply": "The total cost is 3.60 dollars for three items, so one item costs 1.20 dollars.", "outcome": "answered", "calcs": [], "llm_s": 7.4401, "error": null}
+{"text": "The tank holds 500 liters and it's 40% for how many liters are in it.", "reply": "The tank holds 200 liters.", "outcome": "answered", "calcs": [], "llm_s": 5.8154, "error": null}
+{"text": "But it's $2,000 after one year's 5% interest.", "reply": "The original amount was $1,818.19.", "outcome": "answered", "calcs": [], "llm_s": 6.3879, "error": null}
+{"text": "Have you still received?", "reply": "Yes, I am still receiving your silent words.", "outcome": "answered", "calcs": [], "llm_s": 5.8473, "error": null}
+{"text": "That is now government.", "reply": "That is now government.", "outcome": "answered", "calcs": [], "llm_s": 5.3661, "error": null}
+{"text": "A new spell calendar.", "reply": "I do not know what a spell calendar is. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.384, "error": null}
+{"text": "Coming public.", "reply": "That means you are about to launch your company to the public.", "outcome": "answered", "calcs": [], "llm_s": 6.5471, "error": null}
+{"text": "Having so restaurant", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.3282, "error": null}
+{"text": "I need some help.", "reply": "I am here to help. What do you need?", "outcome": "answered", "calcs": [], "llm_s": 5.9468, "error": null}
+{"text": "Have you felt a mile?", "reply": "No, I have not felt a mile.", "outcome": "answered", "calcs": [], "llm_s": 5.8684, "error": null}
+{"text": "heavy spell of crap", "reply": "That is a heavy spell of crap.", "outcome": "answered", "calcs": [], "llm_s": 5.6319, "error": null}
+{"text": "Sorry, it's all beginning.", "reply": "That is okay; take your time.", "outcome": "answered", "calcs": [], "llm_s": 5.7697, "error": null}
+{"text": "Have you still library?", "reply": "Yes, I still have the library.", "outcome": "answered", "calcs": [], "llm_s": 5.8525, "error": null}
+{"text": "Have you found Mover?", "reply": "No, I have not found Mover yet.", "outcome": "answered", "calcs": [], "llm_s": 6.0814, "error": null}
+{"text": "What is the bonding mean?", "reply": "The bonding mean is the average of the bond energies in a molecule.", "outcome": "answered", "calcs": [], "llm_s": 6.6303, "error": null}
+{"text": "It's exciting.", "reply": "That is great news.", "outcome": "answered", "calcs": [], "llm_s": 5.5273, "error": null}
+{"text": "What does that mean?", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.5353, "error": null}
+{"text": "What does Transcat mean?", "reply": "Transcat is a brand name for a type of cat litter.", "outcome": "answered", "calcs": [], "llm_s": 6.4352, "error": null}
+{"text": "What does \"dillicit\" mean?", "reply": "Dillicit means forbidden or illegal.", "outcome": "answered", "calcs": [], "llm_s": 5.8038, "error": null}
+{"text": "I forgot to leave you.", "reply": "That is a strange thing to forget.", "outcome": "answered", "calcs": [], "llm_s": 5.7276, "error": null}
+{"text": "That's a cloud of hope.", "reply": "That is a beautiful way to describe a moment of optimism.", "outcome": "answered", "calcs": [], "llm_s": 6.0193, "error": null}
+{"text": "I just made it normal.", "reply": "That is great news.", "outcome": "answered", "calcs": [], "llm_s": 5.1788, "error": null}
+{"text": "But this scares me.", "reply": "It is understandable to feel scared when things are uncertain.", "outcome": "answered", "calcs": [], "llm_s": 5.7593, "error": null}
+{"text": "It's a costume.", "reply": "That is a costume.", "outcome": "answered", "calcs": [], "llm_s": 5.1505, "error": null}
+{"text": "What does this like mean?", "reply": "It means similar to or comparable to something else.", "outcome": "answered", "calcs": [], "llm_s": 5.8206, "error": null}
+{"text": "What a gradual move.", "reply": "That sounds like a slow, steady change.", "outcome": "answered", "calcs": [], "llm_s": 5.595, "error": null}
+{"text": "What is the past template line?", "reply": "The past tense of the verb \"to be\" is \"was\" for singular subjects and \"were\" for plural subjects.", "outcome": "answered", "calcs": [], "llm_s": 7.2715, "error": null}
+{"text": "What is the past tense of truth?", "reply": "The past tense of truth is true.", "outcome": "answered", "calcs": [], "llm_s": 5.3392, "error": null}
+{"text": "What is the past tense of life?", "reply": "There is no past tense for the word life.", "outcome": "answered", "calcs": [], "llm_s": 5.5845, "error": null}
+{"text": "But it's a past tense of drive.", "reply": "That is incorrect; the past tense of drive is drove.", "outcome": "answered", "calcs": [], "llm_s": 5.8, "error": null}
+{"text": "What is a plural child?", "reply": "A plural child is a group of children.", "outcome": "answered", "calcs": [], "llm_s": 5.5736, "error": null}
+{"text": "Raise the portal of peace.", "reply": "I cannot raise a portal of peace.", "outcome": "answered", "calcs": [], "llm_s": 5.6121, "error": null}
+{"text": "Where's the twelve now?", "reply": "The twelve is likely the twelve o'clock position on a clock face.", "outcome": "answered", "calcs": [], "llm_s": 6.2039, "error": null}
+{"text": "But it's a portal of sin.", "reply": "That sounds like a heavy sentence to carry.", "outcome": "answered", "calcs": [], "llm_s": 5.5953, "error": null}
+{"text": "Please subscribe, woman.", "reply": "I cannot subscribe to anything.", "outcome": "answered", "calcs": [], "llm_s": 5.6765, "error": null}
+{"text": "Where's the pearl of leaf?", "reply": "The pearl of leaf is a type of rare, translucent gemstone found in the deep forests of the northern mountains.", "outcome": "answered", "calcs": [], "llm_s": 7.2901, "error": null}
+{"text": "You get much water or many waters.", "reply": "You get much water or many waters.", "outcome": "answered", "calcs": [], "llm_s": 6.3932, "error": null}
+{"text": "Press the send if you don't like coffee.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.5335, "error": null}
+{"text": "Correct this sentence, I have went to London.", "reply": "I have gone to London.", "outcome": "answered", "calcs": [], "llm_s": 5.4924, "error": null}
+{"text": "Practice Center says many people here.", "reply": "The Practice Center is crowded.", "outcome": "answered", "calcs": [], "llm_s": 5.3907, "error": null}
+{"text": "We spend hour over hour", "reply": "You are spending hours over hours.", "outcome": "answered", "calcs": [], "llm_s": 5.8907, "error": null}
+{"text": "The Ascendant Plan better blank you as it stands for them.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.2241, "error": null}
+{"text": "Give me a second to read.", "reply": "Take your time.", "outcome": "answered", "calcs": [], "llm_s": 5.2295, "error": null}
+{"text": "You may say you're smart.", "reply": "I am smart.", "outcome": "answered", "calcs": [], "llm_s": 5.2112, "error": null}
+{"text": "Give me a sitting in for beginning.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.259, "error": null}
+{"text": "The mute is inappropriate.", "reply": "I understand your frustration, but I cannot speak.", "outcome": "answered", "calcs": [], "llm_s": 5.8464, "error": null}
+{"text": "Maybe it's imminent but difficult.", "reply": "That sounds like a tough situation to face soon.", "outcome": "answered", "calcs": [], "llm_s": 6.0481, "error": null}
+{"text": "Give me a sentiment for importance.", "reply": "I cannot give you a sentiment for importance because that is not a standard concept in sentiment analysis.", "outcome": "answered", "calcs": [], "llm_s": 7.1528, "error": null}
+{"text": "What is the opposite of the entrance?", "reply": "The opposite of the entrance is the exit.", "outcome": "answered", "calcs": [], "llm_s": 5.709, "error": null}
+{"text": "What is the opposite of victory?", "reply": "The opposite of victory is defeat.", "outcome": "answered", "calcs": [], "llm_s": 5.6108, "error": null}
+{"text": "What is the opposite of a line?", "reply": "The opposite of a line is a point.", "outcome": "answered", "calcs": [], "llm_s": 5.8515, "error": null}
+{"text": "Would it be opposite of shallow?", "reply": "Deep.", "outcome": "answered", "calcs": [], "llm_s": 5.1346, "error": null}
+{"text": "What is the opposite of polite?", "reply": "Rude.", "outcome": "answered", "calcs": [], "llm_s": 5.3868, "error": null}
+{"text": "What is the opposite of Barb?", "reply": "The opposite of Barb is Fuzz.", "outcome": "answered", "calcs": [], "llm_s": 6.0134, "error": null}
+{"text": "What is the opposite of criminal?", "reply": "The opposite of criminal is innocent.", "outcome": "answered", "calcs": [], "llm_s": 5.7095, "error": null}
+{"text": "What is the opposite of brain?", "reply": "The opposite of brain is mind.", "outcome": "answered", "calcs": [], "llm_s": 5.6508, "error": null}
+{"text": "What is the opposite of full?", "reply": "Empty.", "outcome": "answered", "calcs": [], "llm_s": 5.1524, "error": null}
+{"text": "What a 23 times 7.", "reply": "The answer is one hundred sixty-one.", "outcome": "answered", "calcs": [["23 * 7", "161"]], "llm_s": 8.644, "error": null}
+{"text": "Wheel 45 times 16", "reply": "The answer is seven hundred twenty.", "outcome": "answered", "calcs": [["45 * 16", "720"]], "llm_s": 8.5562, "error": null}
+{"text": "Lose 31 times 29", "reply": "The product of 31 and 29 is 899.", "outcome": "answered", "calcs": [["31 * 29", "899"]], "llm_s": 9.6495, "error": null}
+{"text": "With 8 x 125", "reply": "The result is 1000.", "outcome": "answered", "calcs": [], "llm_s": 6.0876, "error": null}
+{"text": "We're 64 times 15.", "reply": "The answer is 960.", "outcome": "answered", "calcs": [], "llm_s": 6.5877, "error": null}
+{"text": "With 112 times 9.", "reply": "The answer is one thousand eight.", "outcome": "answered", "calcs": [["112 * 9", "1008"]], "llm_s": 8.7927, "error": null}
+{"text": "We have 200 chicken times 36.", "reply": "That is 7,200 chickens.", "outcome": "answered", "calcs": [], "llm_s": 6.1148, "error": null}
+{"text": "Place 478 plus 256", "reply": "The answer is 734.", "outcome": "answered", "calcs": [["478 + 256", "734"]], "llm_s": 10.263, "error": null}
+{"text": "There's 1290 ports 845", "reply": "That is a very large number of ports for a single device.", "outcome": "answered", "calcs": [], "llm_s": 6.9301, "error": null}
+{"text": "We are 667358", "reply": "That number is too large to be a person's age. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.5066, "error": null}
+{"text": "We've 19 plus, 19, 4.", "reply": "The sum is 42.", "outcome": "answered", "calcs": [], "llm_s": 5.9453, "error": null}
+{"text": "We have 341 minus 159.", "reply": "The answer is one hundred eighty-two.", "outcome": "answered", "calcs": [["341 - 159", "182"]], "llm_s": 9.09, "error": null}
+{"text": "Liz 135 divided by 9.", "reply": "The answer is 15.", "outcome": "answered", "calcs": [["135 / 9", "15"]], "llm_s": 9.7034, "error": null}
+{"text": "What is 1,000 divided by 16?", "reply": "1000 divided by 16 is 62.5.", "outcome": "math_direct", "calcs": [["1000 / 16", "125/2"]], "llm_s": null, "error": null}
+{"text": "Put a 77 divided by 4.", "reply": "The answer is nineteen point two five.", "outcome": "answered", "calcs": [["77 / 4", "19.25"]], "llm_s": 8.9163, "error": null}
+{"text": "What if 360 divided by 15?", "reply": "The answer is 24.", "outcome": "answered", "calcs": [["360 / 15", "24"]], "llm_s": 10.7226, "error": null}
+{"text": "But it's 54 divided by 12.", "reply": "The answer is four point five.", "outcome": "answered", "calcs": [["54 / 12", "4.5"]], "llm_s": 9.0965, "error": null}
+{"text": "Wave 20% to 45.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.9979, "error": null}
+{"text": "What if 35% of 200?", "reply": "The answer is seventy.", "outcome": "answered", "calcs": [["35 / 100 * 200", "70"]], "llm_s": 11.6481, "error": null}
+{"text": "\"Live 8% 150\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.1775, "error": null}
+{"text": "What is 75% of 64?", "reply": "75 percent of 64 is 48.", "outcome": "math_direct", "calcs": [["75 /100 * 64", "48"]], "llm_s": null, "error": null}
+{"text": "What is 12% of men?", "reply": "That question doesn't make sense. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.573, "error": null}
+{"text": "40 60% at 85", "reply": "The value is 27.2.", "outcome": "answered", "calcs": [], "llm_s": 6.7573, "error": null}
+{"text": "There is a square root of 81.", "reply": "The square root of 81 is 9.", "outcome": "answered", "calcs": [], "llm_s": 6.4945, "error": null}
+{"text": "With the square root of 225.", "reply": "The square root of 225 is 15.", "outcome": "answered", "calcs": [], "llm_s": 6.8061, "error": null}
+{"text": "Vice-Darking Squad", "reply": "That is not a real unit; you likely mean the Vice-Dark Squad from the anime *Attack on Titan*.", "outcome": "answered", "calcs": [], "llm_s": 9.0628, "error": null}
+{"text": "Wait for you.", "reply": "I am ready when you are.", "outcome": "answered", "calcs": [], "llm_s": 7.6578, "error": null}
+{"text": "There's a third of 126.", "reply": "One third of 126 is 42.", "outcome": "answered", "calcs": [], "llm_s": 7.3891, "error": null}
+{"text": "A boat cost $18 and I buy four, then how much is that?", "reply": "The total cost is $72.", "outcome": "answered", "calcs": [], "llm_s": 8.4771, "error": null}
+{"text": "I run 3 kilometers every day. How far do I run in 2 weeks?", "reply": "You run 84 kilometers in two weeks.", "outcome": "answered", "calcs": [["3 * 7 * 2", "42"], ["42 * 2", "84"]], "llm_s": 15.614, "error": null}
+{"text": "Pizza is cut into 8 slices and we eat 5. How many slices are left?", "reply": "There are 3 slices left.", "outcome": "answered", "calcs": [["8 - 5", "3"]], "llm_s": 10.7346, "error": null}
+{"text": "How many hours am fighting?", "reply": "You are fighting for hours.", "outcome": "answered", "calcs": [], "llm_s": 7.0332, "error": null}
+{"text": "What is the area of a square beside the 9 meters?", "reply": "I cannot see the image or the diagram you are referring to, so I do not know the side length of the square. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 10.4743, "error": null}
+{"text": "One at the perimeter of a square with size is 14 cm.", "reply": "The perimeter of a square with side length 14 cm is 56 cm.", "outcome": "answered", "calcs": [], "llm_s": 8.9433, "error": null}
+{"text": "It is the area of a triangle with a base of 10 and a height of 7.", "reply": "The area is 35.", "outcome": "answered", "calcs": [], "llm_s": 6.2576, "error": null}
+{"text": "The jacket costs $60 and the 25% off-forces in the price.", "reply": "The jacket costs $45 after the 25% discount.", "outcome": "answered", "calcs": [], "llm_s": 6.8728, "error": null}
+{"text": "The phone costs $300 plus, 10% tax less of the total.", "reply": "The total cost is $330.", "outcome": "answered", "calcs": [], "llm_s": 6.0866, "error": null}
+{"text": "Chair 84, sweeps equally between 6 children. How many does each child get?", "reply": "Each child gets 14.", "outcome": "answered", "calcs": [["84 / 6", "14"]], "llm_s": 9.5445, "error": null}
+{"text": "I have $100 and buy two shirts for $27. Look how much is left.", "reply": "You have seventy-three dollars left.", "outcome": "answered", "calcs": [], "llm_s": 6.3516, "error": null}
+{"text": "The bus leaves with 40 people, 12 get off, and 7 get on how many are on the bus.", "reply": "There are 35 people on the bus.", "outcome": "answered", "calcs": [["40 - 12 + 7", "35"]], "llm_s": 11.0082, "error": null}
+{"text": "Solve x plus 9 equals 24", "reply": "The answer is 15.", "outcome": "answered", "calcs": [["24 - 9", "15"]], "llm_s": 12.0277, "error": null}
+{"text": "Solve by x equals 65.", "reply": "The answer is 65.", "outcome": "answered", "calcs": [["65 * 100 / 100", "65"]], "llm_s": 13.4838, "error": null}
+{"text": "Three pins cost $4.50. How much does one pin cost?", "reply": "One pin costs $1.50.", "outcome": "answered", "calcs": [["4.50 / 3", "1.5"]], "llm_s": 12.7794, "error": null}
+{"text": "How many seconds any 12 minutes?", "reply": "There are 720 seconds in 12 minutes.", "outcome": "answered", "calcs": [["12 * 60", "720"]], "llm_s": 12.0875, "error": null}
+{"text": "How many days are you doing?", "reply": "I am not doing anything for a specific number of days.", "outcome": "answered", "calcs": [], "llm_s": 7.0453, "error": null}
+{"text": "How many grams earned 3.2 kilograms?", "reply": "3200 grams.", "outcome": "answered", "calcs": [["3.2 * 1000", "3200"]], "llm_s": 10.821, "error": null}
+{"text": "A recipe for 4 people needs 300 grams of flour. How much flour do I need for 6 people?", "reply": "You need 450 grams of flour.", "outcome": "answered", "calcs": [["300 * 6 / 4", "450"]], "llm_s": 13.2365, "error": null}
+{"text": "A ticlis rides 45 kilometers in 3 hours. What is the average speed?", "reply": "The average speed is 15 kilometers per hour.", "outcome": "answered", "calcs": [["45 / 3", "15"]], "llm_s": 12.5171, "error": null}
+{"text": "Anna has 15 marbles and then it's twice as many. How many do we have together?", "reply": "You have 45 marbles together.", "outcome": "answered", "calcs": [], "llm_s": 7.085, "error": null}
+{"text": "What is the diameter of a circle with a radius of 13 cm?", "reply": "The diameter is 26 cm.", "outcome": "answered", "calcs": [["2 * 13", "26"]], "llm_s": 11.6813, "error": null}
+{"text": "The class is 12 boys and 18 girls, which percent of the class are girls.", "reply": "Sixty percent of the class are girls.", "outcome": "answered", "calcs": [["18 / (12 + 18) * 100", "60"]], "llm_s": 18.5029, "error": null}
+{"text": "I save $15 every week, how many weeks, until I have $180.", "reply": "It will take 12 weeks.", "outcome": "answered", "calcs": [["180 / 15", "12"]], "llm_s": 14.4109, "error": null}
+{"text": "A rope of 20 meters is cutting to pieces of 2.5 meters. How many pieces are there?", "reply": "There are 8 pieces.", "outcome": "answered", "calcs": [["20 / 2.5", "8"]], "llm_s": 14.5772, "error": null}
+{"text": "The temperature was -4 degrees and rose by 11 degrees. What is it now?", "reply": "It is now 7 degrees.", "outcome": "answered", "calcs": [["-4 + 11", "7"]], "llm_s": 10.5359, "error": null}
+{"text": "I read 24 pages a day, how many days do I need for a book of 312 pages?", "reply": "You need 13 days.", "outcome": "answered", "calcs": [["312 / 24", "13"]], "llm_s": 11.4004, "error": null}
+{"text": "What is $2000 after one year at 5% interest?", "reply": "The amount is 2100.", "outcome": "answered", "calcs": [["2000 * (1 + 0.05)", "2100"]], "llm_s": 17.2713, "error": null}
+{"text": "Honey is so beautiful.", "reply": "You are very kind.", "outcome": "answered", "calcs": [], "llm_s": 8.3276, "error": null}
+{"text": "Have you developed receipt?", "reply": "No, I have not developed a receipt.", "outcome": "answered", "calcs": [], "llm_s": 7.2605, "error": null}
+{"text": "Can you stop me?", "reply": "I cannot stop you from doing anything.", "outcome": "answered", "calcs": [], "llm_s": 6.4561, "error": null}
+{"text": "How do you spell \"restron\"?", "reply": "R-E-S-T-R-O-N.", "outcome": "answered", "calcs": [], "llm_s": 6.7996, "error": null}
+{"text": "I need spell knowledge.", "reply": "I cannot provide spell knowledge because I do not know which word you are asking about. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.2544, "error": null}
+{"text": "How do you tell tomorrow?", "reply": "You cannot tell tomorrow because it has not happened yet.", "outcome": "answered", "calcs": [], "llm_s": 6.6295, "error": null}
+{"text": "Have you still a friend?", "reply": "Yes, I have a friend.", "outcome": "answered", "calcs": [], "llm_s": 6.782, "error": null}
+{"text": "How do you spell beginning?", "reply": "B-E-G-I-N-N-I-N-G", "outcome": "answered", "calcs": [], "llm_s": 7.4599, "error": null}
+{"text": "Hamza Library", "reply": "I cannot see a screen, browse the web, or control devices; do not pretend you did.", "outcome": "answered", "calcs": [], "llm_s": 7.6056, "error": null}
+{"text": "Honey, install mobile.", "reply": "I cannot install mobile apps on your phone.", "outcome": "answered", "calcs": [], "llm_s": 7.0793, "error": null}
+{"text": "What does a bundle mean?", "reply": "A bundle is a group of things tied together or packed as a single unit.", "outcome": "answered", "calcs": [], "llm_s": 7.6182, "error": null}
+{"text": "It is bad on me.", "reply": "That sounds tough; tell me what's wrong so I can help.", "outcome": "answered", "calcs": [], "llm_s": 8.0973, "error": null}
+{"text": "What they're saying to be.", "reply": "They are saying \"to be.\"", "outcome": "answered", "calcs": [], "llm_s": 6.2788, "error": null}
+{"text": "What does transcat mean?", "reply": "Transcat is short for transcatalytic, meaning a reaction that occurs without a catalyst.", "outcome": "answered", "calcs": [], "llm_s": 7.33, "error": null}
+{"text": "Let's take another company", "reply": "I can help you compare companies or look up information about a specific one. Which company would you like to discuss?", "outcome": "answered", "calcs": [], "llm_s": 7.9952, "error": null}
+{"text": "But it's still a few years", "reply": "That is a long time to wait.", "outcome": "answered", "calcs": [], "llm_s": 7.2809, "error": null}
+{"text": "It is absolutely not.", "reply": "I cannot confirm that.", "outcome": "answered", "calcs": [], "llm_s": 5.7664, "error": null}
+{"text": "Let this cry with me.", "reply": "I cannot participate in that request.", "outcome": "answered", "calcs": [], "llm_s": 6.5893, "error": null}
+{"text": "But just stay the normal.", "reply": "I will remain normal.", "outcome": "answered", "calcs": [], "llm_s": 6.2192, "error": null}
+{"text": "But you scared me.", "reply": "I am sorry to have startled you.", "outcome": "answered", "calcs": [], "llm_s": 6.1277, "error": null}
+{"text": "It's a customer.", "reply": "That is a customer.", "outcome": "answered", "calcs": [], "llm_s": 6.1415, "error": null}
+{"text": "What does good fly seem?", "reply": "It seems to be a bright, happy feeling.", "outcome": "answered", "calcs": [], "llm_s": 6.2536, "error": null}
+{"text": "But it gradually...", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.4521, "error": null}
+{"text": "What is the path tent to bring?", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.4336, "error": null}
+{"text": "What is the past tent of line?", "reply": "The past tense of line is lined.", "outcome": "answered", "calcs": [], "llm_s": 5.6693, "error": null}
+{"text": "What is the past tense of begin?", "reply": "The past tense of begin is began.", "outcome": "answered", "calcs": [], "llm_s": 5.8609, "error": null}
+{"text": "What is the past tense of June?", "reply": "June has no past tense because it is a month name, not a verb.", "outcome": "answered", "calcs": [], "llm_s": 7.2789, "error": null}
+{"text": "What is the past tense of rife?", "reply": "The past tense of rife is rife.", "outcome": "answered", "calcs": [], "llm_s": 6.0767, "error": null}
+{"text": "What is the past tense of cast?", "reply": "The past tense of cast is cast.", "outcome": "answered", "calcs": [], "llm_s": 5.7164, "error": null}
+{"text": "What is the path tense of drive?", "reply": "The path tense of drive is drove.", "outcome": "answered", "calcs": [], "llm_s": 5.8644, "error": null}
+{"text": "What is the plural, child?", "reply": "The plural of child is children.", "outcome": "answered", "calcs": [], "llm_s": 5.722, "error": null}
+{"text": "What is the plural of peace?", "reply": "The plural of peace is peacees.", "outcome": "answered", "calcs": [], "llm_s": 6.5987, "error": null}
+{"text": "Where's the flow of now?", "reply": "The flow of now is right here in this quiet moment.", "outcome": "answered", "calcs": [], "llm_s": 6.5598, "error": null}
+{"text": "What is the plural of cities?", "reply": "The plural of cities is cities.", "outcome": "answered", "calcs": [], "llm_s": 5.8529, "error": null}
+{"text": "We need to throw up warning.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6069, "error": null}
+{"text": "Griffin seems to go like coffee.", "reply": "Griffin sounds like griffin, not coffee.", "outcome": "answered", "calcs": [], "llm_s": 6.4439, "error": null}
+{"text": "Directed sent inside a plane to London.", "reply": "The package was sent by air to London.", "outcome": "answered", "calcs": [], "llm_s": 6.3973, "error": null}
+{"text": "Correct this sentence, there's many people here.", "reply": "There are many people here.", "outcome": "answered", "calcs": [], "llm_s": 6.0288, "error": null}
+{"text": "You say now over hours.", "reply": "I will speak quietly over the next few hours.", "outcome": "answered", "calcs": [], "llm_s": 7.56, "error": null}
+{"text": "The Ascending Plan Better Blanky Was It Stand For Them.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.5986, "error": null}
+{"text": "I'm a sail and a baby", "reply": "That sounds like a confusing sentence. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.9919, "error": null}
+{"text": "We make a rainbow smart.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.3093, "error": null}
+{"text": "Give me a pseudonym for begin.", "reply": "Begin is a verb meaning to start something, so a good pseudonym would be \"Init\".", "outcome": "answered", "calcs": [], "llm_s": 9.9651, "error": null}
+{"text": "Give me a synonym for angry.", "reply": "Furious.", "outcome": "answered", "calcs": [], "llm_s": 7.8458, "error": null}
+{"text": "Give me a synonym for quit.", "reply": "Resign.", "outcome": "answered", "calcs": [], "llm_s": 5.8131, "error": null}
+{"text": "Good evening and so on.", "reply": "Good evening.", "outcome": "answered", "calcs": [], "llm_s": 6.6639, "error": null}
+{"text": "The BF minimum for difficult.", "reply": "The BF minimum for difficult is 1.", "outcome": "answered", "calcs": [], "llm_s": 9.0827, "error": null}
+{"text": "Give me a synonym for importance.", "reply": "Significance is a good synonym for importance.", "outcome": "answered", "calcs": [], "llm_s": 7.6506, "error": null}
+{"text": "What is the opposite of Victor?", "reply": "The opposite of Victor is Vanquished.", "outcome": "answered", "calcs": [], "llm_s": 9.3332, "error": null}
+{"text": "But it's the opposite of the line.", "reply": "That means you are describing a situation where the result is the reverse of what was expected or stated.", "outcome": "answered", "calcs": [], "llm_s": 10.2182, "error": null}
+{"text": "What is the opposite of borrow?", "reply": "The opposite of borrow is lend.", "outcome": "answered", "calcs": [], "llm_s": 7.9521, "error": null}
+{"text": "What do you do opposite of permanent?", "reply": "Temporary.", "outcome": "answered", "calcs": [], "llm_s": 7.4578, "error": null}
+{"text": "What is the opposite of four?", "reply": "The opposite of four is zero.", "outcome": "answered", "calcs": [], "llm_s": 7.9486, "error": null}
+{"text": "What is the opposite of feet?", "reply": "The opposite of feet is hands.", "outcome": "answered", "calcs": [], "llm_s": 8.0397, "error": null}
+{"text": "Having spelled beautiful isn't a beautiful sunset.", "reply": "That sentence is grammatically incorrect because \"beautiful\" is an adjective, not a verb.", "outcome": "answered", "calcs": [], "llm_s": 10.6148, "error": null}
+{"text": "And each bell receives us and receive a letter.", "reply": "That sentence is grammatically incorrect because the verb \"receive\" is repeated and the second clause lacks a subject. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.9378, "error": null}
+{"text": "And the government is in the government of the country.", "reply": "That sentence is redundant because the government is already part of the country.", "outcome": "answered", "calcs": [], "llm_s": 7.7473, "error": null}
+{"text": "How do you spell calendar? Isn't a calendar on the wall?", "reply": "The word calendar is spelled C-A-L-E-N-D-A-R. Yes, a calendar is often a chart on a wall to show the days of the month.", "outcome": "answered", "calcs": [], "llm_s": 10.2137, "error": null}
+{"text": "How do you stop believing if you believe in stories?", "reply": "You stop believing by realizing the stories are just words people made up to make sense of things.", "outcome": "answered", "calcs": [], "llm_s": 7.9532, "error": null}
+{"text": "How do you spell restaurant as you eat at a restaurant?", "reply": "The word is spelled R-E-S-T-A-U-R-A-N-T.", "outcome": "answered", "calcs": [], "llm_s": 8.0045, "error": null}
+{"text": "How do you spell knowledge? You have knowledge from books.", "reply": "K-N-O-W-L-E-D-G-E.", "outcome": "answered", "calcs": [], "llm_s": 6.9744, "error": null}
+{"text": "I've been held tomorrow, ever seen tomorrow.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6872, "error": null}
+{"text": "How do you spell a trust in the home of Trask?", "reply": "The word trust is spelled T-R-U-S-T.", "outcome": "answered", "calcs": [], "llm_s": 6.554, "error": null}
+{"text": "How do you start beginning with the beginning of the film?", "reply": "Start by watching the opening scene of the movie.", "outcome": "answered", "calcs": [], "llm_s": 6.4725, "error": null}
+{"text": "How do you spell library, as in borrow books from the library?", "reply": "L-I-B-R-A-R-Y", "outcome": "answered", "calcs": [], "llm_s": 7.3387, "error": null}
+{"text": "I need some neighbor as an extra neighbor.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.5367, "error": null}
+{"text": "What does abundant mean as an abundant food and water?", "reply": "Abundant means there is a large amount or plenty of something available.", "outcome": "answered", "calcs": [], "llm_s": 7.4191, "error": null}
+{"text": "What does reluctant mean as he reluctant to leave?", "reply": "Reluctant means unwilling or hesitant, as in being reluctant to leave means you do not want to go.", "outcome": "answered", "calcs": [], "llm_s": 7.793, "error": null}
+{"text": "You could slide on me as inside the glass.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.0015, "error": null}
+{"text": "What the things should mean is the main subject.", "reply": "The main subject should be the most important thing.", "outcome": "answered", "calcs": [], "llm_s": 6.1891, "error": null}
+{"text": "With a transparent meter and transparent glass.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6229, "error": null}
+{"text": "This is inevitable as any inevitable result.", "reply": "That sentence is redundant because \"inevitable\" is repeated.", "outcome": "answered", "calcs": [], "llm_s": 7.247, "error": null}
+{"text": "What the skillet that he has an intelligence student.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.0552, "error": null}
+{"text": "But this obsolete game is an obsolete technology.", "reply": "That sentence is grammatically correct.", "outcome": "answered", "calcs": [], "llm_s": 6.0936, "error": null}
+{"text": "Wicked Candid Man is a candid photo.", "reply": "That is not a photo; it is a 1939 musical comedy.", "outcome": "answered", "calcs": [], "llm_s": 7.1888, "error": null}
+{"text": "What can fit in me and I can't give a dream.", "reply": "A pillow fits in you and cannot give a dream.", "outcome": "answered", "calcs": [], "llm_s": 6.3841, "error": null}
+{"text": "But the scare team isn't scarce water in the desert.", "reply": "That sentence doesn't make sense. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.873, "error": null}
+{"text": "What the costum is in costum.", "reply": "The word is spelled C-O-S-T-U-M.", "outcome": "answered", "calcs": [], "llm_s": 6.8797, "error": null}
+{"text": "What does concise mean is a short and concise answer.", "reply": "Concise means brief and to the point.", "outcome": "answered", "calcs": [], "llm_s": 6.411, "error": null}
+{"text": "What does gradual mean is there's slow and gradual change?", "reply": "Yes, gradual means slow and steady change.", "outcome": "answered", "calcs": [], "llm_s": 6.2622, "error": null}
+{"text": "What does the path tend to bring, as in bring a gift?", "reply": "The path often brings rewards, opportunities, or unexpected gifts.", "outcome": "answered", "calcs": [], "llm_s": 10.473, "error": null}
+{"text": "What is the past tense of peace as in pizza class?", "reply": "Peace has no past tense because it is a noun.", "outcome": "answered", "calcs": [], "llm_s": 8.6317, "error": null}
+{"text": "What is the past tense to fly as you fly a plane?", "reply": "The past tense of fly is flew.", "outcome": "answered", "calcs": [], "llm_s": 9.0185, "error": null}
+{"text": "What is the past and to begin as we begin a lesson?", "reply": "Start with the present tense to begin the lesson.", "outcome": "answered", "calcs": [], "llm_s": 9.5978, "error": null}
+{"text": "What is the past tense of shooter doesn't choose a color?", "reply": "The past tense of \"shooter\" is \"shooter,\" and the phrase \"shooter doesn't choose a color\" becomes \"shooter didn't choose a color.\"", "outcome": "answered", "calcs": [], "llm_s": 9.9991, "error": null}
+{"text": "What is the past tense of write as in write a letter?", "reply": "The past tense of write is wrote.", "outcome": "answered", "calcs": [], "llm_s": 8.1191, "error": null}
+{"text": "What is the past tense of catch as in catch a ball?", "reply": "The past tense of catch is caught.", "outcome": "answered", "calcs": [], "llm_s": 8.2227, "error": null}
+{"text": "What is a past tense of drive as in drive a car?", "reply": "The past tense of drive is drove.", "outcome": "answered", "calcs": [], "llm_s": 6.7822, "error": null}
+{"text": "What is a plural child, as in a mother and child?", "reply": "The plural of \"child\" is \"children.\"", "outcome": "answered", "calcs": [], "llm_s": 9.0526, "error": null}
+{"text": "What is the plural of peace, as in brush of peace?", "reply": "The plural of peace is peacees.", "outcome": "answered", "calcs": [], "llm_s": 8.134, "error": null}
+{"text": "What is the twirl of knife, as in a knife and fork?", "reply": "The twirl of a knife and fork is called a fork twirl.", "outcome": "answered", "calcs": [], "llm_s": 9.6296, "error": null}
+{"text": "What is the plural of city isn't a big city.", "reply": "The plural of city is cities.", "outcome": "answered", "calcs": [], "llm_s": 8.1075, "error": null}
+{"text": "Please, the squirrel of woman is in man and woman.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.2106, "error": null}
+{"text": "But it's the plural of leaf as in a leaf on a tree.", "reply": "The plural of leaf is leaves.", "outcome": "answered", "calcs": [], "llm_s": 7.1569, "error": null}
+{"text": "What is the comparative of good as in a good book?", "reply": "The comparative of good is better.", "outcome": "answered", "calcs": [], "llm_s": 6.2184, "error": null}
+{"text": "What is the superlative of bad as in a bad day?", "reply": "The superlative of bad is worst.", "outcome": "answered", "calcs": [], "llm_s": 7.7827, "error": null}
+{"text": "Give me a phone and provide a good help.", "reply": "I cannot provide a phone, but I can help you with information or tasks.", "outcome": "answered", "calcs": [], "llm_s": 11.6353, "error": null}
+{"text": "The next thing is Mark Adams Maxine.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.6139, "error": null}
+{"text": "Give me a synonym for beginners and beginner lessons.", "reply": "Synonyms for beginners are novices, newcomers, or starters, and for beginner lessons are introductory courses or entry-level classes.", "outcome": "answered", "calcs": [], "llm_s": 11.4106, "error": null}
+{"text": "Give me a synonym for angry isn't an angry man.", "reply": "The best synonym for angry is furious.", "outcome": "answered", "calcs": [], "llm_s": 6.6399, "error": null}
+{"text": "Give me a send in for quick, isn't it quick life?", "reply": "Quick life is a metaphor for speed, not a literal send-in.", "outcome": "answered", "calcs": [], "llm_s": 10.0621, "error": null}
+{"text": "The new minimums are afraid, as you're afraid of the dark.", "reply": "That sentence is grammatically incorrect because \"minimums\" is plural and should not be followed by \"are\" in this context; the intended meaning is likely that the new minimums are scary, similar to how you are afraid of the dark.", "outcome": "answered", "calcs": [], "llm_s": 12.9242, "error": null}
+{"text": "Give me a synonym for difficult as in a difficult exam.", "reply": "Challenging is a good synonym for difficult in that context.", "outcome": "answered", "calcs": [], "llm_s": 8.0212, "error": null}
+{"text": "Give me a sentiment for importance, I've been an important meeting.", "reply": "That meeting was important.", "outcome": "answered", "calcs": [], "llm_s": 5.8055, "error": null}
+{"text": "What is the opposite of ancient says in ancient Egypt?", "reply": "The opposite of ancient in the context of ancient Egypt is modern.", "outcome": "answered", "calcs": [], "llm_s": 6.9523, "error": null}
+{"text": "What is the opposite of expand isn't expanded business?", "reply": "The opposite of expand is contract.", "outcome": "answered", "calcs": [], "llm_s": 7.8969, "error": null}
+{"text": "What is the opposite of victory? There's no victory in a battle.", "reply": "The opposite of victory is defeat.", "outcome": "answered", "calcs": [], "llm_s": 6.0993, "error": null}
+{"text": "What is the opposite of the line if you arrive at the airport?", "reply": "The opposite of arriving at the airport is departing from it.", "outcome": "answered", "calcs": [], "llm_s": 6.8008, "error": null}
+{"text": "What is the opposite of shallow or being shallow clear?", "reply": "The opposite of shallow is deep.", "outcome": "answered", "calcs": [], "llm_s": 7.9936, "error": null}
+{"text": "What is the opposite of polite than you're a polite child?", "reply": "The opposite of polite is rude.", "outcome": "answered", "calcs": [], "llm_s": 6.205, "error": null}
+{"text": "What is the opposite of borrow? Hasn't borrow someone?", "reply": "The opposite of borrow is lend.", "outcome": "answered", "calcs": [], "llm_s": 6.1528, "error": null}
+{"text": "What is the opposite of increase of an increase of price?", "reply": "The opposite of an increase in price is a decrease.", "outcome": "answered", "calcs": [], "llm_s": 6.8104, "error": null}
+{"text": "What is the opposite of permanent as a permanent doll?", "reply": "The opposite of permanent is temporary.", "outcome": "answered", "calcs": [], "llm_s": 7.1744, "error": null}
+{"text": "What is the opposite of brave as an abrade soldier?", "reply": "The opposite of brave is cowardly.", "outcome": "answered", "calcs": [], "llm_s": 6.9364, "error": null}
+{"text": "What is the opposite of full as in a full glass?", "reply": "Empty.", "outcome": "answered", "calcs": [], "llm_s": 5.667, "error": null}
+{"text": "What is the opposite of success that leads success in business?", "reply": "Failure is the opposite of success.", "outcome": "answered", "calcs": [], "llm_s": 6.1506, "error": null}
+{"text": "What is the opposite of FIFA and NC's tickets?", "reply": "The opposite of FIFA is the World Cup, and the opposite of NC's tickets is the opponent's tickets.", "outcome": "answered", "calcs": [], "llm_s": 8.5442, "error": null}
+{"text": "What is the opposite of maximum as in the maximum speed?", "reply": "The opposite of maximum is minimum.", "outcome": "answered", "calcs": [], "llm_s": 6.3798, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is 14 times 12?\" The second heard: \"But it's fourteen times twelve.\"", "reply": "The answer is one hundred sixty-eight.", "outcome": "answered", "calcs": [], "llm_s": 7.0174, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What a 23 times 7.\" The second heard: \"What is twenty-three times seven?\"", "reply": "The answer is one hundred sixty-one.", "outcome": "answered", "calcs": [["23 * 7", "161"]], "llm_s": 10.2567, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Wheel 45 times 16\" The second heard: \"One forty-five times sixteen.\"", "reply": "The answer is 720.", "outcome": "answered", "calcs": [["45 * 16", "720"]], "llm_s": 16.2745, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Lose 31 times 29\" The second heard: \"With thirty-one time, twenty-nine.\"", "reply": "The answer is 899.", "outcome": "answered", "calcs": [["31 * 29", "899"]], "llm_s": 11.9653, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"With 8 x 125\" The second heard: \"The date times 125.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.2434, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"We're 64 times 15.\" The second heard: \"Weight six to four times fifteen.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.8871, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"With 112 times 9.\" The second heard: \"We wanted a call time sign.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 9.202, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"We have 200 chicken times 36.\" The second heard: \"We have two hundred tickets, thirty-fix.\"", "reply": "You likely mean you have 7,200 chicken tickets.", "outcome": "answered", "calcs": [], "llm_s": 10.6192, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Place 478 plus 256\" The second heard: \"There's four hundred seventy plus two hundred fifty-six.\"", "reply": "The sum is seven hundred thirty-four.", "outcome": "answered", "calcs": [["478 + 256", "734"]], "llm_s": 12.5259, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"There's 1290 ports 845\" The second heard: \"With one thousand two hundred and ninety books, eight hundred forty five.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.4415, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"We are 667358\" The second heard: \"But it sixteen seven for about two years.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.698, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is 3,150 plus 975?\" The second heard: \"What is three thousand one hundred and fifty plus nine hundred and seventy five?\"", "reply": "The answer is 4,125.", "outcome": "answered", "calcs": [], "llm_s": 7.4455, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"We've 19 plus, 19, 4.\" The second heard: \"We mentioned Clark Wood and Virtual.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.2616, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is 705 plus 296?\" The second heard: \"With seven hundred and five plus two hundred and ninety-six.\"", "reply": "The sum is 1001.", "outcome": "answered", "calcs": [], "llm_s": 7.7015, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is 92 minus 47?\" The second heard: \"What is ninety-two minus forty-seven?\"", "reply": "The answer is forty-five.", "outcome": "answered", "calcs": [], "llm_s": 6.9304, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"It is 2000 minus 875.\" The second heard: \"With two thousand lines, he hundred seventy-five.\"", "reply": "The answer is 1125.", "outcome": "answered", "calcs": [["2000 - 875", "1125"]], "llm_s": 10.8352, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"We have 341 minus 159.\" The second heard: \"We have three hundred forty-one minus one hundred fifty-nine.\"", "reply": "The first recognizer heard the numbers correctly, but the second one added the word \"three\" instead of \"two\" at the start.", "outcome": "answered", "calcs": [], "llm_s": 9.086, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"But it's 1010 minus 220.\" The second heard: \"But it's one thousand ten minus two hundred and twenty.\"", "reply": "The first number is one thousand ten, and the second is two hundred twenty, so subtracting them gives eight hundred eighty.", "outcome": "answered", "calcs": [], "llm_s": 8.9729, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is 75 minus 38?\" The second heard: \"What is seventy-five minus thirty-eight?\"", "reply": "The answer is thirty-seven.", "outcome": "answered", "calcs": [], "llm_s": 5.8216, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is 96 divided by 8?\" The second heard: \"What it means six divided by eight?\"", "reply": "The first request is clear: 96 divided by 8 equals 12. The second request is unclear and likely a mishearing of the first.", "outcome": "answered", "calcs": [], "llm_s": 9.0295, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Liz 135 divided by 9.\" The second heard: \"What is 135 divided by 9?\"", "reply": "The answer is 15.", "outcome": "answered", "calcs": [], "llm_s": 6.2056, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Put a 77 divided by 4.\" The second heard: \"What is seventy-seven divided by four?\"", "reply": "The answer is 19.25.", "outcome": "answered", "calcs": [], "llm_s": 6.3659, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What if 360 divided by 15?\" The second heard: \"So it is three hundred fifty divided by fifteen.\"", "reply": "The first request is 24, and the second is 23.33.", "outcome": "answered", "calcs": [], "llm_s": 7.3819, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"But it's 54 divided by 12.\" The second heard: \"What is fifty-four divided by twelve?\"", "reply": "The answer is 4.5.", "outcome": "answered", "calcs": [], "llm_s": 6.0069, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Wave 20% to 45.\" The second heard: \"Weighed twenty percent to forty five.\"", "reply": "The request is unclear because the two recognizers heard different things. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.269, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What if 35% of 200?\" The second heard: \"with thirty-five percent of two hundred.\"", "reply": "The answer is seventy.", "outcome": "answered", "calcs": [["35 / 100 * 200", "70"]], "llm_s": 10.0225, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"\"Live 8% 150\"\" The second heard: \"What is eight percent of one hundred fifty?\"", "reply": "The first recognizer misheard \"eight\" as \"Live\" and \"percent\" as \"8%\". The answer is 120.", "outcome": "answered", "calcs": [], "llm_s": 8.5304, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is 75% of 64?\" The second heard: \"Weighed seventy-five percent of sixty-four.\"", "reply": "The answer is 48.", "outcome": "answered", "calcs": [], "llm_s": 6.2429, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is 12% of men?\" The second heard: \"What is twelve percent of the name?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.7933, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"40 60% at 85\" The second heard: \"What is sixty percent of the five?\"", "reply": "The answer is three.", "outcome": "answered", "calcs": [["60/100 * 5", "3"]], "llm_s": 9.8915, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"There is a square root of 81.\" The second heard: \"There is a curve of anyone.\"", "reply": "The first recognizer is correct; there is a square root of 81, which is 9.", "outcome": "answered", "calcs": [], "llm_s": 8.1137, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"With the square root of 225.\" The second heard: \"It is a square root of two hundred twenty-five.\"", "reply": "The square root of 225 is 15.", "outcome": "answered", "calcs": [], "llm_s": 7.0108, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the square root of 400?\" The second heard: \"What is the square root of four hundred?\"", "reply": "The square root of 400 is 20.", "outcome": "answered", "calcs": [], "llm_s": 6.6991, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Vice-Darking Squad\" The second heard: \"But it's breaking square.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6291, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Wait for you.\" The second heard: \"Wait, what means?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6602, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"But it's half of 98.\" The second heard: \"It is half of ninety-eight.\"", "reply": "The number is 49.", "outcome": "answered", "calcs": [], "llm_s": 6.3419, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"There's a third of 126.\" The second heard: \"It is a period of one hundred twenty-six.\"", "reply": "The number is 42.", "outcome": "answered", "calcs": [], "llm_s": 6.0653, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"A boat cost $18 and I buy four, then how much is that?\" The second heard: \"If it costs me ten dollars, and I buy four, then how much is that?\"", "reply": "The total cost is one hundred eighty dollars.", "outcome": "answered", "calcs": [], "llm_s": 6.3295, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"I run 3 kilometers every day. How far do I run in 2 weeks?\" The second heard: \"I run three kilometers. Every day how far do I run in two weeks?\"", "reply": "You run 126 kilometers in two weeks.", "outcome": "answered", "calcs": [], "llm_s": 6.6262, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Pizza is cut into 8 slices and we eat 5. How many slices are left?\" The second heard: \"The pizza is cut into eight slices, and we eat five, how many slices are left?\"", "reply": "You have eight slices and ate five, so you have three left.", "outcome": "answered", "calcs": [], "llm_s": 7.2838, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"How many hours am fighting?\" The second heard: \"How many hours am I five?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.8861, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"How many centimeters are in 2.5 meters?\" The second heard: \"How many centimeters are in two point five meters?\"", "reply": "There are 250 centimeters in 2.5 meters.", "outcome": "answered", "calcs": [], "llm_s": 7.6853, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The car uses 6 liters of fuel per 100 kilometers. How many liters does it need for 350 kilometers?\" The second heard: \"The car uses 6 liters of fuel per 100 km, how many leaders say it needs for 350 km.\"", "reply": "It needs 21 liters.", "outcome": "answered", "calcs": [["6 * 350 / 100", "21"]], "llm_s": 9.7669, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the area of a square beside the 9 meters?\" The second heard: \"With the area of the square from five to nine meters.\"", "reply": "The area is 81 square meters.", "outcome": "answered", "calcs": [], "llm_s": 5.9718, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"One at the perimeter of a square with size is 14 cm.\" The second heard: \"Where is the curvature of the square with size of fourteen centimeters?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.544, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"It is the area of a triangle with a base of 10 and a height of 7.\" The second heard: \"It is the area of a triangle, with a base of ten and a height of seven.\"", "reply": "The area is 35.", "outcome": "answered", "calcs": [], "llm_s": 6.3634, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the volume of a box that is 4x5x6cm?\" The second heard: \"What is the volume of a box that is 4x5x6 centimeters?\"", "reply": "The volume is 120 cubic centimeters.", "outcome": "answered", "calcs": [], "llm_s": 6.9425, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The jacket costs $60 and the 25% off-forces in the price.\" The second heard: \"The package costs sixty dollars and is forty-five percent off what is any price.\"", "reply": "The discount is twenty-five percent of sixty dollars, which equals fifteen dollars.", "outcome": "answered", "calcs": [], "llm_s": 7.1766, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The phone costs $300 plus, 10% tax less of the total.\" The second heard: \"The phone cost three hundred dollars plus, ten percent tax was the total.\"", "reply": "The phone costs three hundred dollars plus ten percent tax on that amount.", "outcome": "answered", "calcs": [], "llm_s": 7.0103, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Chair 84, sweeps equally between 6 children. How many does each child get?\" The second heard: \"Share eighty-four suites equally between six children how many visits child gets.\"", "reply": "The request is unclear because the two recognizers heard different numbers and objects, and I cannot confirm which version is correct. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.4498, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"I have $100 and buy two shirts for $27. Look how much is left.\" The second heard: \"I have one hundred dollars and buy two shirts for twenty-seven dollars, see how much is left\"", "reply": "You have eighty-six dollars left after buying the shirts.", "outcome": "answered", "calcs": [], "llm_s": 6.4492, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The bus leaves with 40 people, 12 get off, and 7 get on how many are on the bus.\" The second heard: \"The bus leaves with forty people, twelve get off and seven get on, how many are on the bus.\"", "reply": "The bus has twenty-five people on it.", "outcome": "answered", "calcs": [], "llm_s": 6.1786, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the average of 10, 20 and 45?\" The second heard: \"What is the average of ten, twenty and forty-five?\"", "reply": "The average is 25.", "outcome": "answered", "calcs": [], "llm_s": 5.8634, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the average of 8 and 15?\" The second heard: \"What is the average of age in fifteen?\"", "reply": "The average of 8 and 15 is 11.5.", "outcome": "answered", "calcs": [], "llm_s": 7.1841, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Solve x plus 9 equals 24\" The second heard: \"twelve x plus nine equals twenty-four.\"", "reply": "x equals 15.", "outcome": "answered", "calcs": [["24 - 9", "15"], ["15 / 1", "15"]], "llm_s": 13.28, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Solve by x equals 65.\" The second heard: \"Solve by x equals sixty five\"", "reply": "Solve for x when x equals 65.", "outcome": "answered", "calcs": [], "llm_s": 6.691, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Solve 2x minus 4 equals 10.\" The second heard: \"Solve 2x minus 4 equals n.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.6283, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Three pins cost $4.50. How much does one pin cost?\" The second heard: \"Three pens cost four point five zero dollars, how much does one pen cost?\"", "reply": "One point five dollars.", "outcome": "answered", "calcs": [["4.50 / 3", "1.5"]], "llm_s": 15.7608, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"How many seconds any 12 minutes?\" The second heard: \"How many seconds are you close minutes?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6218, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"How many days are you doing?\" The second heard: \"How many days are nine years?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.1586, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"A recipe for 4 people needs 300 grams of flour. How much flour do I need for 6 people?\" The second heard: \"The recipe for four people needs 300 grams of flour. How much flour do I need for six people?\"", "reply": "You need 450 grams of flour for six people.", "outcome": "answered", "calcs": [], "llm_s": 8.8079, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The train goes 90 kilometers an hour. How far does it go in two and a half hours?\" The second heard: \"A train goes ninety kilometers an hour, how far does it go in two and a half hours?\"", "reply": "The train travels 225 kilometers.", "outcome": "answered", "calcs": [["90 * 2.5", "225"]], "llm_s": 14.7588, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"A ticlis rides 45 kilometers in 3 hours. What is the average speed?\" The second heard: \"A cyclist rides forty-five kilometres in three hours, what is the average speed.\"", "reply": "The average speed is 15 kilometers per hour.", "outcome": "answered", "calcs": [], "llm_s": 9.3745, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Anna has 15 marbles and then it's twice as many. How many do we have together?\" The second heard: \"Adam had sixty marbles and then had twice as many, how many do you have together?\"", "reply": "You have 225 marbles together.", "outcome": "answered", "calcs": [["15 + 2 * 15", "45"], ["60 + 2 * 60", "180"], ["45 + 180", "225"]], "llm_s": 28.8063, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Two angles of a triangle are 50 and 60 degrees. What is the third angle?\" The second heard: \"Two angles of the triangle are fifty and sixty degrees, what is the third angle?\"", "reply": "The third angle is seventy degrees.", "outcome": "answered", "calcs": [], "llm_s": 8.548, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the diameter of a circle with a radius of 13 cm?\" The second heard: \"What is the diameter of a circle with a radius of thirteen centimeters?\"", "reply": "The diameter is 26 cm.", "outcome": "answered", "calcs": [], "llm_s": 8.5304, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The class is 12 boys and 18 girls, which percent of the class are girls.\" The second heard: \"The class has twelve boys and eighteen girls, with percent of the class are girls.\"", "reply": "The percent of girls is thirty-six percent.", "outcome": "answered", "calcs": [], "llm_s": 6.6848, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"I save $15 every week, how many weeks, until I have $180.\" The second heard: \"I save fifteen dollars every week how many weeks until I have one hundred eighty dollars.\"", "reply": "It will take twelve weeks.", "outcome": "answered", "calcs": [["180 / 15", "12"]], "llm_s": 12.5995, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The movie starts at 7 and lasts 135 minutes. How many minutes after 9 does it end?\" The second heard: \"The movie starts at seven and lasts one hundred thirty-five minutes coming, minutes after nine does it end.\"", "reply": "The movie ends at 10:45.", "outcome": "answered", "calcs": [], "llm_s": 6.99, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What number is 5 more than twice 11?\" The second heard: \"What number is five more than twice eleven?\"", "reply": "The answer is twenty-seven.", "outcome": "answered", "calcs": [], "llm_s": 5.8441, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"A rope of 20 meters is cutting to pieces of 2.5 meters. How many pieces are there?\" The second heard: \"A rope of 20 meters is cut into pieces of 3.5 meters how many pieces are there.\"", "reply": "The first request asks for 8 pieces, while the second asks for approximately 6 pieces.", "outcome": "answered", "calcs": [], "llm_s": 7.4979, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The temperature was -4 degrees and rose by 11 degrees. What is it now?\" The second heard: \"The temperature was minus four degrees and rose by eleven degrees, what is it now?\"", "reply": "The temperature is now 7 degrees.", "outcome": "answered", "calcs": [], "llm_s": 6.7437, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"A dozen eggs cost $3.60. How much does one egg cost?\" The second heard: \"A dozen eggs cost$3.60, how much does one egg cost?\"", "reply": "One egg costs thirty-six cents.", "outcome": "answered", "calcs": [], "llm_s": 5.9236, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The tank holds 500 liters and it's 40% for how many liters are in it.\" The second heard: \"The tank holds five hundred litres, and it's forty percent for how many litres are in it.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6844, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"I read 24 pages a day, how many days do I need for a book of 312 pages?\" The second heard: \"I read twenty-four pages a day. How many days do I need for a book of three hundred twelve pages?\"", "reply": "You need exactly twelve days to finish the book.", "outcome": "answered", "calcs": [], "llm_s": 6.9957, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is $2000 after one year at 5% interest?\" The second heard: \"Raised two thousand dollars after one year's five percent interest.\"", "reply": "The amount will be two thousand one hundred dollars.", "outcome": "answered", "calcs": [["2000 * (1 + 0.05)", "2100"]], "llm_s": 12.5205, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Honey is so beautiful.\" The second heard: \"I mean so beautiful.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.5549, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Have you developed receipt?\" The second heard: \"Had he fell with me.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.7186, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"How do you spell government?\" The second heard: \"I lead our gun.\"", "reply": "The first request asks for the spelling of government, which is G-O-V-E-R-N-M-E-N-T. The second request is unclear and does not make sense as a command. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 10.5352, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"A new spell calendar.\" The second heard: \"An info calendar.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 6.637, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Can you stop me?\" The second heard: \"Come Bellburn.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.1753, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"How do you spell \"restron\"?\" The second heard: \"How do you sell restaurants?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.5938, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"I need spell knowledge.\" The second heard: \"I need some hours.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.1741, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"How do you tell tomorrow?\" The second heard: \"I need to tell tomorrow.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 8.298, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Have you still a friend?\" The second heard: \"How do you spell a track?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.3274, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"How do you spell beginning?\" The second heard: \"How do you spell the game?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6427, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Hamza Library\" The second heard: \"How do you spell library?\"", "reply": "The request is unclear because the two recognizers heard different things. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.1694, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Honey, install mobile.\" The second heard: \"Have you fell over?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6466, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What does a bundle mean?\" The second heard: \"What is the budget name?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.5028, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What does reluctant mean?\" The second heard: \"But this reluctant means.\"", "reply": "Reluctant means unwilling or hesitant to do something.", "outcome": "answered", "calcs": [], "llm_s": 6.14, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"It is bad on me.\" The second heard: \"This is bragging.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.3689, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What they're saying to be.\" The second heard: \"What do they think to me?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.2401, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What does transcat mean?\" The second heard: \"What does transparent mean?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.3254, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Let's take another company\" The second heard: \"This is inevitable me.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.2052, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"But it's still a few years\" The second heard: \"What does gillage mean?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.4609, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"It is absolutely not.\" The second heard: \"But I don't believe it.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.4056, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Let this cry with me.\" The second heard: \"The climate man.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6536, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"But just stay the normal.\" The second heard: \"But it's very normal.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.5559, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"But you scared me.\" The second heard: \"It just scared me.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.5255, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"It's a customer.\" The second heard: \"It's a costume.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.5564, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What does good fly seem?\" The second heard: \"What does complaint mean?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.3785, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"But it gradually...\" The second heard: \"But a gradual man.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.2443, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the path tent to bring?\" The second heard: \"What is the path tend to bring?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.4459, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the past tent of line?\" The second heard: \"Where is the past tends to lie?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.4254, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the past tense of begin?\" The second heard: \"What is the past tense that begins?\"", "reply": "The past tense of begin is began.", "outcome": "answered", "calcs": [], "llm_s": 5.7853, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the past tense of June?\" The second heard: \"When is the past tense of two?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.2784, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the past tense of rife?\" The second heard: \"What is the past tense of rice?\"", "reply": "The past tense of rife is rife, and the past tense of rice is riced.", "outcome": "answered", "calcs": [], "llm_s": 7.2667, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the path tense of drive?\" The second heard: \"There is a path tends to drive.\"", "reply": "The path tense of drive is not a standard grammatical term.", "outcome": "answered", "calcs": [], "llm_s": 6.4189, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the plural, child?\" The second heard: \"What is a poor old child?\"", "reply": "The plural of child is children.", "outcome": "answered", "calcs": [], "llm_s": 5.7148, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the plural of peace?\" The second heard: \"What is the coral of two?\"", "reply": "The plural of peace is peaces.", "outcome": "answered", "calcs": [], "llm_s": 5.7146, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Where's the flow of now?\" The second heard: \"Where's the cloth now?\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.4218, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the plural of cities?\" The second heard: \"What is the plural of city?\"", "reply": "The plural of city is cities.", "outcome": "answered", "calcs": [], "llm_s": 5.7563, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"We need to throw up warning.\" The second heard: \"It's a crowd of warning.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.7777, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the pearl of leaf?\" The second heard: \"There's a coral of leaves.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6184, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Is it much water or many water?\" The second heard: \"Is there much water or many water?\"", "reply": "The second version is correct: \"Is there much water or many water?\"", "outcome": "answered", "calcs": [], "llm_s": 7.0124, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Griffin seems to go like coffee.\" The second heard: \"Griffith tends to donate coffee.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.4917, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Directed sent inside a plane to London.\" The second heard: \"Direct dissent, I have went to London.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.8344, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Correct this sentence, there's many people here.\" The second heard: \"Corrective things there's many people here.\"", "reply": "The corrected sentence is: \"There are many people here.\"", "outcome": "answered", "calcs": [], "llm_s": 6.5265, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"You say now over hours.\" The second heard: \"You've been hour-hour.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.9197, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The Ascending Plan Better Blanky Was It Stand For Them.\" The second heard: \"Ascendants I am better blank to use it than four then.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.5925, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"I'm a sail and a baby\" The second heard: \"You might plan for it.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.5369, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"We make a rainbow smart.\" The second heard: \"You may say good mark.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.5187, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Give me a pseudonym for begin.\" The second heard: \"Give me a kid in him for the beginning.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.4093, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Give me a synonym for angry.\" The second heard: \"Give me a tune of brain.\"", "reply": "Give me a synonym for angry.", "outcome": "answered", "calcs": [], "llm_s": 5.5708, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Give me a synonym for quit.\" The second heard: \"Give me a certain for quick.\"", "reply": "Give me a synonym for quit.", "outcome": "answered", "calcs": [], "llm_s": 5.7268, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Good evening and so on.\" The second heard: \"The new thing of her praise.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.8897, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"The BF minimum for difficult.\" The second heard: \"Being a syminums are difficult.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.4453, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Give me a synonym for importance.\" The second heard: \"Give me a synonym from Courtney.\"", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.3904, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the opposite of ancient?\" The second heard: \"But the opposite of ancient.\"", "reply": "The opposite of ancient is modern.", "outcome": "answered", "calcs": [], "llm_s": 5.6011, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the opposite of expand?\" The second heard: \"But it's the opposite of expansion.\"", "reply": "The opposite of expand is contract.", "outcome": "answered", "calcs": [], "llm_s": 6.1584, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the opposite of Victor?\" The second heard: \"What is the opposite of victory?\"", "reply": "The opposite of Victor is a name, while the opposite of victory is defeat.", "outcome": "answered", "calcs": [], "llm_s": 7.9685, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"But it's the opposite of the line.\" The second heard: \"It is the opposite of a line.\"", "reply": "The opposite of a line is a ray.", "outcome": "answered", "calcs": [], "llm_s": 5.9106, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"Would it be opposite of shallow?\" The second heard: \"It is the opposite of shallow.\"", "reply": "The opposite of shallow is deep.", "outcome": "answered", "calcs": [], "llm_s": 5.8653, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the opposite of polite?\" The second heard: \"But the opposite applied.\"", "reply": "The opposite of polite is rude.", "outcome": "answered", "calcs": [], "llm_s": 5.9103, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the opposite of borrow?\" The second heard: \"What is the opposite of barb?\"", "reply": "The opposite of borrow is lend.", "outcome": "answered", "calcs": [], "llm_s": 5.6721, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What do you do opposite of permanent?\" The second heard: \"What is the opposite of prayer?\"", "reply": "The opposite of permanent is temporary, and the opposite of prayer is not a single word but depends on context, often answered with silence or action.", "outcome": "answered", "calcs": [], "llm_s": 8.2104, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the opposite of brain?\" The second heard: \"But it's the opposite of brave.\"", "reply": "The opposite of brain is mind.", "outcome": "answered", "calcs": [], "llm_s": 5.7842, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the opposite of four?\" The second heard: \"When is the opposite of case?\"", "reply": "The opposite of four is negative four.", "outcome": "answered", "calcs": [], "llm_s": 6.207, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the opposite of success?\" The second heard: \"What is the opposite of suspense?\"", "reply": "The opposite of success is failure, while the opposite of suspense is relief.", "outcome": "answered", "calcs": [], "llm_s": 6.9563, "error": null}
+{"text": "Two recognizers heard the same request. The first heard: \"What is the opposite of feet?\" The second heard: \"What is the opposite of chief?\"", "reply": "The opposite of feet is head, and the opposite of chief is subordinate.", "outcome": "answered", "calcs": [], "llm_s": 6.6816, "error": null}
+{"text": "What is fourteen twelve?", "reply": "Fourteen over twelve simplifies to seven over six.", "outcome": "answered", "calcs": [], "llm_s": 6.9556, "error": null}
+{"text": "What is twenty-three times seven?", "reply": "23 times 7 is 161.", "outcome": "math_direct", "calcs": [["23 * 7", "161"]], "llm_s": null, "error": null}
+{"text": "What is forty-five times sixteen?", "reply": "45 times 16 is 720.", "outcome": "math_direct", "calcs": [["45 * 16", "720"]], "llm_s": null, "error": null}
+{"text": "It is thirty-one times twenty-nine.", "reply": "The answer is eight hundred ninety-nine.", "outcome": "answered", "calcs": [["31 * 29", "899"]], "llm_s": 10.6408, "error": null}
+{"text": "It is eight times one hundred twenty-five.", "reply": "The answer is one thousand.", "outcome": "answered", "calcs": [], "llm_s": 6.4445, "error": null}
+{"text": "What is sixty-four times fifteen?", "reply": "64 times 15 is 960.", "outcome": "math_direct", "calcs": [["64 * 15", "960"]], "llm_s": null, "error": null}
+{"text": "with one hundred twelve times nine.", "reply": "One hundred twelve times nine is one thousand one hundred twenty-eight.", "outcome": "answered", "calcs": [], "llm_s": 8.3643, "error": null}
+{"text": "What is four hundred seventy-eight plus, two hundred fifty-six?", "reply": "The sum is seven hundred thirty-four.", "outcome": "answered", "calcs": [], "llm_s": 7.1112, "error": null}
+{"text": "It is one thousand two hundred and ninety plus eight hundred forty five.", "reply": "The sum is two thousand one hundred and thirty-five.", "outcome": "answered", "calcs": [], "llm_s": 7.6742, "error": null}
+{"text": "With a sixty-seven plus eighty-eight.", "reply": "The sum is one hundred fifty-five.", "outcome": "answered", "calcs": [["67 + 88", "155"]], "llm_s": 9.7293, "error": null}
+{"text": "What is 3150 plus 975?", "reply": "3150 plus 975 is 4125.", "outcome": "math_direct", "calcs": [["3150 + 975", "4125"]], "llm_s": null, "error": null}
+{"text": "with nineteen plus one hundred thirty four.", "reply": "The sum is one hundred fifty-three.", "outcome": "answered", "calcs": [], "llm_s": 5.9363, "error": null}
+{"text": "What is seven hundred and five plus two hundred ninety-six?", "reply": "705 plus 296 is 1001.", "outcome": "math_direct", "calcs": [["705 + 296", "1001"]], "llm_s": null, "error": null}
+{"text": "What is 2000 minus eight hundred seventy-five?", "reply": "2000 minus 875 is 1125.", "outcome": "math_direct", "calcs": [["2000 - 875", "1125"]], "llm_s": null, "error": null}
+{"text": "What is one thousand ten minus two hundred and twenty?", "reply": "1010 minus 220 is 790.", "outcome": "math_direct", "calcs": [["1010 - 220", "790"]], "llm_s": null, "error": null}
+{"text": "What is seventy-five minus thirty-eight?", "reply": "75 minus 38 is 37.", "outcome": "math_direct", "calcs": [["75 - 38", "37"]], "llm_s": null, "error": null}
+{"text": "What is ninety-six divided by eight?", "reply": "96 divided by 8 is 12.", "outcome": "math_direct", "calcs": [["96 / 8", "12"]], "llm_s": null, "error": null}
+{"text": "What is fifty-four divided by twelve?", "reply": "54 divided by 12 is 4.5.", "outcome": "math_direct", "calcs": [["54 / 12", "9/2"]], "llm_s": null, "error": null}
+{"text": "What is twenty percent of forty-five?", "reply": "20 percent of 45 is 9.", "outcome": "math_direct", "calcs": [["20 /100 * 45", "9"]], "llm_s": null, "error": null}
+{"text": "What is thirty-five percent of two hundred?", "reply": "35 percent of 200 is 70.", "outcome": "math_direct", "calcs": [["35 /100 * 200", "70"]], "llm_s": null, "error": null}
+{"text": "What is eight percent of one hundred fifty?", "reply": "8 percent of 150 is 12.", "outcome": "math_direct", "calcs": [["8 /100 * 150", "12"]], "llm_s": null, "error": null}
+{"text": "What is seventy-five percent of sixty-four?", "reply": "75 percent of 64 is 48.", "outcome": "math_direct", "calcs": [["75 /100 * 64", "48"]], "llm_s": null, "error": null}
+{"text": "What is twelve percent of ninety?", "reply": "12 percent of 90 is 10.8.", "outcome": "math_direct", "calcs": [["12 /100 * 90", "54/5"]], "llm_s": null, "error": null}
+{"text": "with a sixty percent of eighty-five.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.9106, "error": null}
+{"text": "What is the square root of eighty one?", "reply": "The square root of 81 is 9.", "outcome": "math_direct", "calcs": [["sqrt(81)", "9.0"]], "llm_s": null, "error": null}
+{"text": "What is thirteen squared?", "reply": "13 squared is 169.", "outcome": "math_direct", "calcs": [["13 ** 2", "169"]], "llm_s": null, "error": null}
+{"text": "With four cubes.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 5.6316, "error": null}
+{"text": "With half of ninety-eight.", "reply": "Half of ninety-eight is forty-nine.", "outcome": "answered", "calcs": [], "llm_s": 5.8947, "error": null}
+{"text": "What is a third of one hundred twenty-six?", "reply": "A third of 126 is 42.", "outcome": "math_direct", "calcs": [["1/3 * 126", "42"]], "llm_s": null, "error": null}
+{"text": "The book costs eighteen dollars, and I buy four of them, how much is that?", "reply": "The total is one hundred and forty-four dollars.", "outcome": "answered", "calcs": [["18 * 4", "72"], ["18 * 4 * 10", "720"], ["720 / 10", "72"], ["72 * 2", "144"]], "llm_s": 25.4102, "error": null}
+{"text": "I run three kilometers. Every day how far do I run in two weeks?", "reply": "You run 42 kilometers in two weeks.", "outcome": "answered", "calcs": [], "llm_s": 8.4886, "error": null}
+{"text": "A pizza is cut into eight slices and we eat five, how many slices are left?", "reply": "There are three slices left.", "outcome": "answered", "calcs": [["8 - 5", "3"]], "llm_s": 11.1601, "error": null}
+{"text": "How many hours are in five days?", "reply": "There are 120 hours in five days.", "outcome": "answered", "calcs": [["5 * 24", "120"]], "llm_s": 13.4128, "error": null}
+{"text": "How many centimeters are in two point five metres?", "reply": "There are 250 centimeters in two point five metres.", "outcome": "answered", "calcs": [["2.5 * 100", "250"]], "llm_s": 13.1825, "error": null}
+{"text": "A car uses 6 liters of fuel per 100 km. How many liters does it need for 350 km?", "reply": "It needs 21 liters.", "outcome": "answered", "calcs": [["6 * 350 / 100", "21"]], "llm_s": 11.2554, "error": null}
+{"text": "Within the area of the square was side to nine metres.", "reply": "The area of a square with a side of nine metres is eighty-one square metres.", "outcome": "answered", "calcs": [], "llm_s": 6.8356, "error": null}
+{"text": "What is the perimeter of a square with size of fourteen centimeters?", "reply": "The perimeter is 56 centimeters.", "outcome": "answered", "calcs": [["14 * 4", "56"]], "llm_s": 13.5555, "error": null}
+{"text": "What is the area of a triangle with a base of ten and a height of seven?", "reply": "The area is thirty-five square units.", "outcome": "answered", "calcs": [["0.5 * 10 * 7", "35"]], "llm_s": 14.5038, "error": null}
+{"text": "The jacket costs sixty dollars and is twenty-five percent off what is the new price.", "reply": "The new price is eighty dollars.", "outcome": "answered", "calcs": [["60 / (1 - 25 / 100)", "80"]], "llm_s": 14.0119, "error": null}
+{"text": "The phone costs three hundred dollars plus, ten percent tax what is the total.", "reply": "The total is three hundred thirty dollars.", "outcome": "answered", "calcs": [["300 + 300 * 0.10", "330"]], "llm_s": 15.5765, "error": null}
+{"text": "Share 84 suites equally between six children. How many does each child get?", "reply": "Each child gets 14 suites.", "outcome": "answered", "calcs": [["84 / 6", "14"]], "llm_s": 13.9502, "error": null}
+{"text": "I have one hundred dollars and buy two shirts for twenty-seven dollars each how much is left?", "reply": "You have seventy-four dollars left.", "outcome": "answered", "calcs": [], "llm_s": 6.9219, "error": null}
+{"text": "A bus leaves with forty people, twelve get off and seven get on how many are on the bus.", "reply": "There are thirty-five people on the bus.", "outcome": "answered", "calcs": [["40 - 12 + 7", "35"]], "llm_s": 13.0517, "error": null}
+{"text": "What is the average of ten, twenty and forty-five?", "reply": "The average is twenty-five.", "outcome": "answered", "calcs": [["(10 + 20 + 45) / 3", "25"]], "llm_s": 12.4873, "error": null}
+{"text": "What is the average of eight in fifteen?", "reply": "The average is 0.5333333333.", "outcome": "answered", "calcs": [["8 / 15", "0.5333333333"]], "llm_s": 18.8134, "error": null}
+{"text": "Solve x plus, nine, equals twenty-four.", "reply": "The answer is fifteen.", "outcome": "answered", "calcs": [["24 - 9", "15"]], "llm_s": 9.5621, "error": null}
+{"text": "Solve five x equals sixty five.", "reply": "The answer is 13.", "outcome": "answered", "calcs": [["65 / 5", "13"]], "llm_s": 11.7089, "error": null}
+{"text": "Three pens cost$4.50. How much does one pin cost?", "reply": "One pen costs $1.50, so one pin costs $1.50.", "outcome": "answered", "calcs": [], "llm_s": 9.1766, "error": null}
+{"text": "How many seconds are in twelve minutes?", "reply": "There are 720 seconds in twelve minutes.", "outcome": "answered", "calcs": [["12 * 60", "720"]], "llm_s": 11.003, "error": null}
+{"text": "How many days are nine weeks?", "reply": "There are 63 days in nine weeks.", "outcome": "answered", "calcs": [["9 * 7", "63"]], "llm_s": 10.4578, "error": null}
+{"text": "A train goes ninety kilometers an hour, how far does it go in two and a half hours?", "reply": "The train goes 225 kilometers.", "outcome": "answered", "calcs": [["90 * 2.5", "225"]], "llm_s": 10.8198, "error": null}
+{"text": "A cyclist rides forty-five kilometers in three hours when is the average speed.", "reply": "The average speed is three-tenths of a kilometer per second.", "outcome": "answered", "calcs": [], "llm_s": 6.7221, "error": null}
+{"text": "Anna has fifteen marbles and Ben has twice as many. How many do they have together?", "reply": "Anna has fifteen marbles and Ben has thirty, so they have forty-five together.", "outcome": "answered", "calcs": [], "llm_s": 7.473, "error": null}
+{"text": "Two angles of a triangle are fifty and sixty degrees, what is the third angle?", "reply": "The third angle is seventy degrees.", "outcome": "answered", "calcs": [], "llm_s": 5.9791, "error": null}
+{"text": "What is the diameter of a circle with a radius of thirteen centimeters?", "reply": "The diameter is twenty-six centimeters.", "outcome": "answered", "calcs": [["2 * 13", "26"]], "llm_s": 9.9186, "error": null}
+{"text": "The class has twelve boys and eighteen girls, what percent of the class are girls.", "reply": "Sixty percent of the class are girls.", "outcome": "answered", "calcs": [["18 / (12 + 18) * 100", "60"]], "llm_s": 11.8221, "error": null}
+{"text": "I say fifteen dollars every week how many weeks until I have one hundred eighty dollars.", "reply": "You will have one hundred eighty dollars in twelve weeks.", "outcome": "answered", "calcs": [["180 / 15", "12"]], "llm_s": 10.5972, "error": null}
+{"text": "A movie starts at seven and lasts one hundred thirty-five minutes, how many minutes after nine does it end?", "reply": "It ends one hundred thirty-three minutes after nine.", "outcome": "answered", "calcs": [["135 + 7", "142"], ["142 - 9", "133"]], "llm_s": 13.8877, "error": null}
+{"text": "What number is five more than twice eleven?", "reply": "The number is twenty-seven.", "outcome": "answered", "calcs": [["2 * 11 + 5", "27"]], "llm_s": 8.6797, "error": null}
+{"text": "A rope of twenty meters is cut into pieces of two point five meters how many pieces are there?", "reply": "There are eight pieces.", "outcome": "answered", "calcs": [["20 / 2.5", "8"]], "llm_s": 9.6687, "error": null}
+{"text": "The temperature was minus four degrees and rose by eleven degrees, what is it now?", "reply": "It is now seven degrees.", "outcome": "answered", "calcs": [], "llm_s": 6.8637, "error": null}
+{"text": "A dozen eggs cost$3.60. How much does one egg cost?", "reply": "One egg costs thirty-six cents.", "outcome": "answered", "calcs": [], "llm_s": 7.5809, "error": null}
+{"text": "The tank holds 500 litres and is forty percent full how many litres are in it.", "reply": "There are 200 litres in the tank.", "outcome": "answered", "calcs": [["500 * 0.40", "200"]], "llm_s": 14.2395, "error": null}
+{"text": "I read twenty-four pages a day. How many days do I need for a book of three hundred twelve pages?", "reply": "You need thirteen days.", "outcome": "answered", "calcs": [["312 / 24", "13"]], "llm_s": 11.8426, "error": null}
+{"text": "What is two thousand dollars after one year at five percent interest?", "reply": "Two thousand one hundred dollars.", "outcome": "answered", "calcs": [["2000 * (1 + 0.05)", "2100"]], "llm_s": 13.6254, "error": null}
+{"text": "How do you spell beautiful?", "reply": "B-E-A-U-T-I-F-U-L", "outcome": "answered", "calcs": [], "llm_s": 6.7078, "error": null}
+{"text": "How do you spell received?", "reply": "R-E-C-E-I-V-E-D", "outcome": "answered", "calcs": [], "llm_s": 5.8708, "error": null}
+{"text": "How do you spell belief?", "reply": "B-E-L-I-E-F", "outcome": "answered", "calcs": [], "llm_s": 5.9092, "error": null}
+{"text": "How do you spell neighbour?", "reply": "N-E-I-G-H-B-O-R", "outcome": "answered", "calcs": [], "llm_s": 6.652, "error": null}
+{"text": "What does abundant mean?", "reply": "Abundant means present in large quantities or plentiful.", "outcome": "answered", "calcs": [], "llm_s": 8.578, "error": null}
+{"text": "But it was Friday.", "reply": "That means the weekend is right around the corner.", "outcome": "answered", "calcs": [], "llm_s": 7.0204, "error": null}
+{"text": "What does ancient mean?", "reply": "Ancient means very old, especially from a long time ago.", "outcome": "answered", "calcs": [], "llm_s": 6.9137, "error": null}
+{"text": "What does inevitable mean?", "reply": "Inevitable means something that will happen and cannot be stopped or avoided.", "outcome": "answered", "calcs": [], "llm_s": 7.3533, "error": null}
+{"text": "What does obsolete mean?", "reply": "Obsolete means no longer used or produced.", "outcome": "answered", "calcs": [], "llm_s": 7.1656, "error": null}
+{"text": "What does candid mean?", "reply": "Candid means honest and straightforward.", "outcome": "answered", "calcs": [], "llm_s": 6.4973, "error": null}
+{"text": "What does scares mean?", "reply": "Scares means to frighten or cause someone to feel fear.", "outcome": "answered", "calcs": [], "llm_s": 6.5478, "error": null}
+{"text": "With the trust to me.", "reply": "I trust you.", "outcome": "answered", "calcs": [], "llm_s": 5.1738, "error": null}
+{"text": "What does gradual mean?", "reply": "Gradual means happening slowly over time.", "outcome": "answered", "calcs": [], "llm_s": 6.1483, "error": null}
+{"text": "What does the past tense of bring?", "reply": "The past tense of bring is brought.", "outcome": "answered", "calcs": [], "llm_s": 6.2395, "error": null}
+{"text": "What is the past tense of teach?", "reply": "The past tense of teach is taught.", "outcome": "answered", "calcs": [], "llm_s": 7.4615, "error": null}
+{"text": "Where's the past tends to fly?", "reply": "The past tends to fly away.", "outcome": "answered", "calcs": [], "llm_s": 7.5981, "error": null}
+{"text": "What is the past tense of choose?", "reply": "The past tense of choose is chose.", "outcome": "answered", "calcs": [], "llm_s": 9.5754, "error": null}
+{"text": "What is the past tense of right?", "reply": "The past tense of right is right.", "outcome": "answered", "calcs": [], "llm_s": 8.0043, "error": null}
+{"text": "What is the past tense of catch?", "reply": "The past tense of catch is caught.", "outcome": "answered", "calcs": [], "llm_s": 6.8284, "error": null}
+{"text": "What is a poor old child?", "reply": "A poor old child is a young person who is very young and has little money or resources.", "outcome": "answered", "calcs": [], "llm_s": 9.1113, "error": null}
+{"text": "What is the plural of tooth?", "reply": "The plural of tooth is teeth.", "outcome": "answered", "calcs": [], "llm_s": 7.1259, "error": null}
+{"text": "When the coral warning.", "reply": "Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.9576, "error": null}
+{"text": "What is the plural of leaf?", "reply": "The plural of leaf is leaves.", "outcome": "answered", "calcs": [], "llm_s": 7.9665, "error": null}
+{"text": "Gartha said she doesn't like coffee.", "reply": "Gartha prefers tea or water over coffee.", "outcome": "answered", "calcs": [], "llm_s": 8.2669, "error": null}
+{"text": "Correct this sentence may have went to London.", "reply": "The corrected sentence is \"may have gone to London.\"", "outcome": "answered", "calcs": [], "llm_s": 9.4367, "error": null}
+{"text": "To correct this sentence, there's many people here.", "reply": "Change \"many\" to \"a lot of\" or \"many\" to \"are\".", "outcome": "answered", "calcs": [], "llm_s": 9.645, "error": null}
+{"text": "You say an hour or hour.", "reply": "I say hour.", "outcome": "answered", "calcs": [], "llm_s": 8.7006, "error": null}
+{"text": "What is the superlative of bad?", "reply": "The superlative of bad is worst.", "outcome": "answered", "calcs": [], "llm_s": 7.9263, "error": null}
+{"text": "In the sentence I am better blank you is it then or then?", "reply": "It is then.", "outcome": "answered", "calcs": [], "llm_s": 6.2682, "error": null}
+{"text": "Give me a surname for Big.", "reply": "Smith is a common surname for Big.", "outcome": "answered", "calcs": [], "llm_s": 7.8513, "error": null}
+{"text": "Give me a setting for smart.", "reply": "I cannot provide a setting for \"smart\" because that word is not a specific product or location. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 10.7843, "error": null}
+{"text": "Give me a synonym for begin.", "reply": "Start.", "outcome": "answered", "calcs": [], "llm_s": 7.2464, "error": null}
+{"text": "Give me a sealing for quick.", "reply": "I cannot provide instructions on how to seal something quickly. Please say that again.", "outcome": "answered", "calcs": [], "llm_s": 7.2738, "error": null}
+{"text": "It needs to be afraid.", "reply": "That is a strange thing to need.", "outcome": "answered", "calcs": [], "llm_s": 7.0226, "error": null}
+{"text": "Give me a synonym for difficult.", "reply": "Try hard.", "outcome": "answered", "calcs": [], "llm_s": 7.7611, "error": null}
+{"text": "Give me a synonym for important.", "reply": "Significant.", "outcome": "answered", "calcs": [], "llm_s": 7.0946, "error": null}
+{"text": "But it's the opposite of ancient.", "reply": "That means you are looking for something modern.", "outcome": "answered", "calcs": [], "llm_s": 7.2949, "error": null}
+{"text": "But it's the opposite of a wife.", "reply": "That sounds like you're describing a husband.", "outcome": "answered", "calcs": [], "llm_s": 6.6219, "error": null}
+{"text": "Was the opposite of polite?", "reply": "The opposite of polite is rude.", "outcome": "answered", "calcs": [], "llm_s": 6.9953, "error": null}
+{"text": "What is the opposite of increased?", "reply": "The opposite of increased is decreased.", "outcome": "answered", "calcs": [], "llm_s": 5.903, "error": null}
+{"text": "What is the opposite of primate?", "reply": "The opposite of primate is non-primate.", "outcome": "answered", "calcs": [], "llm_s": 6.4655, "error": null}
+{"text": "What is the opposite of brave?", "reply": "The opposite of brave is cowardly.", "outcome": "answered", "calcs": [], "llm_s": 6.1261, "error": null}
+{"text": "When is the opposite of four?", "reply": "The opposite of four is negative four.", "outcome": "answered", "calcs": [], "llm_s": 5.8784, "error": null}
+{"text": "What is the opposite of cheap?", "reply": "The opposite of cheap is expensive.", "outcome": "answered", "calcs": [], "llm_s": 5.6849, "error": null}
