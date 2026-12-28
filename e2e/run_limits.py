@@ -33,6 +33,7 @@ from invisitalk.textclean import clean_asr_text
 
 HERE = Path(__file__).resolve().parent
 QUESTIONS = HERE / "questions" / "heldout_v2.jsonl"
+WORDINGS = HERE / "questions" / "heldout_v2_wordings.jsonl"
 RESULTS = HERE / "results"
 HEARD, ANSWERS = RESULTS / "limits_heard.jsonl", RESULTS / "limits_answers.jsonl"
 
@@ -49,7 +50,9 @@ chain.CONDITIONS.update({
 LOSS = {f"{short}_l{p}b{b}": (cond, p / 100, b) for short, cond in (("nv", "unvoiced"), ("vib", "vibration"))
         for p in (10, 30) for b in (1, 5)}
 BASIC = ["clear", "vibration", "unvoiced"]
-ALL = [*BASIC, *(c for c in chain.CONDITIONS if c not in BASIC), *LOSS, "slow", "twice"]
+# The no-voice proxy again, with the question worded differently (only questions that hang on one word).
+WORDED = ("longer", "context")
+ALL = [*BASIC, *(c for c in chain.CONDITIONS if c not in BASIC), *LOSS, "slow", "twice", *WORDED]
 RECOGNIZERS = ("tiny.en", "base.en", "small.en", "medium.en", "turbo", "parakeet")
 _cache: dict = {}
 
@@ -61,8 +64,20 @@ def voices(questions: list[dict]) -> dict[str, int]:
     return {q["id"]: int(pool[i % 10]) for q, i in zip(questions, order)}
 
 
+def wordings() -> dict[str, dict]:
+    return {r["id"]: r for r in chain.load_questions(WORDINGS)}
+
+
+def variants(questions: list[dict], condition: str) -> list[dict]:
+    """The questions as they are asked in this condition."""
+    if condition not in WORDED:
+        return questions
+    other = wordings()
+    return [{**q, "prompt": other[q["id"]][condition]} for q in questions if q["id"] in other]
+
+
 def _say(text: str, speaker: int, speed: float) -> np.ndarray:
-    audio = _cache["tts"].generate(text, sid=speaker, speed=speed)
+    audio = _cache["tts"].generate(chain.spell_out_numbers(text), sid=speaker, speed=speed)
     g = gcd(16000, audio.sample_rate)
     return resample_poly(np.asarray(audio.samples, float), 16000 // g, audio.sample_rate // g)
 
@@ -81,7 +96,9 @@ def make_one(job: tuple) -> None:
         speech = np.concatenate([pad, _say(q["prompt"], speaker, 1.0), pad, pad, _say(q["prompt"], speaker, 0.9), pad])
         condition = "unvoiced"
     else:
-        speech = chain.sim_models.synthesize(_cache["tts"], q["prompt"], speaker)
+        speech = chain.synthesize(_cache["tts"], q["prompt"], speaker)
+    if name in WORDED:
+        condition = "unvoiced"
     if name in LOSS:
         condition, share, burst = LOSS[name]
         start = share / (burst * (1 - share) + share) if burst > 1 else share
@@ -156,7 +173,7 @@ def cmd_make(args, questions):
     chain.build_harness()
     args.out.mkdir(parents=True, exist_ok=True)
     who = voices(questions)
-    jobs = [(q, who[q["id"]], c, str(args.out)) for c in args.conditions for q in questions]
+    jobs = [(q, who[q["id"]], c, str(args.out)) for c in args.conditions for q in variants(questions, c)]
     with ProcessPoolExecutor(args.jobs) as pool:
         list(pool.map(make_one, jobs, chunksize=4))
 
@@ -164,7 +181,7 @@ def cmd_make(args, questions):
 def cmd_hear(args, questions):
     done = {(r["id"], r["condition"], r["asr"]) for r in read(HEARD)}
     for asr in args.asr:
-        jobs = [(asr, str(args.models), q, c, str(args.out)) for c in args.conditions for q in questions
+        jobs = [(asr, str(args.models), q, c, str(args.out)) for c in args.conditions for q in variants(questions, c)
                 if (q["id"], c, asr) not in done]
         with ProcessPoolExecutor(args.jobs) as pool, open(HEARD, "a") as f:
             for row in pool.map(hear_one, jobs):
@@ -179,7 +196,7 @@ def cmd_answer(args, questions):
     responder = Responder(make_backend(args.backend))
     with open(ANSWERS, "a") as f:
         for spec in args.inputs:
-            for q in questions:
+            for q in variants(questions, spec.split(":")[0]):
                 text = model_input(spec, q, heard)
                 if text in done:
                     continue
@@ -217,6 +234,20 @@ def asks_again(reply: str) -> bool:
                                   "do you mean", "not sure what you"))
 
 
+def keyword_heard(word: str, heard: str) -> bool:
+    return word in "".join(ch if ch.isalpha() else " " for ch in heard.lower()).split()
+
+
+def keyword_table() -> None:
+    """How often the one word that matters came through."""
+    words, heard = {k: v["word"] for k, v in wordings().items()}, heard_index()
+    print(f"\n| Recognizer | How it was asked | Key word heard, of {len(words)} |\n| --- | --- | --- |")
+    for asr in RECOGNIZERS:
+        for cond in ("unvoiced", "slow", "twice", *WORDED):
+            if all((cond, asr, i) in heard for i in words):
+                print(f"| {asr} | {cond} | {sum(keyword_heard(w, heard[cond, asr, i]) for i, w in words.items())} |")
+
+
 def cmd_report(args, questions):
     groups: dict = {}
     for r in read(HEARD):
@@ -224,21 +255,30 @@ def cmd_report(args, questions):
     math_ids = {q["id"] for q in questions if q["category"].startswith("math")}
     print("| Recognizer | Condition | Word errors | Math | English | Every word right | s per clip |\n" + "| --- " * 7 + "|")
     for (asr, cond), rows in sorted(groups.items()):
-        if cond == "twice":
-            continue  # two copies against one reference: word error rate means nothing here
+        if cond in ("twice", *WORDED):
+            continue  # other words than the reference set, see keyword_table
         part = [statistics.mean(r["wer"] for r in rows if (r["id"] in math_ids) == m) for m in (True, False)]
         print(f"| {asr} | {cond} | {statistics.mean(r['wer'] for r in rows):.1%} | {part[0]:.1%} | {part[1]:.1%} "
               f"| {statistics.mean(r['wer'] == 0 for r in rows):.0%} | {statistics.mean(r['s'] for r in rows):.1f} |")
+    keyword_table()
     heard, answers = heard_index(), {r["text"]: r for r in read(ANSWERS)}
     print("\n| Input | Math /80 | English /70 | All /150 | Asked again | Wrong answer |\n" + "| --- " * 6 + "|")
-    for spec in args.inputs:
+    for spec in (x for x in args.inputs if x.split(":")[0] not in WORDED):
         s = score(spec, questions, heard, answers)
         if s:
             print(f"| {spec} | {s['math']} | {s['english']} | {s['math'] + s['english']} | {s['asked_again']} | {s['wrong']} |")
 
+    other = [q for q in questions if q["id"] in wordings()]
+    print(f"\nOnly the {len(other)} questions that hang on one word:\n\n| Input | Correct | Asked again | Wrong answer |\n"
+          + "| --- " * 4 + "|")
+    for spec in args.inputs:
+        s = score(spec, variants(other, spec.split(":")[0]), heard, answers)
+        if s:
+            print(f"| {spec} | {s['english']} | {s['asked_again']} | {s['wrong']} |")
+
 
 SCORED = ["typed", "vibration:small.en", "unvoiced:small.en", "unvoiced:turbo", "fuse:unvoiced:turbo:parakeet",
-          "slow:turbo", "slow:parakeet", "twice:turbo", "g_2500_30:parakeet"]
+          "context:turbo", "slow:turbo", "twice:turbo", "g_2500_30:parakeet"]
 
 
 def main():

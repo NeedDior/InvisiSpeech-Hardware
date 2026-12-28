@@ -38,7 +38,7 @@ def _init(asr: str) -> None:
 
 def _loss_one(job):
     q, i, (where, p, burst), out = job
-    speech = chain.sim_models.synthesize(_S["tts"], q["prompt"], chain.speakers()[i % 6])
+    speech = chain.synthesize(_S["tts"], q["prompt"], chain.speakers()[i % 6])
     f = (chain.Faults(device_drop_prob=p / burst, device_burst_len=burst, seed=i) if where == "device"
          else chain.Faults(host_drop_prob=p, seed=i))
     res, _ = chain.receive(Path(out), f"loss_{q['id']}_{where}_{p}_{burst}",

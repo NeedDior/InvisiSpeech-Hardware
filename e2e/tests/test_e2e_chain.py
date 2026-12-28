@@ -20,7 +20,7 @@ pytestmark = pytest.mark.skipif(
 def voice():
     chain.build_harness()
     tts = chain.sim_models.make_tts(num_threads=2)
-    return lambda text: chain.sim_models.synthesize(tts, text, 312)
+    return lambda text: chain.synthesize(tts, text, 312)
 
 
 def ask(tmp_path, wavs) -> dict:

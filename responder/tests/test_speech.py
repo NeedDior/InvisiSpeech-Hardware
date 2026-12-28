@@ -11,7 +11,7 @@ def test_text_for_speech_strips_markup():
     md = "## Answer\n**Tomorrow** will be *sunny* 😀.\n- High of 20 C\n- See https://x.example/w\n`code`"
     t = text_for_speech(md)
     assert "*" not in t and "#" not in t and "http" not in t and "😀" not in t and "`" not in t
-    assert "Tomorrow will be sunny" in t and "High of 20 C." in t
+    assert "Tomorrow will be sunny" in t and "High of twenty C." in t
 
 
 def test_text_for_speech_caps_length_at_a_sentence():

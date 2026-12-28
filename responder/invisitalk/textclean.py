@@ -35,6 +35,8 @@ _MATH_WORDS = frozenset(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
     "seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million "
     "billion point half third quarter plus minus times over x multiplied divided by percent of squared cubed".split())
+# "67 + 88": Whisper sometimes writes a spoken sum with signs only. It is a request, not noise.
+_SUM_RE = re.compile(r"\d\s*[-+*/×÷^−]\s*\d")
 # Below this many words the text alone rarely carries a clear request.
 SHORT_WORDS = 2
 
@@ -115,7 +117,7 @@ def clean_asr_text(raw: str, loss_ratio: float | None = None, reliable: bool | N
         flags.append("empty" if not key else "likely_hallucination")
         res.action = "drop"
         return res
-    if not re.search(r"[A-Za-z]", text):
+    if not re.search(r"[A-Za-z]", text) and not _SUM_RE.search(text):
         flags.append("no_words")
         res.action = "drop"
         return res
