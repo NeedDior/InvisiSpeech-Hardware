@@ -3,10 +3,13 @@
 # Backend packages for other OSes (winrt-*, pyobjc-*) are pulled in by bleak and are not pinned here.
 bleak==3.1.0
 dbus-fast==5.2.0
+flatbuffers==26.12.11
 iniconfig==2.3.1
 numpy==2.5.5
+onnxruntime==1.32.0
 packaging==26.4
 pluggy==1.7.0
+protobuf==7.37.1
 Pygments==2.21.0
 pytest==9.2.0
 scipy==1.18.1

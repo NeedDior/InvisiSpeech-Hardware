@@ -29,22 +29,33 @@ def _opts(a) -> RecordOptions:
                          keep_raw=not a.no_raw)
 
 
-def _transcribe_into(wavs: list[Path], model: str, models_dir: str | None) -> None:
-    from .transcribe import WhisperTranscriber
+def _transcribe_into(wavs: list[Path], model: str, models_dir: str | None, confidence: bool = True) -> None:
+    folder = Path(models_dir) if models_dir else None
+    # One engine per run, imported only when used: both bring their own copy of the ONNX runtime library.
+    if confidence:
+        from .whisper_scored import ScoredWhisper
 
-    tr = WhisperTranscriber(model, Path(models_dir) if models_dir else None)
+        tr = ScoredWhisper(model, folder)
+    else:
+        from .transcribe import WhisperTranscriber
+
+        tr = WhisperTranscriber(model, folder)
     for w in wavs:
         pcm, rate = read_wav(w)
-        text = tr.transcribe(pcm, rate)
+        scored = tr.transcribe_scored(pcm, rate) if confidence else None
+        text = scored.text if scored else tr.transcribe(pcm, rate)
         side = w.with_suffix(".json")
         meta = json.loads(side.read_text()) if side.exists() else {}
         loss = meta.get("loss_ratio", 0.0)  # includes samples lost before the first packet that arrived
         meta["transcript"] = {"model": model, "model_sha256": tr.model_sha256, "text": text,
-                              "engine": "sherpa-onnx whisper", "loss_ratio": loss,
+                              "engine": tr.engine, "loss_ratio": loss,
                               "reliable": loss <= UNRELIABLE_LOSS, "unreliable_above_loss": UNRELIABLE_LOSS}
+        if scored and scored.confidence is not None:
+            meta["transcript"].update(confidence=round(scored.confidence, 4), confidence_tokens=scored.tokens)
         side.write_text(json.dumps(meta, indent=2))
         warn = f"  (WARNING: {100 * loss:.1f}% of samples lost)" if loss > UNRELIABLE_LOSS else ""
-        print(f"{w.name}: {text}{warn}")
+        sure = f"  [confidence {scored.confidence:.2f}]" if scored and scored.confidence is not None else ""
+        print(f"{w.name}: {text}{sure}{warn}")
 
 
 async def _run_record(link, a, until=None, extra_meta=None) -> int:
@@ -85,7 +96,7 @@ async def _run_record(link, a, until=None, extra_meta=None) -> int:
     if res.error is not None:
         print(f"Recording ended early: {res.error}", file=sys.stderr)
     if a.transcribe and res.wavs:
-        _transcribe_into(res.wavs, a.model, a.models)
+        _transcribe_into(res.wavs, a.model, a.models, not a.no_confidence)
     return 0 if res.error is None else 2
 
 
@@ -207,7 +218,7 @@ def cmd_simulate(a) -> int:
 
 
 def cmd_transcribe(a) -> int:
-    _transcribe_into([Path(w) for w in a.wavs], a.model, a.models)
+    _transcribe_into([Path(w) for w in a.wavs], a.model, a.models, not a.no_confidence)
     return 0
 
 
@@ -346,6 +357,10 @@ def main(argv=None) -> int:
         s.add_argument("--address", help="device address (macOS: CoreBluetooth UUID); default: first found")
         s.set_defaults(fn=fn)
 
+    def no_confidence(s):
+        s.add_argument("--no-confidence", action="store_true",
+                       help="use the earlier Whisper engine, which does not say how sure it was")
+
     def rec_args(s):
         s.add_argument("--out", default="recordings", help="output folder (default: recordings)")
         s.add_argument("--name", help="file name stem (default: rec_<UTC time>)")
@@ -357,6 +372,7 @@ def main(argv=None) -> int:
         s.add_argument("--transcribe", action="store_true", help="run Whisper on each saved WAV")
         s.add_argument("--model", default="base.en", help="Whisper model (tiny.en, base.en, small.en)")
         s.add_argument("--models", help="models folder (default: $INVISIRX_MODELS or receiver/models)")
+        no_confidence(s)
 
     s = sub.add_parser("record", help="record from the device to WAV (+ JSON sidecar)")
     s.add_argument("--address")
@@ -436,6 +452,7 @@ def main(argv=None) -> int:
     s.add_argument("wavs", nargs="+")
     s.add_argument("--model", default="base.en")
     s.add_argument("--models")
+    no_confidence(s)
     s.set_defaults(fn=cmd_transcribe)
 
     s = sub.add_parser("replay", help="decode a saved .packets.bin log again")

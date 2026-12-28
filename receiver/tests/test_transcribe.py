@@ -58,3 +58,37 @@ def test_speech_through_simulated_link_is_transcribed():
     want = os.environ.get("INVISIRX_TEST_TEXT", "").lower().split()
     got = "".join(c for c in text.lower() if c.isalnum() or c == " ").split()
     assert len(set(want) & set(got)) >= 0.7 * len(set(want)), text
+
+
+def test_mel_filters_match_whispers():
+    from invisirx.whisper_scored import mel_filters
+
+    f = mel_filters()
+    assert f.shape == (80, 201) and (f >= 0).all() and (f.max(axis=1) > 0).all()
+    # First filter of the mel_80 table shipped with Whisper (bin 0 is zero, bin 1 is its peak).
+    assert f[0, 0] == 0 and abs(f[0, 1] - 0.02486259) < 1e-6
+    assert (np.diff(f.argmax(axis=1)) >= 0).all()
+
+
+@pytest.mark.skipif(not (DEFAULT_MODELS / f"sherpa-onnx-whisper-{MODEL}").exists(), reason="model not downloaded")
+def test_confidence_is_reported_and_written_to_the_sidecar(tmp_path):
+    import json
+
+    from conftest import speechlike
+    from invisirx import cli
+    from invisirx.session import write_wav
+    from invisirx.whisper_scored import ScoredWhisper
+
+    tr = ScoredWhisper(MODEL)
+    assert tr.transcribe_scored(np.zeros(0, np.int16)).confidence is None
+    s = tr.transcribe_scored(speechlike())
+    assert 0 < s.confidence <= 1 and s.tokens >= 1
+
+    wav = tmp_path / "a.wav"
+    write_wav(wav, speechlike(), 8000)
+    assert cli.main(["transcribe", str(wav), "--model", MODEL]) == 0
+    t = json.loads(wav.with_suffix(".json").read_text())["transcript"]
+    assert t["engine"] == "onnxruntime whisper" and abs(t["confidence"] - s.confidence) < 1e-3
+    assert cli.main(["transcribe", str(wav), "--model", MODEL, "--no-confidence"]) == 0
+    t = json.loads(wav.with_suffix(".json").read_text())["transcript"]
+    assert t["engine"] == "sherpa-onnx whisper" and "confidence" not in t

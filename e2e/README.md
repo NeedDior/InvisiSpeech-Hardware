@@ -36,5 +36,7 @@ python run_questions.py pause  --asr small.en --conditions clear vibration
 python run_questions.py report
 ```
 
+`run_confidence.py` measures how well Whisper's confidence spots misheard questions; see `CONFIDENCE.md`.
+
 Do not run anything heavy next to `answer`: the local model slows down a lot when it shares the CPU.
 Output goes to `runs/` (not committed). New code, MIT licence (`LICENSE`).

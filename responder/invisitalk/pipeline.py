@@ -25,8 +25,14 @@ from .textclean import clean_asr_text
 MISSED_REPLY = "Sorry, I didn't catch that."
 NO_COMMAND_REPLY = "Sorry, that's not a command I know. Please try again."
 LLM_DOWN_REPLY = "Sorry, the assistant is not available right now."
+UNSURE_REPLY = "Please say that again."
 CALC_FAILED_REPLY = "Sorry, I couldn't work that out."
 MAX_CALC_ROUNDS = 3
+# Below this confidence (invisirx/whisper_scored.py) the question is asked for again instead of answered.
+# Chosen on simulated audio, see e2e/CONFIDENCE.md. Set it again once there are real recordings.
+MIN_CONFIDENCE = 0.74
+# A repeat counts as one only this soon after being asked for; later it is a new question.
+REPEAT_WINDOW_S = 60.0
 
 
 @dataclass
@@ -39,18 +45,19 @@ class Turn:
     sent_to_llm: str | None
     reply_raw: str | None
     reply_spoken: str | None
-    outcome: str            # answered | math_direct | dropped | no_command | llm_error
+    outcome: str            # answered | math_direct | dropped | no_command | unsure | llm_error
     llm: dict = field(default_factory=dict)
     calcs: list = field(default_factory=list)   # [[expression, result], ...] from the calculator step
     timing_s: dict = field(default_factory=dict)
     error: str | None = None
+    confidence: float | None = None   # how sure the recognizer was, 0 to 1; None: not measured
     played: bool | None = None   # False: the reply was made but the headphones did not get it; None: nothing to play
 
     def to_dict(self) -> dict:
         return asdict(self)
 
 
-def describe_uncertainty(flags: list[str], loss_ratio: float | None) -> str:
+def describe_uncertainty(flags: list[str], loss_ratio: float | None, first_heard: str | None = None) -> str:
     parts = []
     if "very_short" in flags:
         parts.append("very short")
@@ -59,6 +66,8 @@ def describe_uncertainty(flags: list[str], loss_ratio: float | None) -> str:
     if "audio_loss" in flags:
         parts.append(f"{100 * (loss_ratio or 0):.0f}% of the audio was lost" if loss_ratio else
                      "part of the audio was lost")
+    if first_heard is not None:
+        parts.append(f"unclear twice, the first time it was heard as {first_heard!r}")
     return ", ".join(parts) or "uncertain"
 
 
@@ -67,7 +76,8 @@ class Responder:
                  commands: CommandSet | None = None, commands_only: bool = False,
                  system_prompt: str = SYSTEM_PROMPT, max_history_turns: int = 6,
                  on_drop: str = "say", log_path: Path | None = None, discreet: bool = True,
-                 volume: float = 0.6, direct_math: bool = True, calculator: bool = True):
+                 volume: float = 0.6, direct_math: bool = True, calculator: bool = True,
+                 min_confidence: float = MIN_CONFIDENCE):
         if commands_only and commands is None:
             raise ValueError("commands_only needs a command list")
         self.backend, self.tts, self.player = backend, tts, player or NullPlayer()
@@ -76,10 +86,13 @@ class Responder:
         self.on_drop, self.log_path = on_drop, Path(log_path) if log_path else None
         self.discreet, self.volume = discreet, volume
         self.direct_math, self.calculator = direct_math, calculator
+        self.min_confidence = min_confidence   # 0 answers every transcript, however unsure
         self.history: list[dict] = []
+        self._asked_again: tuple[str, float] | None = None   # what was heard when a repeat was asked for, and when
 
     def reset(self) -> None:
         self.history.clear()
+        self._asked_again = None
 
     def _cue(self, kind: str, words: str, timing: dict) -> str | None:
         """Discreet mode plays a soft tone for 'missed' and 'error'; otherwise says the words."""
@@ -138,10 +151,10 @@ class Responder:
         return text
 
     def handle(self, text: str, loss_ratio: float | None = None, reliable: bool | None = None,
-               source: str | None = None) -> Turn:
+               source: str | None = None, confidence: float | None = None) -> Turn:
         self._playback_error: str | None = None
         self._spoke = False
-        turn = self._handle(text, loss_ratio, reliable, source)
+        turn = self._handle(text, loss_ratio, reliable, source, confidence)
         if self._spoke:
             turn.played = self._playback_error is None
         if self._playback_error:
@@ -153,7 +166,7 @@ class Responder:
         return turn
 
     def _handle(self, text: str, loss_ratio: float | None = None, reliable: bool | None = None,
-               source: str | None = None) -> Turn:
+                source: str | None = None, confidence: float | None = None) -> Turn:
         t0 = time.perf_counter()
         timing: dict = {}
         c = clean_asr_text(text, loss_ratio=loss_ratio, reliable=reliable)
@@ -167,10 +180,21 @@ class Responder:
                 c.low_confidence = "audio_loss" in c.flags and m.score < 0.999
             elif self.commands_only:
                 c.action = "no_command"
+        first_heard = None
+        if c.action == "respond":
+            asked, self._asked_again = self._asked_again, None
+            if confidence is not None and confidence < self.min_confidence and c.snapped_from is None:
+                c.flags.append(f"unsure:{confidence:.2f}")
+                if asked is None or time.monotonic() - asked[1] > REPEAT_WINDOW_S:
+                    c.action = "unsure"
+                    self._asked_again = c.text, time.monotonic()
+                else:
+                    # Unclear twice: do not ask forever. The LLM gets both versions and may still ask.
+                    c.low_confidence, first_heard = True, asked[0]
         timing["clean"] = time.perf_counter() - t0
 
         turn = Turn(id=uuid.uuid4().hex[:12], time_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                    input_text=text, source=source, clean=c.to_dict(), sent_to_llm=None, reply_raw=None,
+                    input_text=text, source=source, confidence=confidence, clean=c.to_dict(), sent_to_llm=None, reply_raw=None,
                     reply_spoken=None, outcome="answered",
                     llm={"backend": self.backend.name, "model": self.backend.model,
                          "leaves_laptop": self.backend.leaves_laptop})
@@ -182,6 +206,9 @@ class Responder:
             turn.outcome = "dropped"
             if self.on_drop == "say" and "empty" not in c.flags:
                 turn.reply_spoken = self._cue("missed", MISSED_REPLY, timing)
+        elif c.action == "unsure":
+            turn.outcome = "unsure"
+            turn.reply_spoken = self._cue("missed", UNSURE_REPLY, timing)
         elif c.action == "no_command":
             turn.outcome = "no_command"
             turn.reply_spoken = self._cue("missed", NO_COMMAND_REPLY, timing)
@@ -196,7 +223,7 @@ class Responder:
         else:
             msg = c.text
             if c.low_confidence:
-                msg = f"[low-confidence transcript: {describe_uncertainty(c.flags, loss_ratio)}]\n{c.text}"
+                msg = f"[low-confidence transcript: {describe_uncertainty(c.flags, loss_ratio, first_heard)}]\n{c.text}"
             turn.sent_to_llm = msg
             convo = [*self.history, {"role": "user", "content": msg}]
             t1 = time.perf_counter()

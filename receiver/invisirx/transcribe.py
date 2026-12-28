@@ -52,7 +52,18 @@ def split_at_pauses(pcm: np.ndarray, rate: int = SAMPLE_RATE_HZ) -> list[np.ndar
     return [*pieces, pcm[start:]]
 
 
-def _sha256_files(paths) -> str:
+def model_files(model: str, models_dir: Path, int8: bool = True) -> tuple[Path, Path, Path]:
+    """(encoder, decoder, tokens) of a downloaded Whisper model."""
+    d = models_dir / f"sherpa-onnx-whisper-{model}"
+    suf = ".int8.onnx" if int8 else ".onnx"
+    files = d / f"{model}-encoder{suf}", d / f"{model}-decoder{suf}", d / f"{model}-tokens.txt"
+    for p in files:
+        if not p.exists():
+            raise FileNotFoundError(f"{p} missing; run receiver/fetch_models.sh {model}")
+    return files
+
+
+def sha256_files(paths) -> str:
     """One hash over the model files, recorded with every transcript."""
     import hashlib
 
@@ -65,20 +76,17 @@ def _sha256_files(paths) -> str:
 
 
 class WhisperTranscriber:
+    engine = "sherpa-onnx whisper"
+
     def __init__(self, model: str = "base.en", models_dir: Path | None = None, int8: bool = True,
                  num_threads: int = 2):
         try:
             import sherpa_onnx
         except ImportError as e:
             raise RuntimeError("transcription needs sherpa-onnx: pip install sherpa-onnx==1.13.8") from e
-        d = Path(models_dir or DEFAULT_MODELS) / f"sherpa-onnx-whisper-{model}"
-        suf = ".int8.onnx" if int8 else ".onnx"
-        enc, dec, tok = d / f"{model}-encoder{suf}", d / f"{model}-decoder{suf}", d / f"{model}-tokens.txt"
-        for p in (enc, dec, tok):
-            if not p.exists():
-                raise FileNotFoundError(f"{p} missing; run receiver/fetch_models.sh {model}")
+        enc, dec, tok = model_files(model, Path(models_dir or DEFAULT_MODELS), int8)
         self.model = model
-        self.model_sha256 = _sha256_files([enc, dec, tok])
+        self.model_sha256 = sha256_files([enc, dec, tok])
         self._rec = sherpa_onnx.OfflineRecognizer.from_whisper(
             encoder=str(enc), decoder=str(dec), tokens=str(tok), language="en", task="transcribe",
             num_threads=num_threads)

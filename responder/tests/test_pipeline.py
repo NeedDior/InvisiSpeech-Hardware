@@ -107,3 +107,54 @@ def test_history_zero_keeps_no_context():
     r.handle("what is the capital of France")
     r.handle("what is 2 plus 3")
     assert r.history == []
+
+
+def test_unsure_question_is_asked_for_again_not_answered():
+    b = Recorder()
+    r = Responder(b)
+    t = r.handle("what is the capital of trance", confidence=0.5)
+    assert t.outcome == "unsure" and b.calls == [] and r.history == [] and t.confidence == 0.5
+    # The repeat is clear: answered as a normal question, with no trace of the first try.
+    t = r.handle("what is the capital of France", confidence=0.95)
+    assert t.outcome == "answered" and b.calls[0] == [{"role": "user", "content": "what is the capital of France"}]
+    # And the next unclear question is asked for again.
+    assert r.handle("what is a cinnamon", confidence=0.5).outcome == "unsure"
+
+
+def test_unclear_twice_goes_to_the_llm_with_both_versions():
+    b = Recorder()
+    r = Responder(b)
+    r.handle("what is a cinnamon for big", confidence=0.5)
+    t = r.handle("what is a synonym for pig", confidence=0.6)
+    msg = b.calls[0][-1]["content"]
+    assert t.outcome == "answered" and msg.startswith("[low-confidence transcript:")
+    assert "what is a cinnamon for big" in msg and msg.endswith("\nwhat is a synonym for pig")
+    assert r.handle("something else entirely now", confidence=0.5).outcome == "unsure"
+
+
+def test_a_late_unclear_question_is_not_taken_for_a_repeat(monkeypatch):
+    from invisitalk import pipeline
+    now = [1000.0]
+    monkeypatch.setattr(pipeline.time, "monotonic", lambda: now[0])
+    r = Responder(Recorder())
+    r.handle("first unclear question here", confidence=0.5)
+    now[0] += pipeline.REPEAT_WINDOW_S + 1
+    assert r.handle("another unclear question here", confidence=0.5).outcome == "unsure"
+
+
+def test_unsure_arithmetic_is_not_calculated():
+    r = Responder(Recorder())
+    assert r.handle("what is 15 times 80", confidence=0.4).outcome == "unsure"
+    assert r.handle("what is 50 times 80", confidence=0.9).outcome == "math_direct"
+
+
+def test_ask_again_can_be_turned_off_and_ignores_missing_confidence():
+    b = Recorder()
+    assert Responder(b, min_confidence=0).handle("how far is the moon", confidence=0.01).outcome == "answered"
+    assert Responder(b).handle("how far is the moon").outcome == "answered"
+    assert b.calls[0] == b.calls[1] == [{"role": "user", "content": "how far is the moon"}]
+
+
+def test_clear_command_match_settles_an_unsure_transcript():
+    r = Responder(Recorder(), commands=CommandSet(["turn on the lights"]))
+    assert r.handle("turn on the light", confidence=0.4).outcome == "answered"

@@ -43,7 +43,7 @@ SHORT_WORDS = 2
 class CleanResult:
     raw: str
     text: str                       # cleaned text to send on
-    action: str                     # "respond" or "drop"
+    action: str                     # "respond" or "drop"; the pipeline can change it to "no_command" or "unsure"
     low_confidence: bool = False
     flags: list[str] = field(default_factory=list)
     loss_ratio: float | None = None  # audio lost on the BLE link, from the receiver
