@@ -49,6 +49,8 @@ python -m invisirx transcribe recordings/*.wav --model small.en
 python -m invisirx replay recordings/p01_take03.packets.bin   # decode the raw packets again
 ```
 
+Transcription uses `whisper_scored.py`, which runs the same Whisper files with onnxruntime because sherpa-onnx 1.13.8 returns no confidence for Whisper. `--no-confidence` goes back to the sherpa-onnx engine.
+
 Stopping is always safe. The raw packet log is written to disk as packets arrive (flushed every 0.5 s), and the WAV and JSON files are written however the recording ends: `--seconds`, Ctrl-C (on Windows too), a BLE error or a crash in the middle. Press Ctrl-C a second time to force a stop if the link hangs.
 
 `record` refuses to stream from firmware built with a weaker security mode than LESC passkey. The firmware itself also refuses any link below LE Secure Connections with MITM. `--allow-security just-works` or `--allow-security open` overrides this for bench debugging only. Never record real speech that way.
@@ -138,7 +140,7 @@ Per segment, `<name>.wav` holds mono 16-bit audio at 8 kHz, with lost spans fill
 | `timing` | `arrival_jitter_s`: packet arrival time minus audio time, both counted from the first packet. This is BLE jitter, not end-to-end latency (there is no device timestamp). `arrival_rate_error_ppm`: arrival rate against 8 kHz |
 | `device_vs_host` | Last stream only (the device resets its counters per stream): packets the device sent against packets that arrived, which shows losses in the laptop's Bluetooth stack |
 | `software` | Receiver version and git commit (and whether it had uncommitted changes), bleak, numpy, scipy and sherpa-onnx versions |
-| `transcript` | Whisper text, model, SHA-256 of the model files, and `reliable: false` when more than 5% of samples were lost |
+| `transcript` | Whisper text, model, SHA-256 of the model files, and `reliable: false` when more than 5% of samples were lost. `confidence` (0 to 1) is how sure Whisper was: the geometric mean of its token probabilities over `confidence_tokens` tokens. The response stage asks for a repeat when it is low |
 
 `<name>.packets.bin` is the raw notification log with arrival times (magic `IVSPKT01`, then per record an f64 time, a u16 length and the bytes; a record of length 0 marks a subscribe). It is written while recording, a truncated last record is ignored on reading, and `replay` decodes it again with the current decoder. Turn it off with `--no-raw`.
 

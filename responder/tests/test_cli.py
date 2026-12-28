@@ -165,3 +165,32 @@ def test_waits_while_the_next_piece_is_recorded_or_transcribed(tmp_path):
     (tmp_path / "c.packets.bin").write_bytes(b"x")
     os.utime(tmp_path / "c.packets.bin", (time.time() - 90,) * 2)   # a crashed recording does not block for ever
     assert request() == ["a", "b"]
+
+
+def test_respond_uses_the_recorded_confidence(tmp_path):
+    from invisitalk.cli import main
+
+    def side(name, confidence):
+        p = tmp_path / f"{name}.json"
+        p.write_text(json.dumps({"transcript": {"text": "how far is the moon", "confidence": confidence,
+                                                "confidence_tokens": 6}}))
+        return p
+
+    def outcome(p, *extra):
+        assert main(["respond", str(p), "--backend", "echo", "--no-audio", *extra]) == 0
+        return json.loads(p.read_text())["response"]["outcome"]
+    assert outcome(side("a", 0.4)) == "unsure"
+    assert outcome(side("b", 0.95)) == "answered"
+    assert outcome(side("c", 0.4), "--ask-again-below", "0") == "answered"
+    assert main(["respond", str(side("d", 0.4)), "--backend", "echo", "--no-audio", "--ask-again-below", "7"]) == 2
+
+
+def test_joined_confidence():
+    from invisitalk.cli import _joined_confidence
+
+    def m(c, n):
+        return {"transcript": {"text": "x", "confidence": c, "confidence_tokens": n}}
+    assert abs(_joined_confidence([m(0.9, 10), m(0.9, 3)]) - 0.9) < 1e-9
+    assert abs(_joined_confidence([m(0.81, 1), m(1.0, 1)]) - 0.9) < 1e-9
+    assert _joined_confidence([m(0.9, 10), {"transcript": {"text": "old recording"}}]) is None
+    assert _joined_confidence([]) is None

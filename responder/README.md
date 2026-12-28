@@ -122,6 +122,7 @@ Measured here (2026-12-17): the direct path answers **14 of 14** plain arithmeti
 | Decoder loops ("set a timer set a timer set a timer") | Collapsed to one copy, marked low confidence. A normal "very very" is kept. |
 | Very short text (1 to 2 words) | Marked low confidence |
 | More than 5% of the audio lost on the BLE link (the receiver's `loss_ratio` and `reliable` fields) | Marked low confidence, with the loss percentage |
+| Whisper was not sure (the receiver's `confidence` is below 0.74) | Not answered. The user hears the soft "missed" tone, or "Please say that again." with `--spoken-cues`. If the repeat within 60 s is unclear too, the LLM gets both versions, marked low confidence. A clear match with a command list skips this. `--ask-again-below C` changes the cutoff and 0 turns it off. How it was chosen: [`e2e/CONFIDENCE.md`](../e2e/CONFIDENCE.md) |
 | Close to a known command (`--commands file`) | Replaced by that command ("turn of the lights" becomes "turn off the lights"). `--commands-only` answers only commands, which matches the paper's closed-set setup. See `commands.example.txt`. |
 
 Low-confidence text reaches the LLM as `[low-confidence transcript: very short, 12% of the audio was lost]` followed by the text, so it can ask to confirm.
