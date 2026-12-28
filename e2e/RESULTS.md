@@ -56,7 +56,7 @@ English questions that hang on one word are the weak spot. For 64 of them, no-vo
 | "what does candid mean as in a candid photo" | 52 | 33 |
 
 Adding an everyday phrase is the best improvement found, and it costs nothing. The phrase also repeats the word, but
-repetition alone gave only 33. Shorter questions do worse: 54% word errors up to 5 words, 15% above 12 (turbo; the
+repetition alone gave only 33. Shorter questions do worse: 54% word errors up to 5 words, 16% above 12 (turbo; the
 short ones are also mostly English vocabulary).
 
 ## Packet loss (Parakeet)
