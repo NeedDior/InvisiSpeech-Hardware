@@ -1,0 +1,150 @@
+{"id": "a000", "category": "math_arithmetic", "prompt": "what is 14 times 12", "answer_number": 168.0, "tolerance": 0.01}
+{"id": "a001", "category": "math_arithmetic", "prompt": "what is 23 times 7", "answer_number": 161.0, "tolerance": 0.01}
+{"id": "a002", "category": "math_arithmetic", "prompt": "what is 45 times 16", "answer_number": 720.0, "tolerance": 0.01}
+{"id": "a003", "category": "math_arithmetic", "prompt": "what is 31 times 29", "answer_number": 899.0, "tolerance": 0.01}
+{"id": "a004", "category": "math_arithmetic", "prompt": "what is 8 times 125", "answer_number": 1000.0, "tolerance": 0.01}
+{"id": "a005", "category": "math_arithmetic", "prompt": "what is 64 times 15", "answer_number": 960.0, "tolerance": 0.01}
+{"id": "a006", "category": "math_arithmetic", "prompt": "what is 112 times 9", "answer_number": 1008.0, "tolerance": 0.01}
+{"id": "a007", "category": "math_arithmetic", "prompt": "what is 250 times 36", "answer_number": 9000.0, "tolerance": 0.01}
+{"id": "a008", "category": "math_arithmetic", "prompt": "what is 478 plus 256", "answer_number": 734.0, "tolerance": 0.01}
+{"id": "a009", "category": "math_arithmetic", "prompt": "what is 1290 plus 845", "answer_number": 2135.0, "tolerance": 0.01}
+{"id": "a010", "category": "math_arithmetic", "prompt": "what is 67 plus 88", "answer_number": 155.0, "tolerance": 0.01}
+{"id": "a011", "category": "math_arithmetic", "prompt": "what is 3150 plus 975", "answer_number": 4125.0, "tolerance": 0.01}
+{"id": "a012", "category": "math_arithmetic", "prompt": "what is 19 plus 134", "answer_number": 153.0, "tolerance": 0.01}
+{"id": "a013", "category": "math_arithmetic", "prompt": "what is 705 plus 296", "answer_number": 1001.0, "tolerance": 0.01}
+{"id": "a014", "category": "math_arithmetic", "prompt": "what is 500 minus 163", "answer_number": 337.0, "tolerance": 0.01}
+{"id": "a015", "category": "math_arithmetic", "prompt": "what is 92 minus 47", "answer_number": 45.0, "tolerance": 0.01}
+{"id": "a016", "category": "math_arithmetic", "prompt": "what is 2000 minus 875", "answer_number": 1125.0, "tolerance": 0.01}
+{"id": "a017", "category": "math_arithmetic", "prompt": "what is 341 minus 159", "answer_number": 182.0, "tolerance": 0.01}
+{"id": "a018", "category": "math_arithmetic", "prompt": "what is 1010 minus 220", "answer_number": 790.0, "tolerance": 0.01}
+{"id": "a019", "category": "math_arithmetic", "prompt": "what is 75 minus 38", "answer_number": 37.0, "tolerance": 0.01}
+{"id": "a020", "category": "math_arithmetic", "prompt": "what is 96 divided by 8", "answer_number": 12.0, "tolerance": 0.01}
+{"id": "a021", "category": "math_arithmetic", "prompt": "what is 135 divided by 9", "answer_number": 15.0, "tolerance": 0.01}
+{"id": "a022", "category": "math_arithmetic", "prompt": "what is 1000 divided by 16", "answer_number": 62.5, "tolerance": 0.01}
+{"id": "a023", "category": "math_arithmetic", "prompt": "what is 77 divided by 4", "answer_number": 19.25, "tolerance": 0.01}
+{"id": "a024", "category": "math_arithmetic", "prompt": "what is 360 divided by 15", "answer_number": 24.0, "tolerance": 0.01}
+{"id": "a025", "category": "math_arithmetic", "prompt": "what is 54 divided by 12", "answer_number": 4.5, "tolerance": 0.01}
+{"id": "a026", "category": "math_arithmetic", "prompt": "what is 20 percent of 45", "answer_number": 9.0, "tolerance": 0.01}
+{"id": "a027", "category": "math_arithmetic", "prompt": "what is 35 percent of 200", "answer_number": 70.0, "tolerance": 0.01}
+{"id": "a028", "category": "math_arithmetic", "prompt": "what is 8 percent of 150", "answer_number": 12.0, "tolerance": 0.01}
+{"id": "a029", "category": "math_arithmetic", "prompt": "what is 75 percent of 64", "answer_number": 48.0, "tolerance": 0.01}
+{"id": "a030", "category": "math_arithmetic", "prompt": "what is 12 percent of 90", "answer_number": 10.8, "tolerance": 0.01}
+{"id": "a031", "category": "math_arithmetic", "prompt": "what is 60 percent of 85", "answer_number": 51.0, "tolerance": 0.01}
+{"id": "a032", "category": "math_arithmetic", "prompt": "what is the square root of 81", "answer_number": 9.0, "tolerance": 0.01}
+{"id": "a033", "category": "math_arithmetic", "prompt": "what is the square root of 225", "answer_number": 15.0, "tolerance": 0.01}
+{"id": "a034", "category": "math_arithmetic", "prompt": "what is the square root of 400", "answer_number": 20.0, "tolerance": 0.01}
+{"id": "a035", "category": "math_arithmetic", "prompt": "what is 13 squared", "answer_number": 169.0, "tolerance": 0.01}
+{"id": "a036", "category": "math_arithmetic", "prompt": "what is 4 cubed", "answer_number": 64.0, "tolerance": 0.01}
+{"id": "a037", "category": "math_arithmetic", "prompt": "what is 3 to the power of 5", "answer_number": 243.0, "tolerance": 0.01}
+{"id": "a038", "category": "math_arithmetic", "prompt": "what is half of 98", "answer_number": 49.0, "tolerance": 0.01}
+{"id": "a039", "category": "math_arithmetic", "prompt": "what is a third of 126", "answer_number": 42.0, "tolerance": 0.01}
+{"id": "w040", "category": "math_word", "prompt": "a book costs 18 dollars and I buy four of them how much is that", "answer_number": 72.0, "tolerance": 0.01}
+{"id": "w041", "category": "math_word", "prompt": "I run 3 kilometers every day how far do I run in two weeks", "answer_number": 42.0, "tolerance": 0.01}
+{"id": "w042", "category": "math_word", "prompt": "a pizza is cut into 8 slices and we eat 5 how many slices are left", "answer_number": 3.0, "tolerance": 0.01}
+{"id": "w043", "category": "math_word", "prompt": "how many hours are in five days", "answer_number": 120.0, "tolerance": 0.01}
+{"id": "w044", "category": "math_word", "prompt": "how many centimeters are in 2.5 meters", "answer_number": 250.0, "tolerance": 0.01}
+{"id": "w045", "category": "math_word", "prompt": "a car uses 6 liters of fuel per 100 kilometers how many liters does it need for 350 kilometers", "answer_number": 21.0, "tolerance": 0.01}
+{"id": "w046", "category": "math_word", "prompt": "what is the area of a square with sides of 9 meters", "answer_number": 81.0, "tolerance": 0.01}
+{"id": "w047", "category": "math_word", "prompt": "what is the perimeter of a square with sides of 14 centimeters", "answer_number": 56.0, "tolerance": 0.01}
+{"id": "w048", "category": "math_word", "prompt": "what is the area of a triangle with a base of 10 and a height of 7", "answer_number": 35.0, "tolerance": 0.01}
+{"id": "w049", "category": "math_word", "prompt": "what is the volume of a box that is 4 by 5 by 6 centimeters", "answer_number": 120.0, "tolerance": 0.01}
+{"id": "w050", "category": "math_word", "prompt": "a jacket costs 60 dollars and is 25 percent off what is the new price", "answer_number": 45.0, "tolerance": 0.01}
+{"id": "w051", "category": "math_word", "prompt": "a phone costs 300 dollars plus 10 percent tax what is the total", "answer_number": 330.0, "tolerance": 0.01}
+{"id": "w052", "category": "math_word", "prompt": "share 84 sweets equally between six children how many does each child get", "answer_number": 14.0, "tolerance": 0.01}
+{"id": "w053", "category": "math_word", "prompt": "I have 100 dollars and buy two shirts for 27 dollars each how much is left", "answer_number": 46.0, "tolerance": 0.01}
+{"id": "w054", "category": "math_word", "prompt": "a bus leaves with 40 people 12 get off and 7 get on how many are on the bus", "answer_number": 35.0, "tolerance": 0.01}
+{"id": "w055", "category": "math_word", "prompt": "what is the average of 10, 20 and 45", "answer_number": 25.0, "tolerance": 0.01}
+{"id": "w056", "category": "math_word", "prompt": "what is the average of 8 and 15", "answer_number": 11.5, "tolerance": 0.01}
+{"id": "w057", "category": "math_word", "prompt": "solve x plus 9 equals 24", "answer_number": 15.0, "tolerance": 0.01}
+{"id": "w058", "category": "math_word", "prompt": "solve 5x equals 65", "answer_number": 13.0, "tolerance": 0.01}
+{"id": "w059", "category": "math_word", "prompt": "solve 2x minus 4 equals 10", "answer_number": 7.0, "tolerance": 0.01}
+{"id": "w060", "category": "math_word", "prompt": "if 3 pens cost 4.50 dollars how much does one pen cost", "answer_number": 1.5, "tolerance": 0.01}
+{"id": "w061", "category": "math_word", "prompt": "how many seconds are in 12 minutes", "answer_number": 720.0, "tolerance": 0.01}
+{"id": "w062", "category": "math_word", "prompt": "how many days are in 9 weeks", "answer_number": 63.0, "tolerance": 0.01}
+{"id": "w063", "category": "math_word", "prompt": "how many grams are in 3.2 kilograms", "answer_number": 3200.0, "tolerance": 0.01}
+{"id": "w064", "category": "math_word", "prompt": "a recipe for 4 people needs 300 grams of flour how much flour do I need for 6 people", "answer_number": 450.0, "tolerance": 0.01}
+{"id": "w065", "category": "math_word", "prompt": "a train goes 90 kilometers an hour how far does it go in two and a half hours", "answer_number": 225.0, "tolerance": 0.01}
+{"id": "w066", "category": "math_word", "prompt": "a cyclist rides 45 kilometers in 3 hours what is the average speed", "answer_number": 15.0, "tolerance": 0.01}
+{"id": "w067", "category": "math_word", "prompt": "Anna has 15 marbles and Ben has twice as many how many do they have together", "answer_number": 45.0, "tolerance": 0.01}
+{"id": "w068", "category": "math_word", "prompt": "two angles of a triangle are 50 and 60 degrees what is the third angle", "answer_number": 70.0, "tolerance": 0.01}
+{"id": "w069", "category": "math_word", "prompt": "what is the diameter of a circle with a radius of 13 centimeters", "answer_number": 26.0, "tolerance": 0.01}
+{"id": "w070", "category": "math_word", "prompt": "a class has 12 boys and 18 girls what percent of the class are girls", "answer_number": 60.0, "tolerance": 0.01}
+{"id": "w071", "category": "math_word", "prompt": "I save 15 dollars every week how many weeks until I have 180 dollars", "answer_number": 12.0, "tolerance": 0.01}
+{"id": "w072", "category": "math_word", "prompt": "a movie starts at 7 and lasts 135 minutes how many minutes after 9 does it end", "answer_number": 15.0, "tolerance": 0.01}
+{"id": "w073", "category": "math_word", "prompt": "what number is 5 more than twice 11", "answer_number": 27.0, "tolerance": 0.01}
+{"id": "w074", "category": "math_word", "prompt": "a rope of 20 meters is cut into pieces of 2.5 meters how many pieces are there", "answer_number": 8.0, "tolerance": 0.01}
+{"id": "w075", "category": "math_word", "prompt": "the temperature was minus 4 degrees and rose by 11 degrees what is it now", "answer_number": 7.0, "tolerance": 0.01}
+{"id": "w076", "category": "math_word", "prompt": "a dozen eggs cost 3.60 dollars how much does one egg cost", "answer_number": 0.3, "tolerance": 0.01}
+{"id": "w077", "category": "math_word", "prompt": "a tank holds 500 liters and is 40 percent full how many liters are in it", "answer_number": 200.0, "tolerance": 0.01}
+{"id": "w078", "category": "math_word", "prompt": "I read 24 pages a day how many days do I need for a book of 312 pages", "answer_number": 13.0, "tolerance": 0.01}
+{"id": "w079", "category": "math_word", "prompt": "what is 2000 dollars after one year at 5 percent interest", "answer_number": 2100.0, "tolerance": 0.01}
+{"id": "s080", "category": "english_spelling", "prompt": "how do you spell beautiful", "spell": "beautiful"}
+{"id": "s081", "category": "english_spelling", "prompt": "how do you spell receive", "spell": "receive"}
+{"id": "s082", "category": "english_spelling", "prompt": "how do you spell government", "spell": "government"}
+{"id": "s083", "category": "english_spelling", "prompt": "how do you spell calendar", "spell": "calendar"}
+{"id": "s084", "category": "english_spelling", "prompt": "how do you spell believe", "spell": "believe"}
+{"id": "s085", "category": "english_spelling", "prompt": "how do you spell restaurant", "spell": "restaurant"}
+{"id": "s086", "category": "english_spelling", "prompt": "how do you spell knowledge", "spell": "knowledge"}
+{"id": "s087", "category": "english_spelling", "prompt": "how do you spell tomorrow", "spell": "tomorrow"}
+{"id": "s088", "category": "english_spelling", "prompt": "how do you spell address", "spell": "address"}
+{"id": "s089", "category": "english_spelling", "prompt": "how do you spell beginning", "spell": "beginning"}
+{"id": "s090", "category": "english_spelling", "prompt": "how do you spell library", "spell": "library"}
+{"id": "s091", "category": "english_spelling", "prompt": "how do you spell neighbor", "spell": "neighbor"}
+{"id": "d092", "category": "english_definition", "prompt": "what does abundant mean", "accept": ["plenty", "plentiful", "large", "lots", "more than enough", "great"]}
+{"id": "d093", "category": "english_definition", "prompt": "what does reluctant mean", "accept": ["unwilling", "hesitant", "not want", "unsure"]}
+{"id": "d094", "category": "english_definition", "prompt": "what does fragile mean", "accept": ["easily brok", "breakable", "delicate", "weak"]}
+{"id": "d095", "category": "english_definition", "prompt": "what does ancient mean", "accept": ["old", "long ago", "distant past"]}
+{"id": "d096", "category": "english_definition", "prompt": "what does transparent mean", "accept": ["see through", "see-through", "clear", "light"]}
+{"id": "d097", "category": "english_definition", "prompt": "what does inevitable mean", "accept": ["avoid", "certain", "unavoidable", "bound to"]}
+{"id": "d098", "category": "english_definition", "prompt": "what does diligent mean", "accept": ["hard", "careful", "steady", "effort"]}
+{"id": "d099", "category": "english_definition", "prompt": "what does obsolete mean", "accept": ["no longer", "out of date", "outdated", "old"]}
+{"id": "d100", "category": "english_definition", "prompt": "what does candid mean", "accept": ["honest", "frank", "open", "truthful"]}
+{"id": "d101", "category": "english_definition", "prompt": "what does vivid mean", "accept": ["bright", "clear", "strong", "intense"]}
+{"id": "d102", "category": "english_definition", "prompt": "what does scarce mean", "accept": ["rare", "short supply", "not enough", "limited", "hard to find", "insufficient"]}
+{"id": "d103", "category": "english_definition", "prompt": "what does hostile mean", "accept": ["unfriendly", "aggressive", "enemy", "opposed"]}
+{"id": "d104", "category": "english_definition", "prompt": "what does concise mean", "accept": ["short", "brief", "few words"]}
+{"id": "d105", "category": "english_definition", "prompt": "what does gradual mean", "accept": ["slow", "little by little", "over time", "step", "small"]}
+{"id": "g106", "category": "english_grammar", "prompt": "what is the past tense of bring", "accept": ["\\bbrought\\b"]}
+{"id": "g107", "category": "english_grammar", "prompt": "what is the past tense of teach", "accept": ["\\btaught\\b"]}
+{"id": "g108", "category": "english_grammar", "prompt": "what is the past tense of fly", "accept": ["\\bflew\\b"]}
+{"id": "g109", "category": "english_grammar", "prompt": "what is the past tense of begin", "accept": ["\\bbegan\\b"]}
+{"id": "g110", "category": "english_grammar", "prompt": "what is the past tense of choose", "accept": ["\\bchose\\b"]}
+{"id": "g111", "category": "english_grammar", "prompt": "what is the past tense of write", "accept": ["\\bwrote\\b"]}
+{"id": "g112", "category": "english_grammar", "prompt": "what is the past tense of catch", "accept": ["\\bcaught\\b"]}
+{"id": "g113", "category": "english_grammar", "prompt": "what is the past tense of drive", "accept": ["\\bdrove\\b"]}
+{"id": "g114", "category": "english_grammar", "prompt": "what is the plural of child", "accept": ["\\bchildren\\b"]}
+{"id": "g115", "category": "english_grammar", "prompt": "what is the plural of tooth", "accept": ["\\bteeth\\b"]}
+{"id": "g116", "category": "english_grammar", "prompt": "what is the plural of knife", "accept": ["\\bknives\\b"]}
+{"id": "g117", "category": "english_grammar", "prompt": "what is the plural of city", "accept": ["\\bcities\\b"]}
+{"id": "g118", "category": "english_grammar", "prompt": "what is the plural of woman", "accept": ["\\bwomen\\b"]}
+{"id": "g119", "category": "english_grammar", "prompt": "what is the plural of leaf", "accept": ["\\bleaves\\b"]}
+{"id": "g120", "category": "english_grammar", "prompt": "is it much water or many water", "accept": ["\\bmuch\\b(?! or)"]}
+{"id": "g121", "category": "english_grammar", "prompt": "correct this sentence she don't like coffee", "accept": ["she (doesn't|does not) like"]}
+{"id": "g122", "category": "english_grammar", "prompt": "correct this sentence I have went to London", "accept": ["i have (gone|been)|i went"]}
+{"id": "g123", "category": "english_grammar", "prompt": "correct this sentence there is many people here", "accept": ["there are many"]}
+{"id": "g124", "category": "english_grammar", "prompt": "do you say an hour or a hour", "accept": ["\\ban hour\\b(?! or)"]}
+{"id": "g125", "category": "english_grammar", "prompt": "what is the comparative of good", "accept": ["\\bbetter\\b"]}
+{"id": "g126", "category": "english_grammar", "prompt": "what is the superlative of bad", "accept": ["\\bworst\\b"]}
+{"id": "g127", "category": "english_grammar", "prompt": "in the sentence I am better blank you is it then or than", "accept": ["\\bthan\\b"]}
+{"id": "v128", "category": "english_vocabulary", "prompt": "give me a synonym for big", "accept": ["large", "huge", "enormous", "great", "sizable", "massive", "giant"]}
+{"id": "v129", "category": "english_vocabulary", "prompt": "give me a synonym for smart", "accept": ["clever", "intelligent", "bright", "brilliant"]}
+{"id": "v130", "category": "english_vocabulary", "prompt": "give me a synonym for begin", "accept": ["start", "commence", "initiate"]}
+{"id": "v131", "category": "english_vocabulary", "prompt": "give me a synonym for angry", "accept": ["mad", "furious", "irate", "annoyed", "upset"]}
+{"id": "v132", "category": "english_vocabulary", "prompt": "give me a synonym for quick", "accept": ["fast", "rapid", "swift", "speedy"]}
+{"id": "v133", "category": "english_vocabulary", "prompt": "give me a synonym for afraid", "accept": ["scared", "frightened", "fearful", "terrified"]}
+{"id": "v134", "category": "english_vocabulary", "prompt": "give me a synonym for difficult", "accept": ["hard", "challenging", "tough"]}
+{"id": "v135", "category": "english_vocabulary", "prompt": "give me a synonym for important", "accept": ["significant", "crucial", "vital", "essential", "critical"]}
+{"id": "v136", "category": "english_vocabulary", "prompt": "what is the opposite of ancient", "accept": ["modern", "new", "recent"]}
+{"id": "v137", "category": "english_vocabulary", "prompt": "what is the opposite of expand", "accept": ["shrink", "contract", "reduce"]}
+{"id": "v138", "category": "english_vocabulary", "prompt": "what is the opposite of victory", "accept": ["defeat", "loss"]}
+{"id": "v139", "category": "english_vocabulary", "prompt": "what is the opposite of arrive", "accept": ["leave", "depart"]}
+{"id": "v140", "category": "english_vocabulary", "prompt": "what is the opposite of shallow", "accept": ["deep"]}
+{"id": "v141", "category": "english_vocabulary", "prompt": "what is the opposite of polite", "accept": ["rude", "impolite"]}
+{"id": "v142", "category": "english_vocabulary", "prompt": "what is the opposite of borrow", "accept": ["lend", "return"]}
+{"id": "v143", "category": "english_vocabulary", "prompt": "what is the opposite of increase", "accept": ["decrease", "reduce", "decline"]}
+{"id": "v144", "category": "english_vocabulary", "prompt": "what is the opposite of permanent", "accept": ["temporary"]}
+{"id": "v145", "category": "english_vocabulary", "prompt": "what is the opposite of brave", "accept": ["coward", "afraid", "fearful", "timid"]}
+{"id": "v146", "category": "english_vocabulary", "prompt": "what is the opposite of full", "accept": ["empty"]}
+{"id": "v147", "category": "english_vocabulary", "prompt": "what is the opposite of success", "accept": ["failure"]}
+{"id": "v148", "category": "english_vocabulary", "prompt": "what is the opposite of cheap", "accept": ["expensive", "costly", "pricey"]}
+{"id": "v149", "category": "english_vocabulary", "prompt": "what is the opposite of maximum", "accept": ["minimum"]}
