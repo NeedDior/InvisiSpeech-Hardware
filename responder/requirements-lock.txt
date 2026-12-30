@@ -1,0 +1,16 @@
+# Exact versions the response stage was tested with (Python 3.13, Linux), 2026-12-16.
+# Use as constraints:  pip install -r requirements.txt -c requirements-lock.txt
+anthropic==2.21.0
+anyio==4.15.1
+cffi==2.1.1
+httpx2==2.13.1
+jiter==0.19.0
+openai==3.72.0
+numpy==2.5.3
+pydantic==2.13.5
+pydantic_core==2.46.5
+pytest==9.1.1
+scipy==1.18.1
+sherpa-onnx-core==1.13.8
+sherpa_onnx==1.13.8
+sounddevice==0.5.6

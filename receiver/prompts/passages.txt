@@ -1,0 +1,20 @@
+# kind: passage
+# chunk_words: 10
+# Short study passages, recorded chunk by chunk in reading order.
+# Blank lines separate passages.
+
+Photosynthesis is the process plants use to make their own food. Using energy from sunlight, they turn carbon dioxide and water into glucose. Oxygen is released as a by-product, which is why forests matter so much for the air we breathe. Most of this work happens in the leaves, inside small structures called chloroplasts.
+
+The water cycle describes how water moves around the planet. Heat from the sun makes water evaporate from oceans and lakes. The vapour rises, cools and condenses into clouds. When the droplets grow heavy enough, they fall as rain or snow, and the cycle starts again.
+
+A noun names a person, place, thing or idea. A verb shows an action or a state of being. Adjectives describe nouns, while adverbs usually describe verbs, adjectives or other adverbs. Knowing these parts of speech makes it much easier to build clear sentences.
+
+The Industrial Revolution began in Britain in the late eighteenth century. New machines, powered first by water and then by steam, changed how goods were made. Many people moved from farms to growing cities to work in factories. Life became faster, but working conditions were often harsh and dangerous.
+
+To solve a linear equation, you want the variable alone on one side. First, undo any addition or subtraction by doing the opposite to both sides. Then undo multiplication or division in the same way. Always check your answer by putting it back into the original equation.
+
+Cells are the basic units of life. Animal cells have a nucleus, which holds the genetic material, and mitochondria, which release energy from food. Plant cells also have a cell wall and chloroplasts. Every living thing, from bacteria to whales, is made of one or more cells.
+
+A good essay starts with a clear thesis that states your main argument. Each body paragraph should support that thesis with one main point and evidence. Transitions help the reader follow your reasoning from one idea to the next. The conclusion restates the thesis in new words and explains why it matters.
+
+Newton's first law says that an object stays at rest or keeps moving in a straight line unless a force acts on it. The second law links force, mass and acceleration. The third law says that every action has an equal and opposite reaction. Together, these laws explain most everyday motion.

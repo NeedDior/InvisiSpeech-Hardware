@@ -1,0 +1,109 @@
+import json
+
+import pytest
+
+from invisitalk.commands import CommandSet
+from invisitalk.llm import Backend, LLMError, LLMReply
+from invisitalk.pipeline import LLM_DOWN_REPLY, MISSED_REPLY, NO_COMMAND_REPLY, Responder
+from invisitalk.speech import WavPlayer
+
+
+class Recorder(Backend):
+    name, model = "fake", "fake-1"
+
+    def __init__(self, reply="**Sure.** It is noon.", fail=False):
+        self.calls, self.reply, self.fail = [], reply, fail
+
+    def chat(self, system, messages):
+        self.calls.append([dict(m) for m in messages])
+        if self.fail:
+            raise LLMError("down")
+        return LLMReply(self.reply, self.model, self.name, "end_turn")
+
+
+def test_clean_text_reaches_llm_and_reply_is_speech_ready():
+    b = Recorder()
+    t = Responder(b).handle("what time is it [BLANK_AUDIO]")
+    assert b.calls[0][-1]["content"] == "what time is it"
+    assert t.outcome == "answered" and t.reply_raw.startswith("**") and t.reply_spoken is None  # no TTS
+    assert Responder(b).history == []
+
+
+def test_low_confidence_is_marked_for_the_llm():
+    b = Recorder()
+    Responder(b).handle("how far is the", loss_ratio=0.12)
+    msg = b.calls[0][-1]["content"]
+    assert msg.startswith("[low-confidence transcript:") and "12% of the audio was lost" in msg
+    assert msg.endswith("how far is the")
+
+
+def test_history_is_kept_and_trimmed():
+    b = Recorder(reply="Ok.")
+    r = Responder(b, max_history_turns=2)
+    for i in range(4):
+        r.handle(f"request number {i} please")
+    assert len(b.calls[-1]) == 5  # 2 earlier turns (4 messages) + the new one
+    assert b.calls[-1][0]["content"] == "request number 1 please"
+    r.reset()
+    r.handle("fresh start now please")
+    assert len(b.calls[-1]) == 1
+
+
+def test_noise_is_not_sent_to_llm(tts, tmp_path):
+    b = Recorder()
+    r = Responder(b, tts, WavPlayer(tmp_path / "x.wav"), discreet=False)
+    t = r.handle("Thank you.")
+    assert b.calls == [] and t.outcome == "dropped" and t.reply_spoken == MISSED_REPLY
+    t = r.handle("")
+    assert t.outcome == "dropped" and t.reply_spoken is None  # nothing heard: stay silent
+    t = Responder(b, tts, WavPlayer(tmp_path / "y.wav"), on_drop="silent").handle("Thank you.")
+    assert t.reply_spoken is None
+    t = Responder(b, tts, WavPlayer(tmp_path / "z.wav")).handle("Thank you.")  # discreet default
+    assert t.reply_spoken == "(tone: missed)" and (tmp_path / "z.wav").stat().st_size < 20000
+
+
+def test_command_mode():
+    cs = CommandSet(["turn off the lights", "call my mother"])
+    b = Recorder()
+    t = Responder(b, commands=cs).handle("turn of the lights")
+    assert b.calls[0][-1]["content"] == "turn off the lights" and t.clean["snapped_from"] == "turn of the lights"
+    t = Responder(b, commands=cs, commands_only=True).handle("tell me a story about dragons")
+    assert t.outcome == "no_command" and len(b.calls) == 1
+    t = Responder(b, commands=cs).handle("tell me a story about dragons")
+    assert t.outcome == "answered" and len(b.calls) == 2
+    with pytest.raises(ValueError):
+        Responder(b, commands_only=True)
+
+
+def test_snapped_short_command_is_confident():
+    cs = CommandSet(["yes", "no", "help"])
+    b = Recorder()
+    Responder(b, commands=cs).handle("yes")
+    assert b.calls[0][-1]["content"] == "yes"
+
+
+def test_llm_error_is_spoken_and_logged(tts, tmp_path):
+    log = tmp_path / "turns.jsonl"
+    r = Responder(Recorder(fail=True), tts, WavPlayer(tmp_path / "e.wav"), log_path=log, discreet=False)
+    t = r.handle("what is the weather like today")
+    assert t.outcome == "llm_error" and t.reply_spoken == LLM_DOWN_REPLY and t.error == "down"
+    assert r.history == []
+    row = json.loads(log.read_text().splitlines()[0])
+    assert row["outcome"] == "llm_error" and row["responder_version"]
+
+
+def test_full_turn_with_speech_and_timing(tts, tmp_path):
+    p = WavPlayer(tmp_path / "t.wav")
+    t = Responder(Recorder(), tts, p).handle("what time is it")
+    assert t.reply_spoken == "Sure. It is noon."
+    assert (tmp_path / "t.wav").exists()
+    tm = t.timing_s
+    assert tm["sentences"] == 2 and 0 < tm["to_first_audio"] <= tm["total"] and tm["audio"] > 1.0
+
+
+def test_history_zero_keeps_no_context():
+    from invisitalk.llm import EchoBackend
+    r = Responder(EchoBackend(), max_history_turns=0)
+    r.handle("what is the capital of France")
+    r.handle("what is 2 plus 3")
+    assert r.history == []

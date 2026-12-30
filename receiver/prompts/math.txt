@@ -1,0 +1,192 @@
+# kind: question
+# Short spoken math questions. Labels use digits, as Whisper writes them.
+What is 2 cubed?
+What is 3 cubed?
+What is 4 cubed?
+What is 6 cubed?
+What is 10 cubed?
+What is 3 times 5?
+What is 3 times 8?
+What is 4 squared?
+What is 4 times 5?
+What is 5 squared?
+What is 5 times 8?
+What is 6 squared?
+What is 8 times 3?
+What is 9 squared?
+What is 9 times 3?
+What is 9 times 4?
+What is 9 times 7?
+What is 12 squared?
+What is 12 times 6?
+What is 13 squared?
+What is 13 times 5?
+What is 14 times 3?
+What is 15 times 3?
+What is 15 times 4?
+What is 16 squared?
+What is 19 squared?
+What is 19 times 4?
+What is 19 times 6?
+What is 19 times 7?
+What is 3 times 18?
+What is 4 times 15?
+What is 4 times 19?
+What is 5 times 11?
+What is 5 times 13?
+What is 6 times 17?
+What is 6 times 19?
+What is 7 times 12?
+Simplify 12 over 16.
+What is 11 times 15?
+What is 11 times 18?
+What is 12 times 12?
+What is 13 times 11?
+What is 13 times 17?
+What is 15 times 12?
+What is 16 times 11?
+What is 16 times 16?
+What is 17 times 12?
+What is 17 times 19?
+What is 18 times 15?
+What is 19 times 15?
+What is 366 plus 34?
+What is 478 plus 81?
+What is 516 plus 71?
+What is 691 plus 77?
+What is 73 plus 759?
+Is 30 a prime number?
+Is 33 a prime number?
+Is 45 a prime number?
+Is 48 a prime number?
+Is 49 a prime number?
+Is 63 a prime number?
+Is 66 a prime number?
+Is 80 a prime number?
+What is 1 over 2 plus 1 over 3?
+What is 1 over 2 plus 3 over 5?
+What is 10 factorial?
+What is 132 minus 21?
+What is 134 minus 22?
+What is 2 over 3 plus 1 over 6?
+What is 204 minus 25?
+What is 234 plus 797?
+What is 286 minus 20?
+What is 3 over 4 plus 1 over 8?
+What is 305 plus 143?
+What is 335 minus 37?
+What is 374 plus 183?
+What is 417 minus 35?
+What is 457 minus 36?
+What is 467 plus 302?
+What is 496 plus 724?
+What is 5 over 6 plus 1 over 4?
+What is 509 minus 36?
+What is 604 plus 827?
+What is 612 minus 28?
+What is 636 plus 130?
+What is 673 plus 602?
+What is 7 over 8 plus 1 over 2?
+What is 708 plus 852?
+What is 724 minus 25?
+What is 729 plus 328?
+What is 744 plus 406?
+What is 806 minus 26?
+What is 871 plus 106?
+What is 888 minus 38?
+What is 919 plus 695?
+What is 934 minus 46?
+What is 954 minus 19?
+What is 974 plus 483?
+What is 978 plus 287?
+What is 988 minus 42?
+What is 12 divided by 2?
+What is 32 divided by 2?
+What is 34 divided by 2?
+What is 40 divided by 8?
+What is 5 percent of 60?
+What is 5 percent of 80?
+What is 66 divided by 6?
+What is 96 divided by 4?
+Factor x squared minus 9.
+What is 1 over 3 as a decimal?
+What is 112 divided by 8?
+What is 147 divided by 7?
+What is 152 divided by 8?
+What is 2 over 5 as a decimal?
+What is 25 percent of 40?
+What is 3 over 4 as a decimal?
+What is 30 percent of 80?
+What is 40 percent of 80?
+What is 5 percent of 120?
+What is 5 over 8 as a decimal?
+What is 7 over 8 as a decimal?
+What is 75 percent of 60?
+What is 77 divided by 11?
+Solve 3x plus 9 equals 45.
+Solve 7x plus 8 equals 85.
+Solve 9x plus 1 equals 55.
+What is 0.6 as a fraction?
+What is 1.5 as a fraction?
+What is 10 percent of 120?
+What is 10 percent of 200?
+What is 132 divided by 11?
+What is 140 divided by 10?
+What is 20 percent of 200?
+What is 210 divided by 10?
+What is 276 divided by 12?
+What is 324 divided by 12?
+What is 40 percent of 250?
+Solve 2x plus 10 equals 28.
+Solve 2x plus 16 equals 26.
+Solve 4x plus 18 equals 66.
+Solve 5x plus 13 equals 33.
+Solve 5x plus 17 equals 37.
+Solve 5x plus 18 equals 63.
+Solve 6x plus 20 equals 44.
+Solve 7x plus 12 equals 33.
+Solve 7x plus 12 equals 68.
+What is 0.25 as a fraction?
+What is 0.125 as a fraction?
+Convert 2.5 hours to minutes.
+What is 2 to the power of 10?
+What is the quadratic formula?
+What is the square root of 25?
+What is the square root of 36?
+Convert 3 kilometers to meters.
+Convert 500 grams to kilograms.
+Expand x plus 2 times x plus 3.
+What is pi to 4 decimal places?
+What is the sine of 30 degrees?
+What is the square root of 169?
+What is the square root of 256?
+What is the square root of 289?
+What is the square root of 324?
+What is the square root of 400?
+What is the square root of 441?
+What is the square root of 484?
+What is the square root of 529?
+How many seconds are in an hour?
+What is the Pythagorean theorem?
+How many days are in a leap year?
+Round 3.786 to one decimal place.
+How many degrees are in a triangle?
+What is the average of 4, 8 and 12?
+How many centimeters are in a meter?
+What is the derivative of x squared?
+What is 15 percent tip on 64 dollars?
+What is the slope of y equals 3x plus 2?
+What is the volume of a cube with side 4?
+What is the area of a circle with radius 3?
+What is the least common multiple of 4 and 6?
+What is the least common multiple of 6 and 10?
+What is the least common multiple of 8 and 12?
+What is the least common multiple of 9 and 15?
+What is the perimeter of a square with side 7?
+What is the greatest common factor of 9 and 27?
+What is the formula for the area of a trapezoid?
+What is the greatest common factor of 12 and 18?
+What is the greatest common factor of 15 and 40?
+What is the greatest common factor of 24 and 36?
+What is the greatest common factor of 42 and 56?
+What is the area of a triangle with base 10 and height 4?

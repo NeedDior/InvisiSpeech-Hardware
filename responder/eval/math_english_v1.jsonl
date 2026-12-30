@@ -1,0 +1,58 @@
+{"id": "a01", "category": "math_arithmetic", "prompt": "what is 17 times 23", "answer_number": 391, "tolerance": 0.01}
+{"id": "a02", "category": "math_arithmetic", "prompt": "What's 15% of 80?", "answer_number": 12, "tolerance": 0.01}
+{"id": "a03", "category": "math_arithmetic", "prompt": "what is the square root of 144", "answer_number": 12, "tolerance": 0.01}
+{"id": "a04", "category": "math_arithmetic", "prompt": "What is 1,250 divided by 5?", "answer_number": 250, "tolerance": 0.01}
+{"id": "a05", "category": "math_arithmetic", "prompt": "what is 2 to the power of 10", "answer_number": 1024, "tolerance": 0.01}
+{"id": "a06", "category": "math_arithmetic", "prompt": "what is 987 times 654", "answer_number": 645498, "tolerance": 0.01}
+{"id": "a07", "category": "math_arithmetic", "prompt": "what is twelve point five percent of six hundred forty", "answer_number": 80, "tolerance": 0.01}
+{"id": "a08", "category": "math_arithmetic", "prompt": "what is 1000 minus 357", "answer_number": 643, "tolerance": 0.01}
+{"id": "a09", "category": "math_arithmetic", "prompt": "what is 7 cubed", "answer_number": 343, "tolerance": 0.01}
+{"id": "a10", "category": "math_arithmetic", "prompt": "how much is 48 divided by 0.6", "answer_number": 80, "tolerance": 0.01}
+{"id": "a11", "category": "math_arithmetic", "prompt": "what is seventeen time twenty three", "answer_number": 391, "tolerance": 0.01, "note": "ASR error: time for times"}
+{"id": "a12", "category": "math_arithmetic", "prompt": "what is a quarter of 360", "answer_number": 90, "tolerance": 0.01}
+{"id": "a13", "category": "math_arithmetic", "prompt": "what is 3456 plus 7891", "answer_number": 11347, "tolerance": 0.01}
+{"id": "a14", "category": "math_arithmetic", "prompt": "what's 144 divided by 12 times 3", "answer_number": 36, "tolerance": 0.01}
+{"id": "w01", "category": "math_word", "prompt": "if I buy three coffees at four dollars twenty five each how much do I spend", "answer_number": 12.75, "tolerance": 0.01}
+{"id": "w02", "category": "math_word", "prompt": "what is a twenty percent tip on a bill of 86 dollars", "answer_number": 17.2, "tolerance": 0.01}
+{"id": "w03", "category": "math_word", "prompt": "a train travels 240 kilometers in three hours what is its average speed", "answer_number": 80, "tolerance": 0.01}
+{"id": "w04", "category": "math_word", "prompt": "how many minutes are in three and a half hours", "answer_number": 210, "tolerance": 0.01}
+{"id": "w05", "category": "math_word", "prompt": "I have 45 dollars and spend 17.80 how much is left", "answer_number": 27.2, "tolerance": 0.01}
+{"id": "w06", "category": "math_word", "prompt": "what is the area of a circle with a radius of 5 centimeters", "answer_number": 78.54, "tolerance": 0.1}
+{"id": "w07", "category": "math_word", "prompt": "convert 100 degrees Fahrenheit to Celsius", "answer_number": 37.78, "tolerance": 0.1}
+{"id": "w08", "category": "math_word", "prompt": "how many seconds are in a day", "answer_number": 86400, "tolerance": 0.01}
+{"id": "w09", "category": "math_word", "prompt": "a shirt costs 40 dollars and is 30 percent off what is the sale price", "answer_number": 28, "tolerance": 0.01}
+{"id": "w10", "category": "math_word", "prompt": "split a 126 dollar bill between four people", "answer_number": 31.5, "tolerance": 0.01}
+{"id": "w11", "category": "math_word", "prompt": "what is the average of 12 15 and 21", "answer_number": 16, "tolerance": 0.01}
+{"id": "w12", "category": "math_word", "prompt": "a rectangle is 7 meters by 12 meters what is its perimeter", "answer_number": 38, "tolerance": 0.01}
+{"id": "w13", "category": "math_word", "prompt": "how much is 5000 dollars after one year at 4 percent interest", "answer_number": 5200, "tolerance": 0.01}
+{"id": "w14", "category": "math_word", "prompt": "solve 3x plus 7 equals 22", "answer_number": 5, "tolerance": 0.01}
+{"id": "w15", "category": "math_word", "prompt": "if I walk 5 kilometers an hour how many minutes does it take to walk 12 kilometers", "answer_number": 144, "tolerance": 0.01}
+{"id": "w16", "category": "math_word", "prompt": "what is the hypotenuse of a right triangle with sides 6 and 8", "answer_number": 10, "tolerance": 0.01}
+{"id": "w17", "category": "math_word", "prompt": "what is twenty percent tip on a bill of eighty six dollar", "answer_number": 17.2, "tolerance": 0.01, "note": "ASR error: dollar"}
+{"id": "w18", "category": "math_word", "prompt": "how many minutes are in three and half ours", "answer_number": 210, "tolerance": 0.01, "note": "ASR errors: missing a, ours"}
+{"id": "s01", "category": "english_spelling", "prompt": "how do you spell necessary", "spell": "necessary"}
+{"id": "s02", "category": "english_spelling", "prompt": "how do you spell accommodate", "spell": "accommodate"}
+{"id": "s03", "category": "english_spelling", "prompt": "how do you spell rhythm", "spell": "rhythm"}
+{"id": "s04", "category": "english_spelling", "prompt": "how do you spell definitely", "spell": "definitely"}
+{"id": "s05", "category": "english_spelling", "prompt": "how do you spell separate", "spell": "separate"}
+{"id": "s06", "category": "english_spelling", "prompt": "how do you spell a commodate", "spell": "accommodate", "note": "ASR split the word"}
+{"id": "s07", "category": "english_spelling", "prompt": "how do you spell embarrass", "spell": "embarrass"}
+{"id": "s08", "category": "english_spelling", "prompt": "spell the word conscientious", "spell": "conscientious"}
+{"id": "d01", "category": "english_definition", "prompt": "what does ubiquitous mean", "accept": ["everywhere", "widespread", "common", "omnipresent", "all over"]}
+{"id": "d02", "category": "english_definition", "prompt": "what does ephemeral mean", "accept": ["short", "brief", "temporary", "fleeting", "passing"]}
+{"id": "d03", "category": "english_definition", "prompt": "define benevolent", "accept": ["kind", "good", "generous", "well-meaning", "charitable", "goodwill"]}
+{"id": "d04", "category": "english_definition", "prompt": "what does meticulous mean", "accept": ["careful", "precise", "detail", "thorough"]}
+{"id": "d05", "category": "english_definition", "prompt": "what does you biquitous mean", "accept": ["everywhere", "widespread", "common", "omnipresent", "all over"], "note": "ASR split the word"}
+{"id": "d06", "category": "english_definition", "prompt": "what does pragmatic mean", "accept": ["practical", "realistic", "sensible"]}
+{"id": "g01", "category": "english_grammar", "prompt": "is it fewer people or less people", "accept": ["\\bfewer\\b"]}
+{"id": "g02", "category": "english_grammar", "prompt": "correct this sentence me and him went to the store", "accept": ["\\bhe and i went\\b"]}
+{"id": "g03", "category": "english_grammar", "prompt": "in the sentence the weather will blank my plans is it affect or effect", "accept": ["\\baffect\\b"]}
+{"id": "g04", "category": "english_grammar", "prompt": "which is right your welcome or you're welcome", "accept": ["you're welcome|you are welcome"]}
+{"id": "g05", "category": "english_grammar", "prompt": "what is the past tense of swim", "accept": ["\\bswam\\b"]}
+{"id": "g06", "category": "english_grammar", "prompt": "what is the plural of mouse", "accept": ["\\bmice\\b"]}
+{"id": "g07", "category": "english_grammar", "prompt": "what is the plural of criterion", "accept": ["\\bcriteria\\b"]}
+{"id": "g08", "category": "english_grammar", "prompt": "what is the past participle of go", "accept": ["\\bgone\\b"]}
+{"id": "v01", "category": "english_vocabulary", "prompt": "give me a synonym for happy", "accept": ["joyful", "cheerful", "glad", "content", "delighted", "elated", "pleased", "joyous"]}
+{"id": "v02", "category": "english_vocabulary", "prompt": "what is the opposite of generous", "accept": ["stingy", "selfish", "mean", "miserly", "greedy", "tight"]}
+{"id": "v03", "category": "english_vocabulary", "prompt": "another word for very tired", "accept": ["exhausted", "weary", "drained", "fatigued", "worn out", "spent"]}
+{"id": "v04", "category": "english_vocabulary", "prompt": "what is a more formal word for buy", "accept": ["purchase", "acquire", "procure"]}

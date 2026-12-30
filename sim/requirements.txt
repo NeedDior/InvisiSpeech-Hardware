@@ -1,0 +1,8 @@
+jiwer==4.0.0
+numpy==2.5.5
+pytest==9.2.0
+RapidFuzz==3.14.7
+scipy==1.18.1
+sherpa-onnx-core==1.13.8
+sherpa_onnx==1.13.8
+soundfile==0.14.0

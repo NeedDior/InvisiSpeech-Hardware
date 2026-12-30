@@ -1,0 +1,32 @@
+# kind: command
+# Short control phrases for the hands-free loop (repeat, confirm, cancel ...).
+Yes.
+No.
+Repeat that.
+Say it again.
+Slower, please.
+Louder.
+Quieter.
+Next.
+Go back.
+Stop.
+Cancel.
+Wait.
+Continue.
+That's right.
+That's wrong.
+Spell it.
+Explain that.
+Give me an example.
+Start over.
+New question.
+Read it back.
+I'm done.
+Check my answer.
+Show the steps.
+Shorter answer.
+More detail.
+Thank you.
+What time is it?
+Pause.
+Okay.
