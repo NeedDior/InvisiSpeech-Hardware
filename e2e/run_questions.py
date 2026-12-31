@@ -53,7 +53,7 @@ def _hear_one(job):
     stem = f"{q['utt']}_{cond}"
     side = Path(out) / f"{stem}.json"
     if not side.exists():
-        speech = chain.sim_models.synthesize(_S["tts"], q["text"], spk)
+        speech = chain.synthesize(_S["tts"], q["text"], spk)
         res, _ = chain.receive(Path(out), stem, packets=chain.firmware_packets(chain.sensor(speech, cond)))
         assert len(res.wavs) == 1 and res.error is None, (stem, res)
     from invisirx.session import read_wav

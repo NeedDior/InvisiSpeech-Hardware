@@ -23,6 +23,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .numwords import spell_out_numbers
+
 DEFAULT_MODELS = Path(os.environ.get("INVISITALK_MODELS", Path(__file__).resolve().parents[1] / "models"))
 DEFAULT_VOICE = "vits-piper-en_US-libritts_r-medium"
 DEFAULT_SPEAKER = 0
@@ -70,7 +72,7 @@ def text_for_speech(text: str, max_chars: int = 300) -> str:
         cut = t[:max_chars]
         end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
         t = cut[:end + 1] if end > 0 else cut.rsplit(" ", 1)[0] + "."
-    return t
+    return spell_out_numbers(t)
 
 
 def split_sentences(text: str) -> list[str]:

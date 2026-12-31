@@ -1,0 +1,40 @@
+{"id": "f000", "category": "math_arithmetic", "prompt": "what is 342 plus 519", "answer_number": 861.0, "tolerance": 0.01}
+{"id": "f001", "category": "math_arithmetic", "prompt": "what is 807 minus 268", "answer_number": 539.0, "tolerance": 0.01}
+{"id": "f002", "category": "math_arithmetic", "prompt": "what is 640 divided by 16", "answer_number": 40.0, "tolerance": 0.01}
+{"id": "f003", "category": "math_arithmetic", "prompt": "what is 125 times 24", "answer_number": 3000.0, "tolerance": 0.01}
+{"id": "f004", "category": "math_arithmetic", "prompt": "what is 915 plus 186", "answer_number": 1101.0, "tolerance": 0.01}
+{"id": "f005", "category": "math_arithmetic", "prompt": "what is 731 minus 450", "answer_number": 281.0, "tolerance": 0.01}
+{"id": "f006", "category": "math_arithmetic", "prompt": "what is 20 percent of 385", "answer_number": 77.0, "tolerance": 0.01}
+{"id": "f007", "category": "math_arithmetic", "prompt": "what is 230 times 14", "answer_number": 3220.0, "tolerance": 0.01}
+{"id": "f008", "category": "math_arithmetic", "prompt": "what is 1450 plus 725", "answer_number": 2175.0, "tolerance": 0.01}
+{"id": "f009", "category": "math_arithmetic", "prompt": "what is 999 minus 333", "answer_number": 666.0, "tolerance": 0.01}
+{"id": "f010", "category": "english_grammar", "prompt": "what is the past tense of swim", "accept": ["\\bswam\\b"]}
+{"id": "f011", "category": "english_grammar", "prompt": "what is the past tense of buy", "accept": ["\\bbought\\b"]}
+{"id": "f012", "category": "english_grammar", "prompt": "what is the past tense of eat", "accept": ["\\bate\\b"]}
+{"id": "f013", "category": "english_grammar", "prompt": "what is the past tense of think", "accept": ["\\bthought\\b"]}
+{"id": "f014", "category": "english_grammar", "prompt": "what is the past tense of break", "accept": ["\\bbroke\\b"]}
+{"id": "f015", "category": "english_grammar", "prompt": "what is the past tense of sing", "accept": ["\\bsang\\b"]}
+{"id": "f016", "category": "english_grammar", "prompt": "what is the past tense of run", "accept": ["\\bran\\b"]}
+{"id": "f017", "category": "english_grammar", "prompt": "what is the past tense of wear", "accept": ["\\bwore\\b"]}
+{"id": "f018", "category": "english_grammar", "prompt": "what is the past tense of throw", "accept": ["\\bthrew\\b"]}
+{"id": "f019", "category": "english_grammar", "prompt": "what is the past tense of find", "accept": ["\\bfound\\b"]}
+{"id": "f020", "category": "english_grammar", "prompt": "what is the plural of mouse", "accept": ["\\bmice\\b"]}
+{"id": "f021", "category": "english_grammar", "prompt": "what is the plural of foot", "accept": ["\\bfeet\\b"]}
+{"id": "f022", "category": "english_grammar", "prompt": "what is the plural of wolf", "accept": ["\\bwolves\\b"]}
+{"id": "f023", "category": "english_grammar", "prompt": "what is the plural of baby", "accept": ["\\bbabies\\b"]}
+{"id": "f024", "category": "english_grammar", "prompt": "what is the plural of person", "accept": ["\\bpeople\\b"]}
+{"id": "f025", "category": "english_grammar", "prompt": "what is the plural of man", "accept": ["\\bmen\\b"]}
+{"id": "f026", "category": "english_spelling", "prompt": "how do you spell separate", "spell": "separate"}
+{"id": "f027", "category": "english_spelling", "prompt": "how do you spell friend", "spell": "friend"}
+{"id": "f028", "category": "english_spelling", "prompt": "how do you spell February", "spell": "february"}
+{"id": "f029", "category": "english_spelling", "prompt": "how do you spell weird", "spell": "weird"}
+{"id": "f030", "category": "english_spelling", "prompt": "how do you spell business", "spell": "business"}
+{"id": "f031", "category": "english_vocabulary", "prompt": "what is the opposite of generous", "accept": ["selfish", "stingy", "mean", "greedy", "miserly"]}
+{"id": "f032", "category": "english_vocabulary", "prompt": "what is the opposite of ascend", "accept": ["descend"]}
+{"id": "f033", "category": "english_vocabulary", "prompt": "what is the opposite of guilty", "accept": ["innocent"]}
+{"id": "f034", "category": "english_vocabulary", "prompt": "what is the opposite of noisy", "accept": ["quiet", "silent"]}
+{"id": "f035", "category": "english_vocabulary", "prompt": "what is the opposite of accept", "accept": ["reject", "refuse", "decline"]}
+{"id": "f036", "category": "english_definition", "prompt": "what does exhausted mean", "accept": ["tired", "fatigue", "worn out", "no energy", "drained"]}
+{"id": "f037", "category": "english_definition", "prompt": "what does enormous mean", "accept": ["large", "huge", "big"]}
+{"id": "f038", "category": "english_definition", "prompt": "what does humble mean", "accept": ["modest", "not proud", "low"]}
+{"id": "f039", "category": "english_definition", "prompt": "what does rapid mean", "accept": ["fast", "quick"]}
