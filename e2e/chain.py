@@ -34,6 +34,7 @@ for sub in ("sim", "receiver", "responder"):
     sys.path.insert(0, str(ROOT / sub))
 
 from invisitalk.numwords import spell_out_numbers  # noqa: E402
+from invisirx.protocol import pv  # noqa: E402
 from invisirx.record import RecordOptions, record  # noqa: E402
 from invisirx.simdevice import Faults, SimLink, SimulatedDevice, packets_from_firmware_core  # noqa: E402
 from invisisim import channel, models as sim_models  # noqa: E402

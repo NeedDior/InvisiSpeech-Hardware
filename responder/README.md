@@ -44,7 +44,7 @@ python -m invisitalk respond ../receiver/recordings/*.json     # answer saved tr
 python -m invisitalk follow ../receiver/recordings             # answer each new one as it appears
 ```
 
-With the receiver, the live loop today is two terminals: `python -m invisirx record --transcribe` in one, and `python -m invisitalk follow recordings` in the other. A long question can be recorded in pieces: `follow` joins recordings that are less than 3 seconds apart, counted from the transcript, and answers after that pause (`--pause S` changes it, `--pause 0` answers each recording by itself). Real-time segmentation inside one recording (voice activity detection while streaming) is the next step.
+With the receiver, the live loop today is two terminals: `python -m invisirx record --transcribe` in one, and `python -m invisitalk follow recordings` in the other. A long question can be recorded in pieces: `follow` joins recordings that are less than 3 seconds apart, counted from the transcript, and answers after that pause (`--pause S` changes it, `--pause 0` answers each recording by itself). For hands-free use, run `python -m invisirx listen` instead of `record`: it finds each question by itself, and `follow` answers it at once, without the pause. A hands-free recording with nothing to answer in it stays silent instead of playing the "missed" tone.
 
 `respond` and `follow` write a `response` block into each sidecar: what was heard, what the cleanup changed, what was sent to the LLM, the reply and the timings.
 
@@ -182,5 +182,4 @@ python -m pytest -q tests
 ## Next steps
 
 - Run `evalqa` on the laptop with gpt-6.2-sol, gpt-6.3-astra and qwen3.5:4b, and confirm the default from accuracy, reply length and latency.
-- Live mode in the receiver: voice-activity segmentation while streaming, calling `Responder.handle` directly.
 - An evaluation set of real silent-speech transcripts with what was meant, once recordings exist, to measure how often the LLM gets the intent right or asks to confirm.

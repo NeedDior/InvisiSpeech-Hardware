@@ -38,6 +38,9 @@ python run_questions.py report
 
 `run_confidence.py` measures how well Whisper's confidence spots misheard questions; see `CONFIDENCE.md`.
 
+`run_handsfree.py` measures hands-free listening on long streams with chewing, coughing and other noises between
+the questions; see `HANDS_FREE.md`. It needs `receiver/fetch_models.sh vad`.
+
 `run_limits.py` compares sensor quality, recognizers, packet loss and ways of asking on 150 held-out questions
 (`make`, `hear`, `answer`, `report`; several hours in all). Whisper medium.en, turbo and
 `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8` come from the k2-fsa/sherpa-onnx `asr-models` release; unpack them in

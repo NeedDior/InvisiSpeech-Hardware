@@ -58,8 +58,7 @@ def _transcribe_into(wavs: list[Path], model: str, models_dir: str | None, confi
         print(f"{w.name}: {text}{sure}{warn}")
 
 
-async def _run_record(link, a, until=None, extra_meta=None) -> int:
-    stop = asyncio.Event()
+def _stop_on_ctrl_c(stop: asyncio.Event) -> None:
     loop = asyncio.get_running_loop()
     main = asyncio.current_task()
     presses = 0
@@ -77,6 +76,11 @@ async def _run_record(link, a, until=None, extra_meta=None) -> int:
         loop.add_signal_handler(signal.SIGINT, on_sigint)
     except (NotImplementedError, RuntimeError):
         pass  # Windows: Ctrl-C cancels the task; record() still saves in its finally block
+
+
+async def _run_record(link, a, until=None, extra_meta=None) -> int:
+    stop = asyncio.Event()
+    _stop_on_ctrl_c(stop)
     try:
         res = await record(link, _opts(a), stop=stop, until=until, extra_meta=extra_meta)
     except SecurityPolicyError as e:
@@ -178,18 +182,87 @@ def cmd_record(a) -> int:
         return 130
 
 
-def cmd_simulate(a) -> int:
-    """Run the full receive path against a simulated device fed from a WAV file."""
+async def _wav_used_up(link) -> None:
+    """The simulated stream ends with its WAV (after a reconnect the audio continues where it stopped)."""
+    while True:
+        await asyncio.sleep(0.1)
+        t = link._task
+        if t is not None and t.done() and link.is_connected:
+            return
+
+
+def _wav_at_8k(path: Path):
     import numpy as np
     from scipy import signal as sps
 
+    pcm, rate = read_wav(path)
+    if rate == SAMPLE_RATE_HZ:
+        return pcm
+    g = np.gcd(rate, SAMPLE_RATE_HZ)
+    return np.clip(np.round(sps.resample_poly(pcm.astype(float), SAMPLE_RATE_HZ // g, rate // g)),
+                   -32768, 32767).astype(np.int16)
+
+
+def cmd_listen(a) -> int:
+    """Hands-free: every question is found, transcribed and saved for `invisitalk follow`."""
+    from .listen import ListenOptions, listen
+    from .vad import EndpointSettings, SileroVad
+    from .whisper_scored import ScoredWhisper
+
+    if a.simulate:
+        from .simdevice import SimLink, SimulatedDevice
+
+        link = SimLink(SimulatedDevice(audio8k=_wav_at_8k(Path(a.simulate)), speed=a.speed))
+    else:
+        address = _record_address(a)
+        if address is None:
+            print("No paired device saved. Run `python -m invisirx pair` first, or pass --address "
+                  "(or try it with --simulate some_speech.wav).", file=sys.stderr)
+            return 4
+        link = BleakLink(address)
+    try:
+        opts = ListenOptions(out_dir=Path(a.out), min_security=SEC_BY_NAME[a.allow_security],
+                             reconnect=not a.no_reconnect,
+                             endpoint=EndpointSettings(threshold=a.threshold, end_silence_s=a.end_pause))
+        models = Path(a.models) if a.models else None
+        vad, whisper = SileroVad(models), ScoredWhisper(a.model, models)
+    except (ValueError, RuntimeError, FileNotFoundError) as e:
+        print(f"Error: {e}", file=sys.stderr)
+        return 2
+
+    async def run():
+        stop = asyncio.Event()
+        _stop_on_ctrl_c(stop)
+        try:
+            await listen(link, vad, whisper, opts, stop=stop, until=_wav_used_up(link) if a.simulate else None,
+                         extra_meta={"simulated": {"source_wav": a.simulate}} if a.simulate else None)
+            return 0
+        except SecurityPolicyError as e:
+            print(f"Refusing to listen: {e}", file=sys.stderr)
+            return 3
+        except AuthenticationRequired as e:
+            print(f"Not paired: {e}\n{pairing_help()}", file=sys.stderr)
+            return 4
+        except LinkError as e:
+            print(f"BLE error: {e}", file=sys.stderr)
+            return 2
+        finally:
+            try:
+                await asyncio.wait_for(link.disconnect(), 5)
+            except BaseException:  # noqa: BLE001
+                pass
+    try:
+        return asyncio.run(run())
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        print("Interrupted. Questions already transcribed are saved.", file=sys.stderr)
+        return 130
+
+
+def cmd_simulate(a) -> int:
+    """Run the full receive path against a simulated device fed from a WAV file."""
     from .simdevice import Faults, SimLink, SimulatedDevice
 
-    pcm, rate = read_wav(Path(a.wav))
-    if rate != SAMPLE_RATE_HZ:
-        g = np.gcd(rate, SAMPLE_RATE_HZ)
-        pcm = np.clip(np.round(sps.resample_poly(pcm.astype(float), SAMPLE_RATE_HZ // g, rate // g)),
-                      -32768, 32767).astype(np.int16)
+    pcm = _wav_at_8k(Path(a.wav))
     faults = Faults(device_drop_prob=a.device_loss, device_burst_len=a.burst, host_drop_prob=a.host_loss,
                     fail_first_packet=a.fail_first, legacy_start_flag=a.legacy_start_flag,
                     disconnect_after_packets=a.disconnect_after, seed=a.seed)
@@ -198,16 +271,9 @@ def cmd_simulate(a) -> int:
     link = SimLink(dev)
 
     async def run():
-        async def until():
-            # stream ends when the WAV is used up (after a reconnect the audio continues where it stopped)
-            while True:
-                await asyncio.sleep(0.1)
-                t = link._task
-                if t is not None and t.done() and link.is_connected:
-                    return
         meta = {"simulated": {"source_wav": str(a.wav), "faults": faults.__dict__, "mtu": a.mtu,
                               "device_security": a.device_security}}
-        return await _run_record(link, a, until=until(), extra_meta=meta)
+        return await _run_record(link, a, until=_wav_used_up(link), extra_meta=meta)
     try:
         rc = asyncio.run(run())
     except (KeyboardInterrupt, asyncio.CancelledError):
@@ -378,6 +444,23 @@ def main(argv=None) -> int:
     s.add_argument("--address")
     rec_args(s)
     s.set_defaults(fn=cmd_record)
+
+    s = sub.add_parser("listen", help="hands-free: find each question by itself, transcribe it and save it")
+    s.add_argument("--address")
+    s.add_argument("--out", default="recordings", help="output folder (default: recordings)")
+    s.add_argument("--end-pause", type=float, default=1.5, metavar="S",
+                   help="this much silence ends a question (default 1.5; longer allows longer thinking pauses)")
+    s.add_argument("--threshold", type=float, default=0.5, metavar="P",
+                   help="how sure the detector must be that it is speech, 0 to 1 (default 0.5; lower it if "
+                        "questions are missed, raise it if noises set it off)")
+    s.add_argument("--allow-security", choices=list(SEC_BY_NAME), default="lesc-passkey",
+                   help="weakest device security mode to accept (default: lesc-passkey)")
+    s.add_argument("--no-reconnect", action="store_true", help="stop when the link drops")
+    s.add_argument("--model", default="base.en", help="Whisper model (tiny.en, base.en, small.en)")
+    s.add_argument("--models", help="models folder (default: $INVISIRX_MODELS or receiver/models)")
+    s.add_argument("--simulate", metavar="WAV", help="no hardware: a simulated device plays this file")
+    s.add_argument("--speed", type=float, default=1.0, help="with --simulate: 1 = real time")
+    s.set_defaults(fn=cmd_listen)
 
     s = sub.add_parser("simulate", help="record from a simulated device fed by a WAV file (no hardware)")
     s.add_argument("wav")

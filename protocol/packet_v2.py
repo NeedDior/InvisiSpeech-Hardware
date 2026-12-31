@@ -232,6 +232,17 @@ class StreamAssembler:
     def segments(self) -> list[np.ndarray]:
         return [np.concatenate(s) if s else np.zeros(0, np.int16) for s in self._segments]
 
+    def drain(self) -> tuple[int, int, np.ndarray]:
+        """Hand over the audio added since the last drain and forget it, for streams that run for hours.
+
+        Returns (segment number, start sample on the stream's timeline, samples). Call it after every
+        feed(): only the newest segment is returned. segments() and audio() no longer hold drained audio."""
+        if not self._segments:
+            return -1, 0, np.zeros(0, np.int16)
+        parts, self._segments[-1] = self._segments[-1], []
+        x = np.concatenate(parts) if parts else np.zeros(0, np.int16)
+        return len(self._segments) - 1, self._next_index - len(x), x
+
     def segment_info(self) -> list[SegmentInfo]:
         return list(self._info)
 

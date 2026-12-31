@@ -194,3 +194,28 @@ def test_joined_confidence():
     assert abs(_joined_confidence([m(0.81, 1), m(1.0, 1)]) - 0.9) < 1e-9
     assert _joined_confidence([m(0.9, 10), {"transcript": {"text": "old recording"}}]) is None
     assert _joined_confidence([]) is None
+
+
+def _hands_free(folder, name, text, start, end):
+    side = _piece(folder, name, text, start, end)
+    side.write_text(json.dumps({**json.loads(side.read_text()), "hands_free": {"ended_by": "pause"}}))
+    os.utime(side, (time.time() + end, time.time() + end))
+    return side
+
+
+def test_hands_free_questions_are_whole_and_answered_at_once(tmp_path):
+    from invisitalk.cli import _next_request, _scan
+
+    _hands_free(tmp_path, "a", "how old is Tom", -4, -2)
+    _hands_free(tmp_path, "b", "what is the capital of France", -1.5, -0.6)
+    ready, _ = _scan(tmp_path, set(), time.time() - 100)
+    assert [x.sides[0].stem for x in _next_request(ready, True, 60.0, time.time())] == ["a"]
+
+
+def test_hands_free_noise_gets_no_tone(tmp_path):
+    a = _hands_free(tmp_path, "a", "Thank you.", -20, -18)
+    b = _piece(tmp_path, "b", "Thank you.", -10, -8)
+    assert _follow(tmp_path, "--exit-after", "2") == 0
+    ra, rb = (json.loads(x.read_text())["response"] for x in (a, b))
+    assert ra["outcome"] == rb["outcome"] == "dropped"
+    assert ra["reply_spoken"] is None and rb["reply_spoken"]
