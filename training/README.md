@@ -68,4 +68,4 @@ Whisper's own weights stay frozen during training in both cases. Both use the pa
 - **Same model files.** Weights are read from the ONNX files the receiver already uses, and the result is written back in that format, so nothing else is downloaded.
 - **Traceable.** `training.json` in the model folder records the settings, the takes used, and hashes of the base model and the dataset manifest. Existing models are never overwritten.
 
-Tests: `python -m pytest` in this folder (needs `base.en`; about 2 minutes).
+Tests: `python -m pytest` in this folder (needs `base.en`; about 1 minute).

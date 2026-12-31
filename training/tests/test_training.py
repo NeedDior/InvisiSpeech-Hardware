@@ -140,3 +140,13 @@ def test_verdict_needs_a_clear_difference():
     assert compare.verdict(compare.summarise(good, rows([ref] * 19 + ["one two three"]))).startswith("No clear")
     with pytest.raises(ValueError):
         compare.summarise(bad, good[:-1])
+
+
+def test_hiding_bands_changes_some_of_a_copy():
+    from invisitrain.train import hide_bands
+    torch.manual_seed(0)
+    mel = torch.rand(2, 80, 400)
+    before = mel.clone()
+    out = hide_bands(mel, torch.tensor([50, 60]))
+    assert torch.equal(mel, before) and not torch.equal(out, mel)
+    assert (out == mel).float().mean() > 0.6
