@@ -219,3 +219,91 @@ def test_real_detector_ignores_noise_and_starts_fresh_after_reset():
     assert max(first) < 0.5
     vad.reset()
     assert vad(noise[:FRAME]) == first[0]
+
+
+# --------------------------------------------------------- start phrase --
+class PhraseWhisper(FakeWhisper):
+    """Texts beginning with "HC" were said with the start phrase."""
+
+    def transcribe_after(self, pcm, phrase, cutoff):
+        text = self.texts[0]
+        if not text.startswith("HC"):
+            return -9.0, None
+        self.texts.pop(0)
+        return -1.0, SimpleNamespace(text=text[2:].strip(" ,"), confidence=0.9, tokens=5)
+
+    def transcribe_scored(self, pcm):
+        return SimpleNamespace(text=self.texts.pop(0), confidence=0.9, tokens=5)
+
+
+def three(gap=2.0):
+    return np.concatenate([x for i in range(3) for x in (quiet(gap), speechlike(1, seed=i))] + [quiet(2)])
+
+
+def texts(wavs):
+    return [json.loads(w.with_suffix(".json").read_text())["transcript"]["text"] for w in wavs]
+
+
+def gate_run(pcm, script):
+    """script: what each utterance says, in order."""
+    from invisirx.listen import PhraseGate
+
+    w, out = PhraseWhisper(), []
+    gate = PhraseGate(w, "Hello computer", -5.0)
+    for h, text in zip(_heard(pcm), script, strict=True):
+        w.texts = [text]
+        out.append(gate.hear(h)[1])
+    return out
+
+
+def _heard(pcm):
+    got = []
+    ears = Ears(LoudIsSpeech(), EndpointSettings(), got.append)
+    ears.begin_stream()
+    for p in encode_stream(pcm):
+        ears.feed(p)
+    return got
+
+
+def test_only_questions_with_the_phrase_are_kept(tmp_path):
+    wavs, _, said, _ = run(tmp_path, TWO, PhraseWhisper("HC, what is five plus five", "HC, and six plus six"), start_phrase="Hello computer")
+    assert texts(wavs) == ["what is five plus five", "and six plus six"] and 'Begin each question with "Hello computer"' in "\n".join(said)
+    assert gate_run(three(), ["see you later", "HC what is two plus two", "how was school"]) == [
+        "no phrase", "question", "no phrase"]
+
+
+def test_ignored_talk_leaves_no_file_and_no_words(tmp_path):
+    w = PhraseWhisper("my secret", "my secret")
+    wavs, _, said, _ = run(tmp_path, TWO, w, start_phrase="Hello computer")
+    assert wavs == [] and not list(tmp_path.iterdir()) and not any("secret" in s for s in said)
+
+
+def test_phrase_alone_then_the_question(tmp_path):
+    assert gate_run(three(), ["HC", "what is two plus two", "how was school"]) == [
+        "phrase only", "question", "no phrase"]
+    assert gate_run(three(), ["HC", "[knocking]", "what is two plus two"]) == [
+        "phrase only", "no phrase", "question"]
+    assert gate_run(three(10.0), ["HC", "too late", "HC now"]) == ["phrase only", "no phrase", "question"]
+
+
+def test_a_requested_repeat_needs_no_phrase(tmp_path):
+    from invisirx.listen import PhraseGate
+
+    a, b, c = _heard(three())
+    w = PhraseWhisper()
+    gate = PhraseGate(w, "Hello computer", -5.0)
+    for outcome, expected in (("unsure", "question"), ("answered", "no phrase")):
+        w.texts = ["HC what is two plus two"]
+        assert gate.hear(a)[1] == "question"
+        side = tmp_path / "a.json"
+        gate.saved(side.with_suffix(".wav"), a)
+        side.write_text(json.dumps({"response": {"outcome": outcome}}))
+        w.texts = ["what is two plus two"]
+        assert gate.hear(b)[1] == expected
+        w.texts = ["how was school"]
+        assert gate.hear(c)[1] == "no phrase"      # only one repeat is waited for
+
+
+def test_empty_start_phrase_is_refused():
+    with pytest.raises(ValueError):
+        ListenOptions(start_phrase=" ... ")

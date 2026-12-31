@@ -46,3 +46,21 @@ def test_two_questions_and_noises_give_two_answers(tmp_path):
     assert [x["outcome"] for x in r] == ["math_direct"] * 2
     assert "125" in r[0]["reply_spoken"] and "391" in r[1]["reply_spoken"]
     assert len(list((tmp_path / "replies").glob("*.wav"))) == 2
+
+
+def test_start_phrase_keeps_the_question_and_forgets_the_talk(tmp_path, capsys):
+    from invisirx.cli import main as receiver
+    from invisirx.session import write_wav
+
+    tts = chain.sim_models.make_tts(num_threads=2)
+    gap = np.zeros(int(2.5 * chain.FS))
+    lines = ("Hello Peter, see you at the library.", "Hello computer, how much is 17 times 23?")
+    speech = np.concatenate([gap, *(x for t in lines for x in (chain.synthesize(tts, t, 312), gap))])
+    write_wav(tmp_path / "day.wav", np.clip(speech[::2] * 20000, -32768, 32767).astype(np.int16))
+    out = tmp_path / "rec"
+    assert receiver(["listen", "--simulate", str(tmp_path / "day.wav"), "--speed", "20", "--out", str(out),
+                     "--start-phrase"]) == 0
+    texts = [json.loads(p.read_text())["transcript"]["text"] for p in out.glob("*.json")]
+    assert len(texts) == 1 and "17 times 23" in texts[0] and "omputer" not in texts[0]
+    printed = capsys.readouterr().out
+    assert "Peter" not in printed and "Ignored something without the start phrase." in printed

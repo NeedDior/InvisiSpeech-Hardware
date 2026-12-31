@@ -63,9 +63,45 @@ before and after the speech was 0.3 s.
 - Signal level: 48/48 found from 10 dB below to 10 dB above the simulated level, 45/48 at 20 and 30 dB below.
 - The detector needs about 0.6% of one CPU core.
 
+## Start phrase
+
+Optional: `listen --start-phrase` keeps only questions that begin with "Hello computer". It is off unless given.
+The receiver does not search the transcript for the phrase, because a badly heard phrase is often written down as
+something else. It asks Whisper how well the audio fits starting with those words (0 is certain, -10 is no resemblance).
+
+Five phrases were compared on 17 questions, with 31 questions and sentences without a phrase, base.en, no-voice proxy:
+
+| Phrase | Written correctly in the transcript | Worst fit when said | Best fit when not said |
+| --- | --- | --- | --- |
+| **Hello computer** | 17/17 | -2.4 | -9.3 |
+| Hey computer | 4/17 | -4.3 | -8.4 |
+| Okay computer | 6/17 | -4.7 | -8.8 |
+| Hey assistant | 1/17 | -6.0 | -7.4 |
+| Listen computer | 3/17 | -6.3 | -9.2 |
+
+"Hello computer" with a cutoff of -5 was then scored once on 120 other questions in other voices, in streams with
+talk without the phrase, the phrase alone, and disturbances. "Close" talk was written to resemble the phrase, such as
+"Hello Peter, come in." Raw data: `results/handsfree_phrase.jsonl`.
+
+| Input | Whisper | Phrase missed | Missed when said alone | Ordinary talk let through | Close talk let through | Noises let through | Word errors with phrase | Word errors, same questions without |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| vibration | base.en | 0/120 | 0/12 | 0/40 | 0/8 | 0/42 | 23.5% | 30.6% |
+| vibration | small.en | 0/120 | 0/12 | 0/40 | 0/8 | 0/42 | 12.3% | 16.5% |
+| no-voice proxy | base.en | 0/120 | 0/12 | 0/40 | 1/8 | 0/35 | 37.6% | 56.7% |
+| no-voice proxy | small.en | 0/120 | 0/12 | 0/40 | 0/8 | 0/35 | 21.9% | 41.7% |
+
+- 0 missed of 120 means the real rate in this simulation is probably below 3%.
+- The questions themselves were also heard better. A likely reason is that a known beginning helps Whisper; the
+  streams and disturbances also differed between the two runs, so treat the size of the gain with care.
+- After the phrase alone, a question may start within 8 s. After the system asks for a repeat, the repeat needs no phrase
+  for 60 s, so talk in that minute can be taken for it.
+- Another phrase can be given, but only this one was measured with the cutoff.
+- The phrase must come first. Talk that runs into it without a 1.5 s pause hides it.
+
 ## Limits
 
-- **Talking to someone is answered too.** Any speech counts as a question. There is no wake word.
+- **Without the start phrase, talking to someone is answered too.** Any speech counts as a question.
+- How well the phrase is recognised when really mouthed is unknown. If it is missed, the question is lost silently.
 - **One-word replies are often missed.** With these settings, "yes" was found in 1 of 6 voices and "stop" in 1 or 2 of 6.
 - Real swallowing, chewing and movement may look different and may fool Whisper into writing words. This is the first
   thing to record when there is a sensor: ten minutes of eating, drinking and walking without speaking.

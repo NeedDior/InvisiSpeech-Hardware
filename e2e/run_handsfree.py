@@ -4,6 +4,7 @@
     python run_handsfree.py sweep           # settings, on the 68 questions of run_questions.py
     python run_handsfree.py hear tune       # the same streams with Whisper
     python run_handsfree.py hear check      # 120 other questions, other voices: scored once, with Whisper
+    python run_handsfree.py phrase          # the start phrase: missed how often, heard by mistake how often
     python run_handsfree.py report
 
 A stream holds eight questions, some with thinking pauses, and between them the disturbances of
@@ -26,6 +27,7 @@ import numpy as np
 import chain
 import disturb
 import run_confidence
+from invisirx.listen import PHRASE_CUTOFF, START_PHRASE
 from invisirx.vad import EndpointSettings, Endpointer, SileroVad
 from invisitalk.metrics import wer
 from invisitalk.pipeline import MIN_CONFIDENCE
@@ -190,6 +192,71 @@ def cmd_hear(a):
     (a.out / f"handsfree_{a.set}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
+# Not questions, and close to the phrase on purpose.
+NEAR = ["Hello, how was your weekend?", "My computer is slow today.", "Hello Peter, come in.", "The computer says no.",
+        "Hello everyone, please sit down.", "Is the computer still on?", "Hello, is anyone home?", "I bought a new computer."]
+
+
+def phrase_streams() -> list[list[tuple[str, str, int]]]:
+    """The 120 questions of the check set begun with the phrase, talk without it, and the phrase alone."""
+    qs = run_confidence.questions("check")
+    voices = sorted({v for _, _, v in qs})
+    items = [(f"ask:{u}", f"{START_PHRASE}, {t[0].lower() + t[1:]}", v) for u, t, v in qs]
+    lines = (chain.ROOT / "receiver" / "prompts" / "sentences.txt").read_text(encoding="utf-8").splitlines()
+    talk = [x.strip() for x in lines if x.strip() and not x.startswith("#")]
+    items += [(f"talk:{i}", t, voices[i % len(voices)]) for i, t in enumerate(talk)]
+    items += [(f"near:{i}", t, voices[i % len(voices)]) for i, t in enumerate(NEAR)]
+    items += [(f"alone:{i}", f"{START_PHRASE}.", v) for i, v in enumerate(voices * 2)]
+    items = [items[i] for i in np.random.default_rng(5).permutation(len(items))]
+    return [items[i:i + PER_STREAM] for i in range(0, len(items), PER_STREAM)]
+
+
+def _phrase_one(job):
+    qs, cond, seed, out = job
+    from invisirx.whisper_scored import ScoredWhisper
+    chunks, said, events = cached(out, "phrase", qs, cond, 100 + seed)
+    if "asr" not in _S:
+        _S["asr"] = {m: ScoredWhisper(m, chain.RX_MODELS, num_threads=1) for m in MODELS}
+    found = run(chunks, EndpointSettings())
+    r = score(found, said, events)
+    rows = []
+    for m, w in _S["asr"].items():
+        def one(j, **more):
+            fit, t = w.transcribe_after(found[j].audio, START_PHRASE, PHRASE_CUTOFF)
+            rows.append({"asr": m, "condition": cond, "fit": fit, "passed": t is not None,
+                         "heard": t.text if t else None, "confidence": t.confidence if t else None, **more})
+        for i, s in enumerate(said):
+            kind, utt = s["utt"].split(":")
+            text = s["text"].split(", ", 1)[1] if kind == "ask" else s["text"]
+            if r["whole"][i] is None:
+                rows.append({"asr": m, "condition": cond, "kind": kind, "utt": utt, "said": text, "passed": False, "fit": None})
+            else:
+                one(r["whole"][i], kind=kind, utt=utt, said=text)
+        for j, e in r["extra"]:
+            one(j, kind="noise", utt=e and e["kind"])
+    return rows
+
+
+def cmd_phrase(a):
+    jobs = [(qs, c, i, a.out) for c in CONDITIONS for i, qs in enumerate(phrase_streams())]
+    with ProcessPoolExecutor(a.jobs) as ex:
+        rows = [r for part in ex.map(_phrase_one, jobs) for r in part]
+    (a.out / "handsfree_phrase.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def report_phrase(rows):
+    print(f"\n## start phrase\n\n| Input | Whisper | Questions let through | Phrase alone noticed | Word errors of the question | "
+          "Talk let through | Near-phrase talk let through | Noises let through |\n" + "| --- " * 8 + "|")
+    for c, m in product(CONDITIONS, MODELS):
+        n = {}
+        for k in ("ask", "alone", "talk", "near", "noise"):
+            rs = [r for r in rows if (r["condition"], r["asr"], r["kind"]) == (c, m, k)]
+            n[k] = f"{sum(r['passed'] for r in rs)}/{len(rs)}"
+            if k == "ask":
+                e = np.mean([wer(r["said"], clean_asr_text(r["heard"]).text) for r in rs if r["passed"]])
+        print(f"| {c} | {m} | {n['ask']} | {n['alone']} | {e:.1%} | {n['talk']} | {n['near']} | {n['noise']} |")
+
+
 def outcome(r) -> str:
     """What the response stage does with a transcript when the earlier one was fine."""
     c = clean_asr_text(r["heard"])
@@ -199,6 +266,8 @@ def outcome(r) -> str:
 
 
 def cmd_report(a):
+    if (a.out / "handsfree_phrase.jsonl").exists():
+        report_phrase([json.loads(x) for x in (a.out / "handsfree_phrase.jsonl").read_text().splitlines()])
     for which in ("tune", "check"):
         f = a.out / f"handsfree_{which}.jsonl"
         if not f.exists():
@@ -237,6 +306,8 @@ def main():
     s = sub.add_parser("hear")
     s.add_argument("set", choices=["tune", "check"])
     s.set_defaults(fn=cmd_hear)
+    s = sub.add_parser("phrase")
+    s.set_defaults(fn=cmd_phrase)
     s = sub.add_parser("report")
     s.set_defaults(fn=cmd_report)
     a = p.parse_args()

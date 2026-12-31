@@ -223,7 +223,8 @@ def cmd_listen(a) -> int:
     try:
         opts = ListenOptions(out_dir=Path(a.out), min_security=SEC_BY_NAME[a.allow_security],
                              reconnect=not a.no_reconnect,
-                             endpoint=EndpointSettings(threshold=a.threshold, end_silence_s=a.end_pause))
+                             endpoint=EndpointSettings(threshold=a.threshold, end_silence_s=a.end_pause),
+                             start_phrase=a.start_phrase)
         models = Path(a.models) if a.models else None
         vad, whisper = SileroVad(models), ScoredWhisper(a.model, models)
     except (ValueError, RuntimeError, FileNotFoundError) as e:
@@ -453,6 +454,9 @@ def main(argv=None) -> int:
     s.add_argument("--threshold", type=float, default=0.5, metavar="P",
                    help="how sure the detector must be that it is speech, 0 to 1 (default 0.5; lower it if "
                         "questions are missed, raise it if noises set it off)")
+    s.add_argument("--start-phrase", nargs="?", const="Hello computer", metavar="PHRASE",
+                   help="only listen to questions that begin with this phrase (off unless given; without a "
+                        "value: \"Hello computer\", the only one tested)")
     s.add_argument("--allow-security", choices=list(SEC_BY_NAME), default="lesc-passkey",
                    help="weakest device security mode to accept (default: lesc-passkey)")
     s.add_argument("--no-reconnect", action="store_true", help="stop when the link drops")

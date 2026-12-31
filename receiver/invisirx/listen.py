@@ -4,6 +4,10 @@ Nothing is written to disk except questions that have words in them. Each one be
 file with its transcript, in the form `invisitalk follow` answers. The JSON appears only when it is
 complete, so the answering side never sees half a question.
 
+With a start phrase, only questions that begin with it are kept, so that talking to someone is not answered.
+The phrase may also be said alone, with the question after a pause. What does not begin with it is
+forgotten: no file, and its words are never written out.
+
 A dropped link does not end listening. The missing time is filled with silence and counted as lost, so a
 question that survives a short drop is marked unreliable, and one that does not is closed.
 """
@@ -32,6 +36,10 @@ log = logging.getLogger(__name__)
 UNRELIABLE_LOSS = 0.05     # same rule as `record --transcribe`
 STALL_S = 0.5              # with no packets for the end pause plus this, a question is closed
 AUTH_TRIES = 3             # a device that keeps refusing the bond needs the person, not more tries
+START_PHRASE = "Hello computer"
+PHRASE_CUTOFF = -5.0       # see ScoredWhisper.transcribe_after; chosen for START_PHRASE in e2e/HANDS_FREE.md
+AFTER_PHRASE_S = 8.0       # after the phrase alone, a question may start within this time
+REPEAT_S = 60.0            # and after being asked to repeat, within this (responder: REPEAT_WINDOW_S)
 # What Whisper writes for sounds that are not speech: "[knocking]", "(buzzing)", "*sighs*", music notes.
 _SOUND_RE = re.compile(r"\[[^\]]*\]?|\([^)]*\)?|\*[^*]*\*?|[♪♫]")
 
@@ -48,6 +56,12 @@ class ListenOptions:
     reconnect: bool = True
     retry_delays_s: tuple[float, ...] = (0.5, 1, 2, 4, 8, 15, 30)   # the last one repeats
     endpoint: EndpointSettings = field(default_factory=EndpointSettings)
+    start_phrase: str | None = None      # None: every question counts
+    phrase_cutoff: float = PHRASE_CUTOFF
+
+    def __post_init__(self):
+        if self.start_phrase is not None and not has_words(self.start_phrase):
+            raise ValueError("the start phrase needs at least one word")
 
 
 @dataclass
@@ -55,6 +69,44 @@ class Heard:
     question: Question
     lost: int                  # samples of it that never arrived
     ended_at: float            # wall clock
+
+
+class PhraseGate:
+    """Lets a question through if it begins with the start phrase, or if one is already expected."""
+
+    def __init__(self, whisper, phrase: str, cutoff: float):
+        self.whisper, self.phrase, self.cutoff = whisper, phrase, cutoff
+        self._until = -1               # sample up to which a question may start without the phrase
+        self._last: tuple[Path, float] | None = None
+
+    def hear(self, h: Heard):
+        """(transcript or None, "question" | "phrase only" | "no phrase")"""
+        q = h.question
+        fit, scored = self.whisper.transcribe_after(q.audio, self.phrase, self.cutoff)
+        if scored is not None:
+            if has_words(scored.text):
+                self._until = -1
+                return scored, "question"
+            self._until = q.start + len(q.audio) + int(AFTER_PHRASE_S * SAMPLE_RATE_HZ)
+            return None, "phrase only"
+        if q.start <= self._until or self._repeat_wanted(h):
+            scored = self.whisper.transcribe_scored(q.audio)
+            if has_words(scored.text):     # a cough does not use up the turn
+                self._until, self._last = -1, None
+                return scored, "question"
+        return None, "no phrase"
+
+    def saved(self, wav: Path, h: Heard) -> None:
+        self._last = wav.with_suffix(".json"), h.ended_at
+
+    def _repeat_wanted(self, h: Heard) -> bool:
+        """Did the answering side ask to hear the last question again?"""
+        if self._last is None or h.ended_at - self._last[1] > REPEAT_S:
+            return False
+        try:
+            return json.loads(self._last[0].read_text()).get("response", {}).get("outcome") == "unsure"
+        except (OSError, ValueError):
+            return False
 
 
 class Ears:
@@ -191,12 +243,23 @@ async def listen(link, vad, whisper, opts: ListenOptions, stop: asyncio.Event | 
     async def transcribe(meta: dict):
         # In a thread, so packets keep arriving while Whisper works.
         n = 0
+        gate = PhraseGate(whisper, opts.start_phrase, opts.phrase_cutoff) if opts.start_phrase else None
         while (h := await queue.get()) is not None:
             scored = None
             try:
-                scored = await asyncio.to_thread(whisper.transcribe_scored, h.question.audio)
+                if gate:
+                    scored, what = await asyncio.to_thread(gate.hear, h)
+                    if what != "question":
+                        say("Start phrase heard, waiting for the question." if what == "phrase only"
+                            else "Ignored something without the start phrase.")
+                        continue
+                else:
+                    scored = await asyncio.to_thread(whisper.transcribe_scored, h.question.audio)
             except Exception as e:  # noqa: BLE001 - one bad question must not end listening
-                say(f"Could not transcribe a question ({type(e).__name__}: {e}); its audio is saved.")
+                say(f"Could not transcribe a question ({type(e).__name__}: {e}); "
+                    + ("it was not kept." if gate else "its audio is saved."))
+                if gate:
+                    continue
             if scored is not None and not has_words(scored.text):
                 log.info("not speech: %s", scored.text)
                 continue
@@ -207,6 +270,8 @@ async def listen(link, vad, whisper, opts: ListenOptions, stop: asyncio.Event | 
                 say(f"Could not save a question: {e}")
                 continue
             wavs.append(wav)
+            if gate:
+                gate.saved(wav, h)
             if scored is not None:
                 sure = f"  [confidence {scored.confidence:.2f}]" if scored.confidence is not None else ""
                 say(f"{wav.name}: {scored.text}{sure}")
@@ -219,7 +284,8 @@ async def listen(link, vad, whisper, opts: ListenOptions, stop: asyncio.Event | 
                 "endpoint_settings": asdict(opts.endpoint), **(extra_meta or {})}
         writer = asyncio.create_task(transcribe(meta))
         tasks += [writer, asyncio.create_task(watch_stalls())]
-        say("Listening. Ask whenever you like; Ctrl-C to stop.")
+        say(f"Listening. Begin each question with \"{opts.start_phrase}\"; Ctrl-C to stop." if opts.start_phrase
+            else "Listening. Ask whenever you like; Ctrl-C to stop.")
         try:
             while not stop.is_set() and not (until_task and until_task.done()):
                 if lost_link.is_set():
