@@ -1,0 +1,4 @@
+# Training only; the receiver does not need these to use a trained model.
+-r ../receiver/requirements.txt
+torch>=2.6
+onnx>=1.17
