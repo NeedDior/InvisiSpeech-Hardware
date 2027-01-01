@@ -30,7 +30,8 @@ sys.path.insert(0, str(chain.ROOT / "training"))
 from invisirx import dataset as dsm  # noqa: E402
 from invisirx.session import read_wav  # noqa: E402
 from invisitalk import qa_eval  # noqa: E402
-from invisitalk.pipeline import Responder  # noqa: E402
+from invisitalk.pipeline import REPAIR_BELOW, Responder, distinct_readings  # noqa: E402
+from invisitalk.textclean import clean_asr_text  # noqa: E402
 from invisitrain import simulate  # noqa: E402
 from run_limits import asks_again  # noqa: E402
 
@@ -130,17 +131,19 @@ def rows_of(a, split: str, system: str) -> list[dict]:
     return [r for v in a.voices for r in read(heard_file(a, split, system, v))]
 
 
-# what the AI model is given: the text as typed, only the best reading, or the best one and the others
-INPUTS = {"typed": ("after", "typed"), "before": ("before", "best"), "after, best reading only": ("after", "best"),
-          "after": ("after", "readings")}
+# what the response stage is given: the text as typed, only the best reading, or the other readings as well
+INPUTS = {"typed": ("after", "typed"), "before": ("before", "best"), "after, no repair": ("after", "best"),
+          "after": ("after", "repair")}
 
 
 def request(r: dict, how: str) -> tuple[str, tuple[str, ...]]:
-    return (r["ref"], ()) if how == "typed" else (r["text"], tuple(r["others"]) if how == "readings" else ())
+    repair = how == "repair" and (r["confidence"] or 0) < REPAIR_BELOW
+    return (r["ref"], ()) if how == "typed" else (r["text"], tuple(r["others"]) if repair else ())
 
 
 def cmd_answer(a):
-    """Every distinct input is answered once, as a fresh conversation."""
+    """Every distinct input is answered once, as a fresh conversation. Questions without a checkable answer only
+    go through the repair step, to see whether it gets the words right."""
     from invisitalk.llm import make_backend
     responder = Responder(make_backend(a.backend), min_confidence=0)
     f = a.out / "answers.jsonl"
@@ -149,13 +152,22 @@ def cmd_answer(a):
         for system, how in (INPUTS[i] for i in a.inputs):
             for r in rows_of(a, a.split, system):
                 text, others = request(r, how)
-                if r["id"] not in graded() or (text, others) in done:
+                if (text, others) in done or (r["id"] not in graded() and not others):
+                    continue
+                if r["id"] not in graded():
+                    readings = distinct_readings(clean_asr_text(text).text, others)
+                    row = {"text": text, "others": others,
+                           "understood": responder._repair(readings) if len(readings) > 1 else readings[0]}
+                    out.write(json.dumps(row) + "\n")
+                    out.flush()
+                    done.add((text, others))
                     continue
                 responder.reset()
-                t = responder.handle(text, others=others)
+                t = responder.handle(text, others=others, confidence=0.0 if others else None)
                 if t.outcome == "llm_error":
                     raise SystemExit(f"the AI model failed: {t.error}")
-                out.write(json.dumps({"text": text, "others": others, "reply": t.reply_raw, "outcome": t.outcome,
+                out.write(json.dumps({"text": text, "others": others, "understood": t.clean["text"],
+                                      "reply": t.reply_raw, "outcome": t.outcome,
                                       "llm_s": t.timing_s.get("llm")}) + "\n")
                 out.flush()
                 done.add((text, others))
@@ -185,6 +197,13 @@ def cmd_report(a):
             rows = rows_of(a, split, system)
             for s in sorted({r["id"].split(":")[0] for r in rows}):
                 print(f"| {system} | {s} | {show(words(r for r in rows if r['id'].startswith(s + ':')))} |")
+        answers = {(r["text"], tuple(r["others"])): r for r in read(a.out / "answers.jsonl")}
+        rows = rows_of(a, split, "after")
+        if rows and all(request(r, "repair") in answers for r in rows if request(r, "repair")[1]):
+            fixed = [{**r, "text": answers[request(r, "repair")]["understood"]} if request(r, "repair")[1] else r
+                     for r in rows]
+            for s in sorted({r["id"].split(":")[0] for r in rows}):
+                print(f"| after + repair | {s} | {show(words(r for r in fixed if r['id'].startswith(s + ':')))} |")
         print("\n| Version | Cutoff | Badly misheard, caught | Good, asked again anyway |\n| --- | --- | --- | --- |")
         for system in ("before", "after"):
             rows = rows_of(a, split, system)
@@ -193,7 +212,6 @@ def cmd_report(a):
                 low = [r["confidence"] < c for r in rows]
                 print(f"| {system} | {c:.2f} | {sum(b and x for b, x in zip(bad, low))}/{sum(bad)} "
                       f"| {sum(x and not b for b, x in zip(bad, low))}/{len(bad) - sum(bad)} |")
-        answers = {(r["text"], tuple(r["others"])): r for r in read(a.out / "answers.jsonl")}
         print("\n| Input | Cutoff | Right | Asked again | Wrong |\n| --- | --- | --- | --- | --- |")
         scored: dict = {}
         for name, (system, how) in INPUTS.items():
@@ -205,7 +223,7 @@ def cmd_report(a):
                 if c == 0:
                     scored[name] = {(r["id"], r["voice"]): g == "right" for r, g in zip(rows, got)}
                 print(f"| {name} | {c or 'off'} | {got.count('right')}/{len(got)} | {got.count('asked')} | {got.count('wrong')} |")
-        for x, y in (("before", "after"), ("before", "after, best reading only"), ("after, best reading only", "after")):
+        for x, y in (("before", "after"), ("before", "after, no repair"), ("after, no repair", "after")):
             if x in scored and y in scored:
                 per: dict = {}
                 for k in scored[x]:
