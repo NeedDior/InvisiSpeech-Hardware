@@ -199,7 +199,7 @@ def test_listening_goes_on_after_a_drop_and_failed_reconnects(tmp_path):
             stop.set()
         t = asyncio.create_task(fail_then_stop())
         await asyncio.wait_for(listen(link, LoudIsSpeech(), FakeWhisper(), ListenOptions(
-            out_dir=tmp_path / "b", retry_delays_s=(0.01, 5)), stop=stop, say=said.append), 3)
+            out_dir=tmp_path / "b", retry_delays_s=(0.1, 5)), stop=stop, say=said.append), 3)
         await t
     asyncio.run(go())      # stops at once although it is waiting to retry
 

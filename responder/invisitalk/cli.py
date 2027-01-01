@@ -74,7 +74,7 @@ def _responder(a, player=None) -> Responder:
                      max_history_turns=a.history, on_drop=a.on_drop,
                      log_path=Path(a.log) if a.log else None, discreet=not a.spoken_cues,
                      volume=getattr(a, "volume", 0.6), direct_math=not a.no_direct_math, calculator=not a.no_calculator,
-                     min_confidence=a.ask_again_below, repair_below=0.0 if a.no_repair else REPAIR_BELOW)
+                     min_confidence=a.ask_again_below, repair_below=REPAIR_BELOW if a.repair else 0.0)
 
 
 def _print_turn(t: Turn, verbose: bool = False) -> None:
@@ -490,8 +490,9 @@ def main(argv=None) -> int:
         g.add_argument("--ask-again-below", type=float, default=MIN_CONFIDENCE, metavar="C",
                        help="ask for a repeat when the recognizer was less sure than this, 0 to 1 "
                             f"(default {MIN_CONFIDENCE}; 0 turns it off)")
-        g.add_argument("--no-repair", action="store_true",
-                       help="do not let the AI model choose between the recognizer's readings before answering")
+        g.add_argument("--repair", action="store_true",
+                       help="first let the AI model choose between the recognizer's readings of an unsure question "
+                            "(one more model call)")
         g.add_argument("--commands", help="command list file: snap close transcripts to these commands")
         g.add_argument("--command-threshold", type=float, default=0.75)
         g.add_argument("--commands-only", action="store_true", help="answer only transcripts that match a command")

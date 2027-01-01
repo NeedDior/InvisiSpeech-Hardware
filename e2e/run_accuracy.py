@@ -145,7 +145,7 @@ def cmd_answer(a):
     """Every distinct input is answered once, as a fresh conversation. Questions without a checkable answer only
     go through the repair step, to see whether it gets the words right."""
     from invisitalk.llm import make_backend
-    responder = Responder(make_backend(a.backend), min_confidence=0)
+    responder = Responder(make_backend(a.backend), min_confidence=0, repair_below=REPAIR_BELOW)
     f = a.out / "answers.jsonl"
     done = {(r["text"], tuple(r["others"])) for r in read(f)}
     with f.open("a", encoding="utf-8") as out:

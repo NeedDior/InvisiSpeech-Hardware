@@ -51,7 +51,7 @@ python -m invisirx replay recordings/p01_take03.packets.bin   # decode the raw p
 
 Transcription uses `whisper_scored.py`, which runs the same Whisper files with onnxruntime because sherpa-onnx 1.13.8 returns no confidence for Whisper. `--no-confidence` goes back to the sherpa-onnx engine.
 
-By default it compares the 5 likeliest sentences (beam search) instead of picking word by word, and saves the other readings as `others`, which the response stage uses. `--beams 1` turns this off: on 4 cores that saves about 2 s per question with `small.en`. What it gains: [`e2e/ACCURACY.md`](../e2e/ACCURACY.md).
+By default it compares the 5 likeliest sentences (beam search) instead of picking word by word, and saves the other readings as `others`, which the response stage can use (`--repair`). `--beams 1` turns this off: on 4 cores that saves about 2 s per question with `small.en`. What it gains: [`e2e/ACCURACY.md`](../e2e/ACCURACY.md).
 
 Stopping is always safe. The raw packet log is written to disk as packets arrive (flushed every 0.5 s), and the WAV and JSON files are written however the recording ends: `--seconds`, Ctrl-C (on Windows too), a BLE error or a crash in the middle. Press Ctrl-C a second time to force a stop if the link hangs.
 

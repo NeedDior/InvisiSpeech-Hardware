@@ -33,8 +33,9 @@ MAX_CALC_ROUNDS = 3
 # Below this confidence (invisirx/whisper_scored.py) the question is asked for again instead of answered.
 # Chosen on simulated audio, see e2e/CONFIDENCE.md. Set it again once there are real recordings.
 MIN_CONFIDENCE = 0.74
-# Below this confidence, when the recognizer has other readings of the same audio, the AI model is first asked
-# which request was meant. Chosen on simulated audio, see e2e/ACCURACY.md.
+# Optional repair step: below this confidence, when the recognizer has other readings of the same audio, the AI
+# model is first asked which request was meant. Chosen on simulated audio. Off by default: with the small local
+# model it got more words right but not more answers, see e2e/ACCURACY.md.
 REPAIR_BELOW = 0.97
 MAX_REPAIR = 0.4     # share of the best reading's words that may change
 REPAIR_PROMPT = """\
@@ -120,7 +121,7 @@ class Responder:
                  system_prompt: str = SYSTEM_PROMPT, max_history_turns: int = 6,
                  on_drop: str = "say", log_path: Path | None = None, discreet: bool = True,
                  volume: float = 0.6, direct_math: bool = True, calculator: bool = True,
-                 min_confidence: float = MIN_CONFIDENCE, repair_below: float = REPAIR_BELOW):
+                 min_confidence: float = MIN_CONFIDENCE, repair_below: float = 0.0):
         if commands_only and commands is None:
             raise ValueError("commands_only needs a command list")
         self.backend, self.tts, self.player = backend, tts, player or NullPlayer()
@@ -130,7 +131,7 @@ class Responder:
         self.discreet, self.volume = discreet, volume
         self.direct_math, self.calculator = direct_math, calculator
         self.min_confidence = min_confidence   # 0 answers every transcript, however unsure
-        self.repair_below = repair_below       # 0 never repairs
+        self.repair_below = repair_below       # 0, the default, never repairs
         self.history: list[dict] = []
         self._asked_again: tuple[str, float] | None = None   # what was heard when a repeat was asked for, and when
 
