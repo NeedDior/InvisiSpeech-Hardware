@@ -95,40 +95,82 @@ class ScoredWhisper:
         self._space = next(i for i, b in self._tokens.items() if b == b" ")
         self._filters = mel_filters()
 
-    def _decode(self, x: np.ndarray) -> tuple[bytes, list[float]]:
+    def _encode(self, x: np.ndarray):
         x = x[:MAX_SAMPLES]
         x = np.pad(x, (0, min(TAIL_SAMPLES, MAX_SAMPLES - len(x))))
-        cross_k, cross_v = self._enc.run(None, {self._enc.get_inputs()[0].name: log_mel(x, self._filters)[None]})
+        return self._enc.run(None, {self._enc.get_inputs()[0].name: log_mel(x, self._filters)[None]})
+
+    def _decode(self, cross, forced: tuple[int, ...] = (),
+                cutoff: float = -math.inf) -> tuple[bytes, list[float], list[float]]:
+        """Greedy text after the `forced` tokens, its log-probabilities, and those of the forced tokens.
+        Stops after the forced tokens when their mean is below `cutoff`."""
         names = [i.name for i in self._dec.get_inputs()]
         k = np.zeros(self._cache, np.float32)
         v = np.zeros(self._cache, np.float32)
-        step, offset, out, logprobs = np.array([self._prompt], np.int64), 0, b"", []
+        step, offset, out, logprobs, given = np.array([self._prompt], np.int64), 0, b"", [], []
         while len(logprobs) < MAX_TOKENS:
-            logits, k, v = self._dec.run(None, dict(zip(names, [step, k, v, cross_k, cross_v,
-                                                               np.array([offset], np.int64)])))
+            logits, k, v = self._dec.run(None, dict(zip(names, [step, k, v, *cross, np.array([offset], np.int64)])))
             z = logits[0, -1].astype(np.float64)
             z[self._eot + 1:] = -np.inf               # control tokens and timestamps are never text
-            if not logprobs:
+            if not logprobs and not given:
                 z[[self._space, self._eot]] = -np.inf  # Whisper's own rule: do not start with nothing
             lp = log_softmax(z)
-            token = int(lp.argmax())
-            logprobs.append(float(lp[token]))
-            if token == self._eot:
+            if len(given) == len(forced) > 0 and not logprobs and sum(given) / len(given) < cutoff:
                 break
-            out += self._tokens.get(token, b"")
+            if len(given) < len(forced):
+                token = forced[len(given)]
+                given.append(float(lp[token]))
+            else:
+                token = int(lp.argmax())
+                logprobs.append(float(lp[token]))
+                if token == self._eot:
+                    break
+                out += self._tokens.get(token, b"")
             offset += step.shape[1]
             step = np.array([[token]], np.int64)
-        return out, logprobs
+        return out, logprobs, given
+
+    def encode_text(self, text: str) -> tuple[int, ...]:
+        """Tokens for a short phrase, longest match first (the same as Whisper's own for common words)."""
+        ids = {b: i for i, b in self._tokens.items() if i < self._eot}
+        raw, out = text.encode(), []
+        while raw:
+            n = next(n for n in range(len(raw), 0, -1) if raw[:n] in ids)
+            out.append(ids[raw[:n]])
+            raw = raw[n:]
+        return tuple(out)
 
     def transcribe_scored(self, pcm: np.ndarray, rate: int = SAMPLE_RATE_HZ) -> Scored:
         if len(pcm) == 0:
             return Scored("", None, 0)
         texts, logprobs = [], []
         for piece in split_at_pauses(pcm, rate):
-            raw, lps = self._decode(to_whisper_input(piece, rate))
+            raw, lps, _ = self._decode(self._encode(to_whisper_input(piece, rate)))
             texts.append(raw.decode("utf-8", "ignore").strip())
             logprobs += lps
         return Scored(" ".join(t for t in texts if t), math.exp(sum(logprobs) / len(logprobs)), len(logprobs))
+
+    def transcribe_after(self, pcm: np.ndarray, phrase: str, cutoff: float,
+                         rate: int = SAMPLE_RATE_HZ) -> tuple[float, Scored | None]:
+        """How well the audio fits starting with `phrase`, and what follows it if that is at least `cutoff`.
+
+        The fit is the mean log-probability Whisper gives the phrase's tokens: 0 is certain, -10 is no
+        resemblance. This finds a badly heard phrase far more often than looking for it in the transcript.
+        """
+        if len(pcm) == 0:
+            return -math.inf, None
+        first, *others = split_at_pauses(pcm, rate)
+        cross, tokens = self._encode(to_whisper_input(first, rate)), self.encode_text(" " + phrase)
+        raw, logprobs, given = self._decode(cross, tokens, cutoff)
+        fit = sum(given) / len(given)
+        if fit < cutoff:
+            return fit, None
+        texts = [raw.decode("utf-8", "ignore").lstrip(" ,.!?;:").rstrip()]
+        for piece in others:
+            raw, lps, _ = self._decode(self._encode(to_whisper_input(piece, rate)))
+            texts.append(raw.decode("utf-8", "ignore").strip())
+            logprobs += lps
+        return fit, Scored(" ".join(t for t in texts if t), math.exp(sum(logprobs) / len(logprobs)), len(logprobs))
 
     def transcribe(self, pcm: np.ndarray, rate: int = SAMPLE_RATE_HZ) -> str:
         return self.transcribe_scored(pcm, rate).text

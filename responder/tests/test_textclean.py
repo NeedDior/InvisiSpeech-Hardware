@@ -72,3 +72,9 @@ def test_arithmetic_is_not_a_decoder_loop():
         assert r.text == q and "collapsed_repeats" not in r.flags
     r = clean_asr_text("what is 5 times 5 what is 5 times 5 what is 5 times 5")
     assert r.text == "what is 5 times 5" and "collapsed_repeats" in r.flags
+
+
+def test_a_sum_written_with_signs_is_a_request():
+    assert clean_asr_text("67 + 88").action == "respond"
+    assert clean_asr_text("...").action == "drop"
+    assert clean_asr_text("- 12 -").action == "drop"

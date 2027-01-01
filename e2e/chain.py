@@ -33,6 +33,8 @@ os.environ.setdefault("INVISISIM_MODELS", str(TALK_MODELS))
 for sub in ("sim", "receiver", "responder"):
     sys.path.insert(0, str(ROOT / sub))
 
+from invisitalk.numwords import spell_out_numbers  # noqa: E402
+from invisirx.protocol import pv  # noqa: E402
 from invisirx.record import RecordOptions, record  # noqa: E402
 from invisirx.simdevice import Faults, SimLink, SimulatedDevice, packets_from_firmware_core  # noqa: E402
 from invisisim import channel, models as sim_models  # noqa: E402
@@ -89,6 +91,11 @@ def load_questions(*paths: Path) -> list[dict]:
     for p in paths:
         rows += [json.loads(ln) for ln in Path(p).read_text(encoding="utf-8").splitlines() if ln.strip()]
     return rows
+
+
+def synthesize(tts, text: str, speaker: int) -> np.ndarray:
+    """The stand-in person. Numbers go in as words, because this voice pauses inside "250"."""
+    return sim_models.synthesize(tts, spell_out_numbers(text), speaker)
 
 
 def speakers(n: int = 6) -> list[int]:

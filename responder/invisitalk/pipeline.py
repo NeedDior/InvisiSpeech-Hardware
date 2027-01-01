@@ -151,10 +151,12 @@ class Responder:
         return text
 
     def handle(self, text: str, loss_ratio: float | None = None, reliable: bool | None = None,
-               source: str | None = None, confidence: float | None = None) -> Turn:
+               source: str | None = None, confidence: float | None = None, quiet_drop: bool = False) -> Turn:
+        """quiet_drop: stay silent when there is nothing to answer. For hands-free listening, where a
+        noise can look like a question and nobody is waiting for a reply."""
         self._playback_error: str | None = None
         self._spoke = False
-        turn = self._handle(text, loss_ratio, reliable, source, confidence)
+        turn = self._handle(text, loss_ratio, reliable, source, confidence, quiet_drop)
         if self._spoke:
             turn.played = self._playback_error is None
         if self._playback_error:
@@ -166,7 +168,7 @@ class Responder:
         return turn
 
     def _handle(self, text: str, loss_ratio: float | None = None, reliable: bool | None = None,
-                source: str | None = None, confidence: float | None = None) -> Turn:
+                source: str | None = None, confidence: float | None = None, quiet_drop: bool = False) -> Turn:
         t0 = time.perf_counter()
         timing: dict = {}
         c = clean_asr_text(text, loss_ratio=loss_ratio, reliable=reliable)
@@ -204,7 +206,7 @@ class Responder:
             sm = solve_spoken(c.text)
         if c.action == "drop":
             turn.outcome = "dropped"
-            if self.on_drop == "say" and "empty" not in c.flags:
+            if self.on_drop == "say" and "empty" not in c.flags and not quiet_drop:
                 turn.reply_spoken = self._cue("missed", MISSED_REPLY, timing)
         elif c.action == "unsure":
             turn.outcome = "unsure"

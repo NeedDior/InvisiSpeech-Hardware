@@ -57,6 +57,26 @@ Stopping is always safe. The raw packet log is written to disk as packets arrive
 
 If the link drops, `record` reconnects up to 5 times, retrying each one with backoff whatever the error. The firmware starts a new stream on each subscribe, and the receiver starts a new stream on its side at the same moment, so each one becomes its own WAV (`<name>_seg0.wav`, `<name>_seg1.wav` and so on). Two streams are never spliced together.
 
+## Hands-free listening
+
+```bash
+./fetch_models.sh vad                              # the speech detector, under 1 MB
+python -m invisirx listen                          # terminal 1: finds each question by itself
+python -m invisitalk follow recordings             # terminal 2, in ../responder: answers it
+python -m invisirx listen --start-phrase           # only questions that begin with "Hello computer"
+python -m invisirx listen --simulate speech.wav    # no hardware
+```
+
+`listen` streams all the time and cuts out each question: speech starts one, 1.5 s without speech ends it (`--end-pause`). It then transcribes the question and saves a WAV and a JSON file that `follow` answers at once. Whisper runs in the background, so a question asked while the last one is being transcribed is not lost.
+
+- **Nothing else is saved.** There is no packet log, and a sound that Whisper labels as a noise ("[knocking]") leaves no file.
+- **Without `--start-phrase`, any words count as a question**, including talking to someone. With it, speech that does not begin with "Hello computer" is forgotten: no file, and its words are not shown. You can say the phrase alone and ask within 8 s. When you are asked to repeat, the repeat needs no phrase.
+- **A dropped link does not stop it.** It keeps trying to reconnect. A question that survives a short drop is marked unreliable.
+- **One-word replies** such as "yes" or "stop" are often too short to be noticed. Use a few words.
+- If questions are missed, lower `--threshold` (default 0.5). If noises set it off, raise it.
+
+How well it works in simulation, and what is not known yet: `e2e/HANDS_FREE.md`.
+
 ## Without hardware
 
 ```bash
@@ -166,10 +186,11 @@ python -m pytest -q tests
 | `test_collect.py` | Collection sessions on the simulated device: keep, redo, discard, skip, rejecting the previous take, resuming where the last session stopped, passages in reading order, loss and no-signal checks, a link drop mid-take with reconnect, and refusing weak security |
 | `test_dataset.py` | Manifest folding (including a line cut short by a crash), stable splits with passages kept together, audiofolder export, WER normalisation, evaluation |
 | `test_prompts.py` | Chunking (covers the text, in order, sensible lengths), stable ids, duplicates, own text files, built-in sets |
+| `test_listen.py` | Hands-free listening: question ends at any packet size, thinking pauses, clicks, endless speech, sounds that leave no file, loss counted per question, link drops, stopping while it waits to reconnect, weak security refused, the start phrase |
 | `test_transcribe.py` | Resampling. With `INVISIRX_TEST_SPEECH`, `INVISIRX_TEST_TEXT` and a model downloaded, it also checks speech through the simulated link into Whisper. |
 
 ## Next steps
 
 - Bench run on a real XIAO: pairing on each OS, loss and jitter, and checking the `timing` fields.
 - Fine-tuning Whisper on exported takes, once there are a few hours of real silent and whispered data.
-- Live mode: voice-activity segmentation and transcription while streaming, then the LLM and TTS stages.
+- Check hands-free listening on real recordings, first with eating, drinking and walking without speaking.

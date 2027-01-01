@@ -214,7 +214,8 @@ def _respond_recordings(r: Responder, recordings: list[list[Path]], a) -> Turn |
             else r.player.path
     # Silent or noise-only pieces are left out of the text, so they do not count here either.
     spoken = [m for m in metas if clean_asr_text(_sidecar_input(m)[0]).action != "drop"]
-    t = r.handle(text, loss_ratio=loss, reliable=reliable, confidence=_joined_confidence(spoken), source=str(side))
+    t = r.handle(text, loss_ratio=loss, reliable=reliable, confidence=_joined_confidence(spoken), source=str(side),
+                 quiet_drop="hands_free" in metas[0])
     for i, (s, meta) in enumerate(zip(sides, metas)):
         meta["response"] = {"responder_version": __version__, **t.to_dict()} if i == 0 else {"answered_in": side.name}
         s.write_text(json.dumps(meta, indent=2))
@@ -244,6 +245,7 @@ class _Recording:
     sides: list[Path]
     start: float
     end: float
+    complete: bool = False     # from `invisirx listen`, which waited for the end of the question itself
 
 
 def _recording_times(sides: list[Path], metas: list[dict]) -> tuple[float, float]:
@@ -286,7 +288,7 @@ def _scan(folder: Path, seen: set[Path], started: float) -> tuple[list[_Recordin
         if metas is None or age < 0.5:
             busy |= age < STALE_S    # the WAV is saved; its transcript (or its other half) comes a moment later
             continue
-        ready.append(_Recording(parts, *_recording_times(parts, metas)))
+        ready.append(_Recording(parts, *_recording_times(parts, metas), "hands_free" in metas[0]))
     return sorted(ready, key=lambda x: (x.end, x.sides[0].name)), busy
 
 
@@ -297,8 +299,10 @@ def _next_request(ready: list[_Recording], busy: bool, pause: float, now: float)
     """
     if not ready:
         return []
+    if ready[0].complete:
+        return ready[:1]
     n = 1
-    while n < len(ready) and pause > 0 and ready[n].start - ready[n - 1].end <= pause:
+    while n < len(ready) and not ready[n].complete and pause > 0 and ready[n].start - ready[n - 1].end <= pause:
         n += 1
     if n == len(ready) and pause > 0 and (busy or now - ready[-1].end < pause):
         return []
@@ -306,10 +310,10 @@ def _next_request(ready: list[_Recording], busy: bool, pause: float, now: float)
 
 
 def cmd_follow(a) -> int:
-    """Answer new transcripts that `invisirx record --transcribe` writes into a folder.
+    """Answer new transcripts that `invisirx listen` or `invisirx record --transcribe` writes into a folder.
 
     Pieces of one long question are joined: nothing is answered until --pause seconds pass
-    without a new recording.
+    without a new recording. Questions from `listen` are already whole and are answered at once.
     """
     if a.pause < 0:
         raise ValueError("--pause cannot be negative")
