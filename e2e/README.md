@@ -46,5 +46,9 @@ the questions; see `HANDS_FREE.md`. It needs `receiver/fetch_models.sh vad`.
 `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8` come from the k2-fsa/sherpa-onnx `asr-models` release; unpack them in
 one folder and pass it with `--models`.
 
+`run_accuracy.py` trains on three simulated speakers and counts how many unseen questions are understood and answered
+(`data`, `train`, `hear`, `answer`, `report`; about 5 hours in all); see `ACCURACY.md`. It needs the training requirements.
+Start Ollama with `OLLAMA_NUM_PARALLEL=2`, so that the repair step and the answer each keep their prompt in memory.
+
 Do not run anything heavy next to `answer`: the local model slows down a lot when it shares the CPU.
 Output goes to `runs/` (not committed). New code, MIT licence (`LICENSE`).

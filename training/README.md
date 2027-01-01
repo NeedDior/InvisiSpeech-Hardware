@@ -38,9 +38,11 @@ python -m invisirx record --seconds 30 --transcribe --model mine-base.en
 
 In the responder, pass it as `--whisper-model mine-base.en`.
 
-The confidence cutoff that makes the assistant ask again (`--ask-again-below`, 0.74) was set for plain Whisper. Check it again after training, because a trained model is surer of itself.
+The confidence cutoff that makes the assistant ask again (`--ask-again-below`, 0.74) was set for plain Whisper. In simulation it was still reasonable after training, see [`e2e/ACCURACY.md`](../e2e/ACCURACY.md). Check it on real recordings.
 
-Useful options: `--base small.en` starts from the larger model (slower), `--method mapper` uses the paper's method, `--max-prompts 100` trains on fewer prompts to see whether more recording would help, `--modes silent,whisper` also trains on whispered takes.
+**Use `--base small.en` if the computer can spare the time.** In simulation it understood far more questions than `base.en` ([`e2e/ACCURACY.md`](../e2e/ACCURACY.md)). Training took about 15 minutes instead of 5 on 4 cores of a recent server processor; expect longer on a laptop.
+
+Useful options: `--method mapper` uses the paper's method, `--max-prompts 100` trains on fewer prompts to see whether more recording would help, `--modes silent,whisper` also trains on whispered takes.
 
 ## Try it without a sensor
 

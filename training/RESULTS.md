@@ -24,10 +24,12 @@ Every trained model beat plain Whisper for every voice, on the held-out prompts 
 - **Hiding random parts of each take (`--augment`) made no clear difference** (two voices, better on some sets and worse on others), so it is off.
 - **Very short commands stay hard.** "Quieter" and "Slower, please" were still wrong after training. There are only four commands in the test part, too few for a score.
 
+**Update 2027-01-01:** these runs used a learning rate of 1e-3 without decay, up to 10 epochs. The default is now 5e-4, falling to zero over 4 epochs, which did better with small.en. small.en has been trained since; see [`e2e/ACCURACY.md`](../e2e/ACCURACY.md).
+
 ## Limits
 
 - One simulated sensor setting (1.5 kHz bandwidth, 20 dB signal to noise), no swallowing, chewing or movement.
 - One training run per setting, so small differences between settings mean little.
-- small.en was not trained. It starts from a better level but takes several times longer per run.
+- small.en was not trained in these runs.
 - Training took 14 to 23 minutes per voice on 4 CPU cores for all prompts, and 3 minutes for 40 prompts (one voice timed).
 - The epoch is picked on dev prompts from the same lists, not on everyday questions.
