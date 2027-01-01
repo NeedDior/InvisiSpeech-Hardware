@@ -7,5 +7,6 @@ scipy>=1.13
 sherpa-onnx==1.13.8
 # Transcription with a confidence value (whisper_scored.py), on the same model files:
 onnxruntime>=1.20
+onnx>=1.17
 # Tests:
 pytest>=8

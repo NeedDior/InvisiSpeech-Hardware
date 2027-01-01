@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import time
 import uuid
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,9 +19,10 @@ from pathlib import Path
 from . import __version__
 from .commands import CommandSet
 from .llm import SYSTEM_PROMPT, Backend, LLMError
-from .mathsolve import CALC_RE, contradicts, run_calcs, solve_spoken
+from .mathsolve import CALC_RE, contradicts, numbers_in, run_calcs, solve_spoken
+from .numwords import spell_out_numbers
 from .speech import NullPlayer, PlaybackError, Player, Tts, play_tone, speak, text_for_speech
-from .textclean import clean_asr_text
+from .textclean import clean_asr_text, normalize_key
 
 MISSED_REPLY = "Sorry, I didn't catch that."
 NO_COMMAND_REPLY = "Sorry, that's not a command I know. Please try again."
@@ -31,6 +33,16 @@ MAX_CALC_ROUNDS = 3
 # Below this confidence (invisirx/whisper_scored.py) the question is asked for again instead of answered.
 # Chosen on simulated audio, see e2e/CONFIDENCE.md. Set it again once there are real recordings.
 MIN_CONFIDENCE = 0.74
+# Optional repair step: below this confidence, when the recognizer has other readings of the same audio, the AI
+# model is first asked which request was meant. Chosen on simulated audio. Off by default: with the small local
+# model it got more words right but not more answers, see e2e/ACCURACY.md.
+REPAIR_BELOW = 0.97
+MAX_REPAIR = 0.4     # share of the best reading's words that may change
+REPAIR_PROMPT = """\
+A speech recognizer heard one request to a study assistant and is unsure about the words. You get its readings, \
+likeliest first. They all come from the same sounds. Write the request that was most likely said. Prefer a reading \
+that makes sense as it is; change a word only if none does, and only to one that sounds alike. Never answer the \
+request. Reply with only the request."""
 # A repeat counts as one only this soon after being asked for; later it is a new question.
 REPEAT_WINDOW_S = 60.0
 
@@ -50,6 +62,7 @@ class Turn:
     calcs: list = field(default_factory=list)   # [[expression, result], ...] from the calculator step
     timing_s: dict = field(default_factory=dict)
     error: str | None = None
+    readings: list[str] = field(default_factory=list)   # what the repair step chose from; clean.text holds its choice
     confidence: float | None = None   # how sure the recognizer was, 0 to 1; None: not measured
     played: bool | None = None   # False: the reply was made but the headphones did not get it; None: nothing to play
 
@@ -71,13 +84,44 @@ def describe_uncertainty(flags: list[str], loss_ratio: float | None, first_heard
     return ", ".join(parts) or "uncertain"
 
 
+def distinct_readings(best: str, others: Sequence[str], most: int = 5) -> list[str]:
+    """`best` and the other readings that differ in more than case, punctuation or how a number is written."""
+    key = lambda t: normalize_key(spell_out_numbers(t)).replace("'", "")  # noqa: E731
+    out, seen = [], set()
+    for t in (best, *(clean_asr_text(o).text for o in others)):
+        if t and key(t) not in seen:
+            seen.add(key(t))
+            out.append(t)
+    return out[:most]
+
+
+def plausible_repair(text: str, readings: list[str]) -> bool:
+    """A repair may change a few words of the best reading, not write a new request or a new number."""
+    def split(t):
+        return normalize_key(spell_out_numbers(t)).split()
+    new = split(text)
+    best = split(readings[0])
+    return bool(new) and edit_distance(best, new) <= max(2, MAX_REPAIR * len(best)) and \
+        set(numbers_in(text)) <= {n for r in readings for n in numbers_in(r)}
+
+
+def edit_distance(a: list[str], b: list[str]) -> int:
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        new = [i]
+        for j, y in enumerate(b, 1):
+            new.append(min(row[j] + 1, new[j - 1] + 1, row[j - 1] + (x != y)))
+        row = new
+    return row[-1]
+
+
 class Responder:
     def __init__(self, backend: Backend, tts: Tts | None = None, player: Player | None = None,
                  commands: CommandSet | None = None, commands_only: bool = False,
                  system_prompt: str = SYSTEM_PROMPT, max_history_turns: int = 6,
                  on_drop: str = "say", log_path: Path | None = None, discreet: bool = True,
                  volume: float = 0.6, direct_math: bool = True, calculator: bool = True,
-                 min_confidence: float = MIN_CONFIDENCE):
+                 min_confidence: float = MIN_CONFIDENCE, repair_below: float = 0.0):
         if commands_only and commands is None:
             raise ValueError("commands_only needs a command list")
         self.backend, self.tts, self.player = backend, tts, player or NullPlayer()
@@ -87,12 +131,23 @@ class Responder:
         self.discreet, self.volume = discreet, volume
         self.direct_math, self.calculator = direct_math, calculator
         self.min_confidence = min_confidence   # 0 answers every transcript, however unsure
+        self.repair_below = repair_below       # 0, the default, never repairs
         self.history: list[dict] = []
         self._asked_again: tuple[str, float] | None = None   # what was heard when a repeat was asked for, and when
 
     def reset(self) -> None:
         self.history.clear()
         self._asked_again = None
+
+    def _repair(self, readings: list[str]) -> str:
+        """The request most likely said, going by all readings. The best reading if that fails."""
+        listed = "\n".join(f"{i}. {t}" for i, t in enumerate(readings, 1))
+        try:
+            lines = (self.backend.chat(REPAIR_PROMPT, [{"role": "user", "content": listed}]).text or "").strip()
+        except LLMError:
+            return readings[0]        # answering will fail too, and says so
+        text = clean_asr_text(lines.splitlines()[0]).text if lines else ""
+        return text if plausible_repair(text, readings) else readings[0]
 
     def _cue(self, kind: str, words: str, timing: dict) -> str | None:
         """Discreet mode plays a soft tone for 'missed' and 'error'; otherwise says the words."""
@@ -151,12 +206,14 @@ class Responder:
         return text
 
     def handle(self, text: str, loss_ratio: float | None = None, reliable: bool | None = None,
-               source: str | None = None, confidence: float | None = None, quiet_drop: bool = False) -> Turn:
+               source: str | None = None, confidence: float | None = None, quiet_drop: bool = False,
+               others: Sequence[str] = ()) -> Turn:
         """quiet_drop: stay silent when there is nothing to answer. For hands-free listening, where a
-        noise can look like a question and nobody is waiting for a reply."""
+        noise can look like a question and nobody is waiting for a reply.
+        others: further readings of the same audio from the recognizer's beam search, likeliest first."""
         self._playback_error: str | None = None
         self._spoke = False
-        turn = self._handle(text, loss_ratio, reliable, source, confidence, quiet_drop)
+        turn = self._handle(text, loss_ratio, reliable, source, confidence, quiet_drop, others)
         if self._spoke:
             turn.played = self._playback_error is None
         if self._playback_error:
@@ -168,7 +225,8 @@ class Responder:
         return turn
 
     def _handle(self, text: str, loss_ratio: float | None = None, reliable: bool | None = None,
-                source: str | None = None, confidence: float | None = None, quiet_drop: bool = False) -> Turn:
+                source: str | None = None, confidence: float | None = None, quiet_drop: bool = False,
+               others: Sequence[str] = ()) -> Turn:
         t0 = time.perf_counter()
         timing: dict = {}
         c = clean_asr_text(text, loss_ratio=loss_ratio, reliable=reliable)
@@ -202,8 +260,19 @@ class Responder:
                          "leaves_laptop": self.backend.leaves_laptop})
 
         sm = None
-        if c.action == "respond" and self.direct_math and not c.low_confidence:
+        direct = c.action == "respond" and self.direct_math and not c.low_confidence
+        if direct:
             sm = solve_spoken(c.text)
+        if sm is None and c.action == "respond" and c.snapped_from is None and not c.low_confidence \
+                and confidence is not None and confidence < self.repair_below:
+            readings = distinct_readings(c.text, others)
+            if len(readings) > 1:
+                turn.readings = readings
+                t1 = time.perf_counter()
+                c.text = self._repair(readings)
+                timing["repair"] = time.perf_counter() - t1
+                if direct:
+                    sm = solve_spoken(c.text)
         if c.action == "drop":
             turn.outcome = "dropped"
             if self.on_drop == "say" and "empty" not in c.flags and not quiet_drop:

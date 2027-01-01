@@ -1,0 +1,114 @@
+# 113 questions in many wordings and subjects, written for run_accuracy.py. Used only for the final score.
+Why does the moon look bigger near the horizon?
+How do vaccines teach the body to fight a virus?
+Who was the first person to sail around the world?
+Where does the Amazon river begin?
+When did the Roman empire fall apart?
+Which planet has the most moons?
+Can you explain why leaves turn red in autumn?
+Tell me how a bill becomes a law.
+What caused the first world war?
+How far away is the nearest star?
+Is a tomato really a fruit?
+Why do we have leap years?
+How does a battery store energy?
+What happens when you mix an acid with a base?
+Who painted the ceiling of the Sistine Chapel?
+Give me three facts about penguins.
+What's the main idea of Romeo and Juliet?
+How should I start an essay about climate change?
+Can you help me plan my homework for tonight?
+What is the best way to remember long lists?
+Why is the sky blue but sunsets are orange?
+Does sound travel faster in water or in air?
+How many bones are in the human body?
+What does the heart do besides pump blood?
+Explain gravity as if I were ten years old.
+Which countries share a border with Germany?
+What language do people speak in Brazil?
+How do I change a flat tire on my bicycle?
+What can I cook with eggs, rice and spinach?
+Should I drink more water when I have a cold?
+How long does it take to fly to Japan?
+What time zone is New York in?
+Remind me what we talked about earlier.
+Could you make that answer a bit shorter?
+Who wrote the Declaration of Independence?
+What was life like in ancient Egypt?
+How did people tell time before clocks?
+Why did the dinosaurs disappear?
+How does the internet actually work?
+What makes a good password?
+What does a computer processor do?
+How do I make a table in a spreadsheet?
+Why does ice float on water?
+What is the speed of light?
+How are mountains formed?
+What causes earthquakes?
+Which ocean is the deepest?
+What do plants need to grow indoors?
+Are wolves and dogs the same species?
+What is the theme of this poem about winter?
+Give me a strong opening line for my speech.
+Can you suggest a title for my story?
+How do I write a conclusion without repeating myself?
+What is a metaphor, and how is it different from a simile?
+Who is the narrator in The Great Gatsby?
+What does supply and demand mean for prices?
+Why does money lose its value over time?
+How do banks make a profit?
+What is the difference between a debit card and a credit card?
+How do I ask my boss for a day off?
+What should I say in a job interview?
+What is a polite way to say no?
+How can I fall asleep faster?
+Why do my muscles hurt after exercise?
+What foods have a lot of protein?
+How often should I take a break while studying?
+Which city hosted the last Olympic games?
+How do you score in tennis?
+Who discovered penicillin?
+How does a microwave heat food?
+Why do magnets stick to the fridge?
+What is an atom made of?
+How do airplanes stay in the air?
+What is the boiling point of water in Fahrenheit?
+How do you convert miles to kilometers?
+If a train leaves at noon, when will it arrive?
+What is the probability of rolling a six?
+How do I find the area of a circle?
+Can you check whether my reasoning is right?
+What is the next step in this problem?
+Why do we flip the second fraction when dividing?
+Explain what a variable means in algebra.
+What is the formula for the volume of a sphere?
+How do I know which formula to use?
+When was the printing press invented?
+Who were the Vikings and where did they live?
+What started the French Revolution?
+Why was the Berlin Wall built?
+How big is the Sahara desert compared to Europe?
+Why are some lakes salty?
+What is the longest river in Africa?
+How does recycling help the environment?
+Are electric cars better for the planet?
+What is a black hole?
+How do astronauts eat in space?
+Why can't we breathe under water?
+What does DNA stand for?
+How do our eyes see color?
+Why do onions make you cry?
+How do I get a stain out of a white shirt?
+What is a good birthday present for my dad?
+Which book should I read next?
+How do I stop getting distracted by my phone?
+What's another way to phrase that?
+Do I need an umbrella tomorrow?
+How much sleep does a teenager need?
+What is the quickest way to learn new vocabulary?
+Can you quiz me on the periodic table?
+Summarize the causes of the civil war in two sentences.
+List the stages of the water cycle.
+Describe how a volcano erupts.
+Compare a plant cell with an animal cell.
+Name two famous composers from Austria.

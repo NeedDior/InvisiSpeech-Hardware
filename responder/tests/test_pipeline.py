@@ -4,7 +4,7 @@ import pytest
 
 from invisitalk.commands import CommandSet
 from invisitalk.llm import Backend, LLMError, LLMReply
-from invisitalk.pipeline import LLM_DOWN_REPLY, MISSED_REPLY, NO_COMMAND_REPLY, Responder
+from invisitalk.pipeline import LLM_DOWN_REPLY, MISSED_REPLY, NO_COMMAND_REPLY, REPAIR_BELOW, Responder
 from invisitalk.speech import WavPlayer
 
 
@@ -158,3 +158,55 @@ def test_ask_again_can_be_turned_off_and_ignores_missing_confidence():
 def test_clear_command_match_settles_an_unsure_transcript():
     r = Responder(Recorder(), commands=CommandSet(["turn on the lights"]))
     assert r.handle("turn on the light", confidence=0.4).outcome == "answered"
+
+
+
+class Repairer(Recorder):
+    def chat(self, system, messages):
+        repair = "readings" in system and len(messages) == 1 and messages[0]["content"].startswith("1. ")
+        self.calls.append([dict(m) for m in messages])
+        return LLMReply(self.repair if repair else self.reply, self.model, self.name, "end_turn")
+
+
+OTHERS = ["what is the past participle of those", "What is the past participle of go?"]
+
+
+def test_an_unsure_question_is_repaired_from_the_other_readings_before_it_is_answered():
+    b = Repairer(reply="Gone.")
+    b.repair = "What is the past participle of go?"
+    t = Responder(b, repair_below=REPAIR_BELOW).handle("What is the past participle of those?", confidence=0.9, others=OTHERS)
+    assert b.calls[0][-1]["content"] == "1. What is the past participle of those?\n2. What is the past participle of go?"
+    assert b.calls[1][-1]["content"] == t.sent_to_llm == "What is the past participle of go?"
+    assert len(t.readings) == 2 and t.reply_raw == "Gone." and t.input_text.endswith("those?")
+
+
+@pytest.mark.parametrize("bad", ["The past participle of go is gone, which is used with have or had.", "",
+                                 "What is the past participle of 7?"])
+def test_an_answer_or_invention_instead_of_a_repair_is_not_used(bad):
+    b = Repairer()
+    b.repair = bad
+    t = Responder(b, repair_below=REPAIR_BELOW).handle("What is the past participle of those?", confidence=0.9, others=OTHERS)
+    assert t.sent_to_llm == "What is the past participle of those?"
+
+
+def test_no_repair_unless_asked_for():
+    b = Repairer()
+    Responder(b).handle("What is the past participle of those?", confidence=0.9, others=OTHERS)
+    assert [c[-1]["content"][:4] for c in b.calls] == ["What"]
+
+
+def test_no_repair_when_sure_when_readings_agree_or_for_plain_arithmetic():
+    b = Repairer()
+    r = Responder(b, repair_below=REPAIR_BELOW)
+    r.handle("What is the past participle of those?", confidence=0.99, others=OTHERS)
+    r.handle("How long is 1,000 meters?", confidence=0.9, others=["How long is 1000 meters"])
+    assert [c[-1]["content"][0] for c in b.calls] == ["W", "H"]
+    assert r.handle("What is 7 times 8?", confidence=0.9, others=["What is 7 times 9?"]).outcome == "math_direct"
+    assert len(b.calls) == 2
+
+
+def test_a_repair_can_make_arithmetic_solvable():
+    b = Repairer()
+    b.repair = "What is 7 cubed?"
+    t = Responder(b, repair_below=REPAIR_BELOW).handle("What is 17?", confidence=0.9, others=["What is 7 cubed?"])
+    assert t.outcome == "math_direct" and "343" in t.reply_raw

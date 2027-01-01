@@ -38,7 +38,7 @@ class FakeWhisper:
         text = self.texts.pop(0) if self.texts else "what is two plus two"
         if isinstance(text, Exception):
             raise text
-        return SimpleNamespace(text=text, confidence=0.9, tokens=5)
+        return SimpleNamespace(text=text, confidence=0.9, tokens=5, others=())
 
 
 def endpoint(pcm, chunk=400, **kw):
@@ -199,7 +199,7 @@ def test_listening_goes_on_after_a_drop_and_failed_reconnects(tmp_path):
             stop.set()
         t = asyncio.create_task(fail_then_stop())
         await asyncio.wait_for(listen(link, LoudIsSpeech(), FakeWhisper(), ListenOptions(
-            out_dir=tmp_path / "b", retry_delays_s=(0.01, 5)), stop=stop, say=said.append), 3)
+            out_dir=tmp_path / "b", retry_delays_s=(0.1, 5)), stop=stop, say=said.append), 3)
         await t
     asyncio.run(go())      # stops at once although it is waiting to retry
 
@@ -230,10 +230,10 @@ class PhraseWhisper(FakeWhisper):
         if not text.startswith("HC"):
             return -9.0, None
         self.texts.pop(0)
-        return -1.0, SimpleNamespace(text=text[2:].strip(" ,"), confidence=0.9, tokens=5)
+        return -1.0, SimpleNamespace(text=text[2:].strip(" ,"), confidence=0.9, tokens=5, others=())
 
     def transcribe_scored(self, pcm):
-        return SimpleNamespace(text=self.texts.pop(0), confidence=0.9, tokens=5)
+        return SimpleNamespace(text=self.texts.pop(0), confidence=0.9, tokens=5, others=())
 
 
 def three(gap=2.0):

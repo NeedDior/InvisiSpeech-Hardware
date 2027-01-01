@@ -79,7 +79,7 @@ def test_confidence_is_reported_and_written_to_the_sidecar(tmp_path):
     from invisirx.session import write_wav
     from invisirx.whisper_scored import ScoredWhisper
 
-    tr = ScoredWhisper(MODEL)
+    tr = ScoredWhisper(MODEL, beams=5)
     assert tr.transcribe_scored(np.zeros(0, np.int16)).confidence is None
     s = tr.transcribe_scored(speechlike())
     assert 0 < s.confidence <= 1 and s.tokens >= 1
@@ -92,3 +92,33 @@ def test_confidence_is_reported_and_written_to_the_sidecar(tmp_path):
     assert cli.main(["transcribe", str(wav), "--model", MODEL, "--no-confidence"]) == 0
     t = json.loads(wav.with_suffix(".json").read_text())["transcript"]
     assert t["engine"] == "sherpa-onnx whisper" and "confidence" not in t
+
+
+@pytest.mark.skipif(not (DEFAULT_MODELS / f"sherpa-onnx-whisper-{MODEL}").exists(), reason="model not downloaded")
+def test_beam_search_finds_at_least_as_likely_a_text_and_reports_the_others():
+    from conftest import speechlike
+    from invisirx.whisper_scored import ScoredWhisper
+
+    rng = np.random.default_rng(1)
+    pcm = np.clip(speechlike() + 3000 * rng.normal(size=len(speechlike())), -32768, 32767).astype(np.int16)
+    one, wide = ScoredWhisper(MODEL), ScoredWhisper(MODEL, beams=4)
+    cross = one._encode(to_whisper_input(pcm))
+    greedy, found = one._decode(cross)[1], one._search(cross, 4)
+    totals = [sum(lps) for _, lps in found]
+    # The int8 model rounds a little differently when it reads several texts at once.
+    assert totals == sorted(totals, reverse=True) and totals[0] >= sum(greedy) - 0.1 and len(found) == 4
+    s = wide.transcribe_scored(pcm)
+    assert 0 < s.confidence <= 1 and len(s.others) <= 3 and one.transcribe_scored(pcm).others == ()
+    # A search of width 1 is the word-by-word result.
+    assert one._search(cross, 1)[0][0] == one._decode(cross)[0]
+
+
+@pytest.mark.skipif(not (DEFAULT_MODELS / f"sherpa-onnx-whisper-{MODEL}").exists(), reason="model not downloaded")
+def test_decoder_memory_grows_without_changing_the_scores(monkeypatch):
+    from conftest import speechlike
+    from invisirx import whisper_scored as ws
+
+    cross = ws.ScoredWhisper(MODEL)._encode(to_whisper_input(speechlike()))
+    want = ws.ScoredWhisper(MODEL)._decode(cross)
+    monkeypatch.setattr(ws, "CACHE_STEP", 3)     # grows several times within one sentence
+    assert ws.ScoredWhisper(MODEL)._decode(cross)[0] == want[0]

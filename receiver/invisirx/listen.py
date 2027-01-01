@@ -176,6 +176,8 @@ def save_question(h: Heard, scored, whisper, out_dir: Path, stem: str, meta: dic
                       "unreliable_above_loss": UNRELIABLE_LOSS}
         if scored.confidence is not None:
             transcript.update(confidence=round(scored.confidence, 4), confidence_tokens=scored.tokens)
+        if scored.others:
+            transcript["others"] = list(scored.others)
     side = {
         "receiver_version": __version__,
         "sample_rate_hz": SAMPLE_RATE_HZ,

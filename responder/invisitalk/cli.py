@@ -18,7 +18,7 @@ from .commands import CommandSet
 from .metrics import wer as _wer
 from .llm import (BACKENDS, CLAUDE_DEFAULT_MODEL, GPT_DEFAULT_MODEL, CloudNotAllowed, LLMError,
                   cloud_allowed, make_backend)
-from .pipeline import MIN_CONFIDENCE, Responder, Turn
+from .pipeline import MIN_CONFIDENCE, REPAIR_BELOW, Responder, Turn
 from .textclean import clean_asr_text
 from .speech import (DEFAULT_SPEAKER, DEFAULT_VOICE, NullPlayer, SoundDevicePlayer, Tts, WavPlayer,
                      list_output_devices, looks_like_loudspeaker, output_device_name, speak)
@@ -74,7 +74,7 @@ def _responder(a, player=None) -> Responder:
                      max_history_turns=a.history, on_drop=a.on_drop,
                      log_path=Path(a.log) if a.log else None, discreet=not a.spoken_cues,
                      volume=getattr(a, "volume", 0.6), direct_math=not a.no_direct_math, calculator=not a.no_calculator,
-                     min_confidence=a.ask_again_below)
+                     min_confidence=a.ask_again_below, repair_below=REPAIR_BELOW if a.repair else 0.0)
 
 
 def _print_turn(t: Turn, verbose: bool = False) -> None:
@@ -215,7 +215,9 @@ def _respond_recordings(r: Responder, recordings: list[list[Path]], a) -> Turn |
     # Silent or noise-only pieces are left out of the text, so they do not count here either.
     spoken = [m for m in metas if clean_asr_text(_sidecar_input(m)[0]).action != "drop"]
     t = r.handle(text, loss_ratio=loss, reliable=reliable, confidence=_joined_confidence(spoken), source=str(side),
-                 quiet_drop="hands_free" in metas[0])
+                 quiet_drop="hands_free" in metas[0],
+                 # Readings of one piece cannot be combined with those of another.
+                 others=(spoken[0].get("transcript") or {}).get("others", ()) if len(spoken) == 1 else ())
     for i, (s, meta) in enumerate(zip(sides, metas)):
         meta["response"] = {"responder_version": __version__, **t.to_dict()} if i == 0 else {"answered_in": side.name}
         s.write_text(json.dumps(meta, indent=2))
@@ -488,6 +490,9 @@ def main(argv=None) -> int:
         g.add_argument("--ask-again-below", type=float, default=MIN_CONFIDENCE, metavar="C",
                        help="ask for a repeat when the recognizer was less sure than this, 0 to 1 "
                             f"(default {MIN_CONFIDENCE}; 0 turns it off)")
+        g.add_argument("--repair", action="store_true",
+                       help="first let the AI model choose between the recognizer's readings of an unsure question "
+                            "(one more model call)")
         g.add_argument("--commands", help="command list file: snap close transcripts to these commands")
         g.add_argument("--command-threshold", type=float, default=0.75)
         g.add_argument("--commands-only", action="store_true", help="answer only transcripts that match a command")
