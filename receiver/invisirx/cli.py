@@ -29,13 +29,14 @@ def _opts(a) -> RecordOptions:
                          keep_raw=not a.no_raw)
 
 
-def _transcribe_into(wavs: list[Path], model: str, models_dir: str | None, confidence: bool = True) -> None:
+def _transcribe_into(wavs: list[Path], model: str, models_dir: str | None, confidence: bool = True,
+                     beams: int = 1) -> None:
     folder = Path(models_dir) if models_dir else None
     # One engine per run, imported only when used: both bring their own copy of the ONNX runtime library.
     if confidence:
         from .whisper_scored import ScoredWhisper
 
-        tr = ScoredWhisper(model, folder)
+        tr = ScoredWhisper(model, folder, beams=beams)
     else:
         from .transcribe import WhisperTranscriber
 
@@ -52,6 +53,8 @@ def _transcribe_into(wavs: list[Path], model: str, models_dir: str | None, confi
                               "reliable": loss <= UNRELIABLE_LOSS, "unreliable_above_loss": UNRELIABLE_LOSS}
         if scored and scored.confidence is not None:
             meta["transcript"].update(confidence=round(scored.confidence, 4), confidence_tokens=scored.tokens)
+            if scored.others:
+                meta["transcript"]["others"] = list(scored.others)
         side.write_text(json.dumps(meta, indent=2))
         warn = f"  (WARNING: {100 * loss:.1f}% of samples lost)" if loss > UNRELIABLE_LOSS else ""
         sure = f"  [confidence {scored.confidence:.2f}]" if scored and scored.confidence is not None else ""
@@ -100,7 +103,7 @@ async def _run_record(link, a, until=None, extra_meta=None) -> int:
     if res.error is not None:
         print(f"Recording ended early: {res.error}", file=sys.stderr)
     if a.transcribe and res.wavs:
-        _transcribe_into(res.wavs, a.model, a.models, not a.no_confidence)
+        _transcribe_into(res.wavs, a.model, a.models, not a.no_confidence, a.beams)
     return 0 if res.error is None else 2
 
 
@@ -226,7 +229,7 @@ def cmd_listen(a) -> int:
                              endpoint=EndpointSettings(threshold=a.threshold, end_silence_s=a.end_pause),
                              start_phrase=a.start_phrase)
         models = Path(a.models) if a.models else None
-        vad, whisper = SileroVad(models), ScoredWhisper(a.model, models)
+        vad, whisper = SileroVad(models), ScoredWhisper(a.model, models, beams=a.beams)
     except (ValueError, RuntimeError, FileNotFoundError) as e:
         print(f"Error: {e}", file=sys.stderr)
         return 2
@@ -285,7 +288,7 @@ def cmd_simulate(a) -> int:
 
 
 def cmd_transcribe(a) -> int:
-    _transcribe_into([Path(w) for w in a.wavs], a.model, a.models, not a.no_confidence)
+    _transcribe_into([Path(w) for w in a.wavs], a.model, a.models, not a.no_confidence, a.beams)
     return 0
 
 
@@ -428,6 +431,11 @@ def main(argv=None) -> int:
         s.add_argument("--no-confidence", action="store_true",
                        help="use the earlier Whisper engine, which does not say how sure it was")
 
+    def beams(s):
+        s.add_argument("--beams", type=int, default=5, metavar="N",
+                       help="compare the N likeliest sentences instead of picking word by word (default: 5). "
+                            "More accurate and slower; 1 turns it off")
+
     def rec_args(s):
         s.add_argument("--out", default="recordings", help="output folder (default: recordings)")
         s.add_argument("--name", help="file name stem (default: rec_<UTC time>)")
@@ -440,6 +448,7 @@ def main(argv=None) -> int:
         s.add_argument("--model", default="base.en", help="Whisper model (tiny.en, base.en, small.en)")
         s.add_argument("--models", help="models folder (default: $INVISIRX_MODELS or receiver/models)")
         no_confidence(s)
+        beams(s)
 
     s = sub.add_parser("record", help="record from the device to WAV (+ JSON sidecar)")
     s.add_argument("--address")
@@ -461,6 +470,7 @@ def main(argv=None) -> int:
                    help="weakest device security mode to accept (default: lesc-passkey)")
     s.add_argument("--no-reconnect", action="store_true", help="stop when the link drops")
     s.add_argument("--model", default="base.en", help="Whisper model (tiny.en, base.en, small.en)")
+    beams(s)
     s.add_argument("--models", help="models folder (default: $INVISIRX_MODELS or receiver/models)")
     s.add_argument("--simulate", metavar="WAV", help="no hardware: a simulated device plays this file")
     s.add_argument("--speed", type=float, default=1.0, help="with --simulate: 1 = real time")
@@ -540,6 +550,7 @@ def main(argv=None) -> int:
     s.add_argument("--model", default="base.en")
     s.add_argument("--models")
     no_confidence(s)
+    beams(s)
     s.set_defaults(fn=cmd_transcribe)
 
     s = sub.add_parser("replay", help="decode a saved .packets.bin log again")

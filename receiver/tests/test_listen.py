@@ -38,7 +38,7 @@ class FakeWhisper:
         text = self.texts.pop(0) if self.texts else "what is two plus two"
         if isinstance(text, Exception):
             raise text
-        return SimpleNamespace(text=text, confidence=0.9, tokens=5)
+        return SimpleNamespace(text=text, confidence=0.9, tokens=5, others=())
 
 
 def endpoint(pcm, chunk=400, **kw):
@@ -230,10 +230,10 @@ class PhraseWhisper(FakeWhisper):
         if not text.startswith("HC"):
             return -9.0, None
         self.texts.pop(0)
-        return -1.0, SimpleNamespace(text=text[2:].strip(" ,"), confidence=0.9, tokens=5)
+        return -1.0, SimpleNamespace(text=text[2:].strip(" ,"), confidence=0.9, tokens=5, others=())
 
     def transcribe_scored(self, pcm):
-        return SimpleNamespace(text=self.texts.pop(0), confidence=0.9, tokens=5)
+        return SimpleNamespace(text=self.texts.pop(0), confidence=0.9, tokens=5, others=())
 
 
 def three(gap=2.0):

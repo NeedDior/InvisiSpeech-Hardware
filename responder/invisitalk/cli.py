@@ -215,7 +215,9 @@ def _respond_recordings(r: Responder, recordings: list[list[Path]], a) -> Turn |
     # Silent or noise-only pieces are left out of the text, so they do not count here either.
     spoken = [m for m in metas if clean_asr_text(_sidecar_input(m)[0]).action != "drop"]
     t = r.handle(text, loss_ratio=loss, reliable=reliable, confidence=_joined_confidence(spoken), source=str(side),
-                 quiet_drop="hands_free" in metas[0])
+                 quiet_drop="hands_free" in metas[0],
+                 # Readings of one piece cannot be combined with those of another.
+                 others=(spoken[0].get("transcript") or {}).get("others", ()) if len(spoken) == 1 else ())
     for i, (s, meta) in enumerate(zip(sides, metas)):
         meta["response"] = {"responder_version": __version__, **t.to_dict()} if i == 0 else {"answered_in": side.name}
         s.write_text(json.dumps(meta, indent=2))

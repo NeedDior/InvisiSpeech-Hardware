@@ -37,7 +37,10 @@ class LoraLinear(nn.Module):
         self.b = nn.Parameter(torch.zeros(base.out_features, rank))
 
     def forward(self, x):
-        return self.base(x) + self.scale * F.linear(F.linear(self.drop(x), self.a), self.b)
+        y = x
+        if self.training and self.drop.p:     # one mask per recording, not per frame: a third less training time
+            y = x * self.drop(x.new_ones(x.shape[0], 1, x.shape[-1]))
+        return self.base(x) + self.scale * F.linear(F.linear(y, self.a), self.b)
 
     def delta(self) -> torch.Tensor:
         """What to add to base.weight to get the same result without the extra layers."""

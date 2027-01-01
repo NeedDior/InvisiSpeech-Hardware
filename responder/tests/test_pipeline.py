@@ -158,3 +158,14 @@ def test_ask_again_can_be_turned_off_and_ignores_missing_confidence():
 def test_clear_command_match_settles_an_unsure_transcript():
     r = Responder(Recorder(), commands=CommandSet(["turn on the lights"]))
     assert r.handle("turn on the light", confidence=0.4).outcome == "answered"
+
+
+def test_other_readings_reach_the_llm_only_when_they_say_something_else():
+    b = Recorder()
+    t = Responder(b).handle("What is the past participle of those?", confidence=0.9,
+                            others=["what is the past participle of those", "What is the past participle of go?"])
+    msg = b.calls[0][-1]["content"]
+    assert "reading 1: What is the past participle of those?; reading 2: What is the past participle of go?" in msg
+    assert len(t.readings) == 2
+    t = Responder(b).handle("How long is 1,000 meters?", confidence=0.9, others=["How long is 1000 meters"])
+    assert b.calls[1][-1]["content"] == "How long is 1,000 meters?" and t.readings == []

@@ -22,11 +22,13 @@ def main(argv=None) -> int:
     t.add_argument("--base", default="base.en", help="base.en, small.en or tiny.en")
     t.add_argument("--method", choices=("lora", "mapper"), default="lora", help="mapper = the paper's method")
     t.add_argument("--epochs", type=int, default=0)
-    t.add_argument("--lr", type=float, default=1e-3)
+    t.add_argument("--lr", type=float, default=0.0, help="learning rate (default: the method's own)")
     t.add_argument("--batch", type=int, default=8)
     t.add_argument("--seed", type=int, default=0)
     t.add_argument("--max-prompts", type=int, help="use only this many prompts, to see how much data matters")
     t.add_argument("--no-voiced", action="store_true", help="ignore takes spoken aloud (text loss only)")
+    t.add_argument("--decay", action=argparse.BooleanOptionalAction, default=None,
+                   help="lower the learning rate towards zero during training (default: on for lora)")
     t.add_argument("--augment", action="store_true", help="hide random parts of each take while training")
     c = sub.add_parser("compare", help="score a trained model against the plain one on unseen prompts")
     c.add_argument("--name", required=True)
@@ -57,7 +59,8 @@ def _train(a) -> int:
     if (Path(a.models) / f"sherpa-onnx-whisper-{a.name}").exists():
         raise FileExistsError(f"model {a.name} exists already; pick another --name")
     tr = Trainer(Config(method=a.method, base=a.base, modes=tuple(a.modes.split(",")), epochs=a.epochs, lr=a.lr,
-                        batch=a.batch, seed=a.seed, augment=a.augment, max_prompts=a.max_prompts, include_simulated=a.include_simulated,
+                        batch=a.batch, seed=a.seed, augment=a.augment, decay=a.decay, max_prompts=a.max_prompts,
+                        include_simulated=a.include_simulated,
                         **({"w_feat": 0.0, "w_cos": 0.0} if a.no_voiced else {})),
                  Path(a.models), say=lambda s: print(s, flush=True))
     info = tr.fit(Path(a.data))

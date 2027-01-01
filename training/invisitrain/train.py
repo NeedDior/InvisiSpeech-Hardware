@@ -39,7 +39,7 @@ class Config:
     modes: tuple[str, ...] = ("silent",)
     epochs: int = 0                      # 0 = the method's default
     batch: int = 8
-    lr: float = 1e-3
+    lr: float = 0.0                      # 0 = the method's default
     weight_decay: float = 0.01
     clip: float = 1.0
     patience: int = 0                    # stop after this many epochs without a better dev loss; 0 = default
@@ -50,13 +50,21 @@ class Config:
     seed: int = 0
     max_prompts: int | None = None       # use only this many training prompts (learning curves)
     include_simulated: bool = False
+    decay: bool | None = None            # lower the rate to zero along a half cosine; None = the method's default
     augment: bool = False                # hide random time and frequency bands while training (lora only)
 
     def __post_init__(self):
         if self.method not in ("mapper", "lora"):
             raise ValueError(f"unknown method {self.method!r}")
-        self.epochs = self.epochs or {"mapper": 20, "lora": 10}[self.method]
+        self.epochs = self.epochs or {"mapper": 20, "lora": 4}[self.method]
+        self.lr = self.lr or {"mapper": 1e-3, "lora": 5e-4}[self.method]
+        self.decay = self.method == "lora" if self.decay is None else self.decay
         self.patience = self.patience or {"mapper": 4, "lora": 2}[self.method]
+
+
+def half_precision() -> bool:
+    """Processors with AMX matrix units train about 1.6 times faster in bfloat16. Others are slower with it."""
+    return bool(getattr(torch.cpu, "_is_amx_tile_supported", lambda: False)())
 
 
 def pooled(h: torch.Tensor, speech: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
@@ -95,6 +103,7 @@ class Trainer:
         self.lora = Lora(self.w.encoder, cfg.rank) if cfg.method == "lora" else None
         self.params = dict(self.mapper.named_parameters()) if self.mapper else self.lora.trainable()
         self._frozen = None
+        self.half = half_precision()
 
     # ---- frozen features ----
     def frozen_features(self, it: Item) -> torch.Tensor:
@@ -138,7 +147,7 @@ class Trainer:
     def dev_loss(self, dev: list[Item]) -> float:
         self._modules(False)
         total = n = 0.0
-        with torch.no_grad():
+        with torch.no_grad(), torch.autocast("cpu", torch.bfloat16, enabled=self.half):
             for i in range(0, len(dev), self.cfg.batch):
                 b = dev[i:i + self.cfg.batch]
                 k = sum(len(it.tokens) + 1 for it in b)
@@ -178,8 +187,12 @@ class Trainer:
             # Similar lengths share a batch (less padding); the order of batches is random.
             order = sorted(rng.permutation(len(train)), key=lambda i: train[i].speech // 25)
             batches = [order[i:i + c.batch] for i in range(0, len(order), c.batch)]
-            for b in rng.permutation(len(batches)):
-                parts = self.losses([train[i] for i in batches[b]])
+            for step, b in enumerate(rng.permutation(len(batches))):
+                if c.decay:
+                    done = (epoch - 1 + step / len(batches)) / c.epochs
+                    opt.param_groups[0]["lr"] = c.lr * 0.5 * (1 + np.cos(np.pi * done)) * min(1, done * 20 + 0.1)
+                with torch.autocast("cpu", torch.bfloat16, enabled=self.half):
+                    parts = self.losses([train[i] for i in batches[b]])
                 loss = self.total(parts)
                 opt.zero_grad()
                 loss.backward()
@@ -201,6 +214,7 @@ class Trainer:
         return {"config": asdict(c), "best_epoch": best_epoch, "dev_ce_before": first, "dev_ce_after": best,
                 "history": history, "train_takes": [it.take_id for it in train], "train_prompts": len(used),
                 "voiced_pairs": len(self.teacher), "seconds": round(time.time() - t0),
+                "bfloat16": self.half,
                 "manifest_sha256": dsm.hashlib.sha256(dsm.load(root).manifest.read_bytes()).hexdigest()}
 
     def _state(self) -> dict[str, torch.Tensor]:

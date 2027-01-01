@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import time
 import uuid
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,8 +20,9 @@ from . import __version__
 from .commands import CommandSet
 from .llm import SYSTEM_PROMPT, Backend, LLMError
 from .mathsolve import CALC_RE, contradicts, run_calcs, solve_spoken
+from .numwords import spell_out_numbers
 from .speech import NullPlayer, PlaybackError, Player, Tts, play_tone, speak, text_for_speech
-from .textclean import clean_asr_text
+from .textclean import clean_asr_text, normalize_key
 
 MISSED_REPLY = "Sorry, I didn't catch that."
 NO_COMMAND_REPLY = "Sorry, that's not a command I know. Please try again."
@@ -50,6 +52,7 @@ class Turn:
     calcs: list = field(default_factory=list)   # [[expression, result], ...] from the calculator step
     timing_s: dict = field(default_factory=dict)
     error: str | None = None
+    readings: list[str] = field(default_factory=list)   # what the LLM chose from, when there was a choice
     confidence: float | None = None   # how sure the recognizer was, 0 to 1; None: not measured
     played: bool | None = None   # False: the reply was made but the headphones did not get it; None: nothing to play
 
@@ -69,6 +72,23 @@ def describe_uncertainty(flags: list[str], loss_ratio: float | None, first_heard
     if first_heard is not None:
         parts.append(f"unclear twice, the first time it was heard as {first_heard!r}")
     return ", ".join(parts) or "uncertain"
+
+
+def distinct_readings(best: str, others: Sequence[str], most: int = 5) -> list[str]:
+    """`best` and the other readings that differ in more than case, punctuation or how a number is written."""
+    key = lambda t: normalize_key(spell_out_numbers(t)).replace("'", "")  # noqa: E731
+    out, seen = [], set()
+    for t in (best, *(clean_asr_text(o).text for o in others)):
+        if t and key(t) not in seen:
+            seen.add(key(t))
+            out.append(t)
+    return out[:most]
+
+
+def readings_message(readings: list[str]) -> str:
+    return ("[uncertain transcript: " + "; ".join(f"reading {i}: {t}" for i, t in enumerate(readings, 1)) + "]\n"
+            "These are the recognizer's readings of one request, likeliest first. Work out the one request that "
+            "was most likely meant and answer it. Do not mention the readings.")
 
 
 class Responder:
@@ -151,12 +171,14 @@ class Responder:
         return text
 
     def handle(self, text: str, loss_ratio: float | None = None, reliable: bool | None = None,
-               source: str | None = None, confidence: float | None = None, quiet_drop: bool = False) -> Turn:
+               source: str | None = None, confidence: float | None = None, quiet_drop: bool = False,
+               others: Sequence[str] = ()) -> Turn:
         """quiet_drop: stay silent when there is nothing to answer. For hands-free listening, where a
-        noise can look like a question and nobody is waiting for a reply."""
+        noise can look like a question and nobody is waiting for a reply.
+        others: further readings of the same audio from the recognizer's beam search, likeliest first."""
         self._playback_error: str | None = None
         self._spoke = False
-        turn = self._handle(text, loss_ratio, reliable, source, confidence, quiet_drop)
+        turn = self._handle(text, loss_ratio, reliable, source, confidence, quiet_drop, others)
         if self._spoke:
             turn.played = self._playback_error is None
         if self._playback_error:
@@ -168,7 +190,8 @@ class Responder:
         return turn
 
     def _handle(self, text: str, loss_ratio: float | None = None, reliable: bool | None = None,
-                source: str | None = None, confidence: float | None = None, quiet_drop: bool = False) -> Turn:
+                source: str | None = None, confidence: float | None = None, quiet_drop: bool = False,
+               others: Sequence[str] = ()) -> Turn:
         t0 = time.perf_counter()
         timing: dict = {}
         c = clean_asr_text(text, loss_ratio=loss_ratio, reliable=reliable)
@@ -224,6 +247,10 @@ class Responder:
             turn.reply_spoken = self._say(sm.answer, timing)
         else:
             msg = c.text
+            readings = distinct_readings(c.text, others) if c.snapped_from is None else [c.text]
+            if len(readings) > 1 and not c.low_confidence:
+                msg = readings_message(readings)
+                turn.readings = readings
             if c.low_confidence:
                 msg = f"[low-confidence transcript: {describe_uncertainty(c.flags, loss_ratio, first_heard)}]\n{c.text}"
             turn.sent_to_llm = msg
